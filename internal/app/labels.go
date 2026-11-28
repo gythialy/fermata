@@ -35,6 +35,52 @@ func (messages) PausedIdle() string              { return locales.MenuPausedIdle
 func (messages) PausedLocked() string            { return locales.MenuPausedLocked() }
 func (messages) PausedExclusion() string         { return locales.MenuPausedExclusion() }
 func (messages) TooltipTitle() string            { return locales.TrayTooltip() }
+func (messages) PauseTitle(r planner.Reason) string {
+	switch r {
+	case planner.Manual:
+		return locales.PauseReasonManual()
+	case planner.SkipPeriod:
+		return locales.PauseReasonSkipPeriod()
+	case planner.DND:
+		return locales.PauseReasonDnd()
+	case planner.Idle:
+		return locales.PauseReasonIdle()
+	case planner.Lock:
+		return locales.PauseReasonLocked()
+	case planner.Exclusion:
+		return locales.PauseReasonExclusion()
+	default:
+		return locales.PauseReasonManual()
+	}
+}
+
+func (messages) PauseRecovery(r planner.Reason, minutes int, at string) string {
+	switch r {
+	case planner.Manual:
+		if minutes <= 0 {
+			return locales.PauseRecoverForever()
+		}
+		return locales.PauseRecoverTimed(minutes)
+	case planner.SkipPeriod:
+		if at == "" {
+			return locales.PauseRecoverForever()
+		}
+		return locales.PauseRecoverSkipPeriod(at)
+	case planner.DND:
+		return locales.PauseRecoverDnd()
+	case planner.Idle:
+		return locales.PauseRecoverIdle()
+	case planner.Lock:
+		return locales.PauseRecoverLocked()
+	case planner.Exclusion:
+		return locales.PauseRecoverExclusion()
+	default:
+		return locales.PauseRecoverForever()
+	}
+}
+
+func (messages) PauseMore(n int) string   { return locales.PauseReasonMore(n) }
+func (messages) PauseOthers(n int) string { return locales.PauseReasonOthers(n) }
 
 // trayLabels are the menu's words.
 func trayLabels() tray.Labels {

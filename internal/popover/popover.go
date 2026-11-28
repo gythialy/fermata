@@ -36,16 +36,31 @@ type Action struct {
 	Run     func()
 }
 
+// PauseBand is the reason row under the header. Reasons lists every active
+// reason in display order; More and Expanded drive the disclosure.
+type PauseBand struct {
+	Title    string
+	Detail   string
+	Reasons  []string
+	More     string
+	Expanded bool
+	OnToggle func()
+}
+
 // Options is what the flyout shows in this frame.
 type Options struct {
 	// State names the moment, as "Next mini break"; the view uppercases it.
 	State string
-	// Remaining is the countdown: "21m", "8s" or "12:04".
+	// Remaining is the countdown: "21m", "8s" or "12:04"; empty hides it.
 	Remaining string
 	// Detail is the second line: the rhythm, or the break's suggestion.
 	Detail string
 	// Share is how much of this wait or break has passed, 0–1.
 	Share float64
+	// HideRuler leaves out the scale when there is no progress to report.
+	HideRuler bool
+	// Pause carries the reason band while paused; empty hides it.
+	Pause PauseBand
 	// Actions are the buttons of this state, in order; none hides the block.
 	Actions []Action
 	// Settings is the footer's text button; nil hides the footer, as a
@@ -64,11 +79,18 @@ func Show(c *ui.Context, opts Options) {
 	}
 	root.Children(func() {
 		header(c, t, opts)
+		if opts.Pause.Title != "" {
+			pauseBand(c, t, opts.Pause)
+		}
 		ui.Column(c).Gap(t.Space(2.5)).Children(func() {
-			ui.Text(c, opts.Remaining).Font(theme.Mono).FontSize(theme.Px(c, 34)).Bold().
-				FixedLineHeight(theme.Px(c, 40)).
-				ContentTransition(ui.ContentTransition{Numeric: true, Down: true})
-			ruler(c, t, opts.Share)
+			if opts.Remaining != "" {
+				ui.Text(c, opts.Remaining).Font(theme.Mono).FontSize(theme.Px(c, 34)).Bold().
+					FixedLineHeight(theme.Px(c, 40)).
+					ContentTransition(ui.ContentTransition{Numeric: true, Down: true})
+			}
+			if !opts.HideRuler {
+				ruler(c, t, opts.Share)
+			}
 			if opts.Detail != "" {
 				ui.Text(c, opts.Detail).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 15)).
 					TextColor(t.TextMuted).MaxLines(2)
@@ -97,6 +119,62 @@ func header(c *ui.Context, t *ui.Theme, opts Options) {
 		iconButton(c, t, locales.ActionShowMenu(), icons.More, opts.Menu)
 		iconButton(c, t, locales.ActionClose(), icons.Close, opts.Close)
 	})
+}
+
+// pauseBand names the reason and how it ends. A pause is a set, so the band
+// can open to show the reasons that also hold the schedule.
+func pauseBand(c *ui.Context, t *ui.Theme, p PauseBand) {
+	ui.Box(c).Background(t.Surface).Radius(t.Space(2)).Padding(t.Space(2), t.Space(3)).Children(func() {
+		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Start).Children(func() {
+			ui.Box(c).Size(16, 16).Draw(func(painter *ui.Painter, r ui.Rect) {
+				for _, x := range []float32{r.X + 3, r.X + 9} {
+					painter.Fill(ui.Rect{X: x, Y: r.Y + 2, W: 2.4, H: 12}, t.TextMuted, 1)
+				}
+			})
+			ui.Column(c).Gap(t.Space(0.5)).Children(func() {
+				ui.Text(c, p.Title).FontSize(theme.Px(c, 13)).FixedLineHeight(theme.Px(c, 19)).
+					TextColor(t.Text).Bold().MaxLines(1)
+				if p.Detail != "" {
+					ui.Text(c, p.Detail).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
+						TextColor(t.TextMuted).MaxLines(2)
+				}
+			})
+			ui.Spacer(c)
+			if len(p.Reasons) > 1 && p.More != "" {
+				reasonToggle(c, t, p)
+			}
+		})
+		if p.Expanded && len(p.Reasons) > 1 {
+			ui.Box(c).Fill().Height(1).Background(t.Border)
+			ui.Column(c).Gap(t.Space(1)).Children(func() {
+				for i, reason := range p.Reasons {
+					ui.Row(c).Gap(t.Space(1.5)).Children(func() {
+						dot := t.TextMuted
+						if i == 0 {
+							dot = t.Accent
+						}
+						ui.Box(c).Size(6, 6).Radius(3).Background(dot)
+						ui.Text(c, reason).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
+							TextColor(t.Text)
+					})
+				}
+			})
+		}
+	})
+}
+
+// reasonToggle opens the reason list; its name is the count of hidden ones.
+func reasonToggle(c *ui.Context, t *ui.Theme, p PauseBand) {
+	b := ui.ButtonBase(c).Height(theme.Px(c, 20)).Padding(0, t.Space(0.5)).Gap(0).
+		Radius(t.Space(1)).Label(p.More).Tooltip(p.More)
+	if b.Hovered() {
+		b.Background(t.SurfaceHover)
+	}
+	b.Children(func() {
+		ui.Text(c, p.More).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
+			TextColor(t.TextMuted)
+	})
+	b.OnClick(p.OnToggle)
 }
 
 // ruler draws the wait's scale: a tick per sixtieth, the passed ones in the

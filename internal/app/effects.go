@@ -14,6 +14,7 @@ import (
 	"github.com/gythialy/fermata/internal/paths"
 	"github.com/gythialy/fermata/internal/planner"
 	"github.com/gythialy/fermata/internal/settings"
+	"github.com/gythialy/fermata/internal/skiptime"
 	"github.com/gythialy/fermata/internal/status"
 	"github.com/gythialy/fermata/internal/tray"
 	"github.com/gythialy/fermata/internal/trayicon"
@@ -278,7 +279,13 @@ func (a *App) refreshTray() {
 func (a *App) trayLines(now time.Time) status.Lines {
 	st, _ := a.pl.Snapshot()
 	cfg := a.pl.Config()
-	lines := status.Format(st, now, status.Extra{LongAfterMinis: longAfterMinis(cfg, st)}, messages{})
+	extra := status.Extra{LongAfterMinis: longAfterMinis(cfg, st)}
+	if st.Phase == planner.Paused && st.Reasons.Has(planner.SkipPeriod) {
+		if end := skiptime.NextChange(cfg.SkipPeriods, now); !end.IsZero() {
+			extra.SkipEndsAt = a.clock(end)
+		}
+	}
+	lines := status.Format(st, now, extra, messages{})
 	if a.holdReason == holdFullscreen {
 		lines.Status = locales.MenuHeldFullscreen()
 		lines.Detail = ""
