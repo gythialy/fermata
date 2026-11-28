@@ -1,10 +1,9 @@
-// Package trayicon draws the menu bar icon: the cool moon by default, two
-// bars while breaks are paused, a progress ring for the rhythm. The images
-// are template images: black with alpha only, which the system tints to match
-// the menu bar and its selected state. The 32-unit mark maps into a 24.5 pt
-// span centered in the 18 pt canvas, drawing about 13.5 pt of ink: the
-// crescent fills only 55% of its own geometry, and a 16 pt box read half the
-// size of the neighbouring status icons.
+// Package trayicon draws the menu bar icon: the cool moon by default, pause
+// bars inside its opening while breaks are paused, and a progress ring for
+// the rhythm. The images are template images: black with alpha only, which
+// the system tints to match the menu bar and its selected state. The 32-unit
+// mark maps into a 24.5 pt span centered in the 18 pt canvas, drawing about
+// 13.5 pt of ink.
 package trayicon
 
 import (
@@ -53,7 +52,7 @@ var cache struct {
 // Mark returns the cool moon.
 func Mark(size int) []byte { return cached(kindMark, size, 0) }
 
-// Paused returns the two bars that mean a pause.
+// Paused returns the cool moon with pause bars inside its opening.
 func Paused(size int) []byte { return cached(kindPaused, size, 0) }
 
 // Ring returns a progress ring, with progress from 0 to 1 drawn in full ink
@@ -114,15 +113,16 @@ func draw(k key) image.Image {
 func alphaAt(k key, x, y, used float64) float64 {
 	switch k.kind {
 	case kindMark:
-		// Scale around the canvas center; the ink lands near 13.5 pt.
-		mx := markpkg.Canvas/2 + (x-canvas/2)*markScale
-		my := markpkg.Canvas/2 + (y-canvas/2)*markScale
-		if markpkg.Raster(mx, my, markpkg.Canvas, markpkg.CutRadius, markpkg.SparkRadius) {
+		if markAt(x, y) {
 			return 1
 		}
 	case kindPaused:
-		for _, cx := range []float64{6.4, 11.6} {
-			if roundedRect(x, y, cx, 9, 0.85, 3.7, 0.8) {
+		if markAt(x, y) {
+			return 1
+		}
+		// The bars sit in the crescent's cutout, clear of the moon and spark.
+		for _, cx := range []float64{11.0, 13.2} {
+			if roundedRect(x, y, cx, 8.3, 0.55, 3.2, 0.3) {
 				return 1
 			}
 		}
@@ -143,6 +143,13 @@ func alphaAt(k key, x, y, used float64) float64 {
 		}
 	}
 	return 0
+}
+
+func markAt(x, y float64) bool {
+	// Scale around the canvas center; the ink lands near 13.5 pt.
+	mx := markpkg.Canvas/2 + (x-canvas/2)*markScale
+	my := markpkg.Canvas/2 + (y-canvas/2)*markScale
+	return markpkg.Raster(mx, my, markpkg.Canvas, markpkg.CutRadius, markpkg.SparkRadius)
 }
 
 // roundedRect reports whether (x, y) is inside a rounded rectangle centered
