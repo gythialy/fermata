@@ -118,6 +118,49 @@ func TestTheCountdownFollowsTheState(t *testing.T) {
 	}
 }
 
+func paused() Options {
+	return Options{
+		State:     "Paused",
+		HideRuler: true,
+		Share:     0.34,
+		Pause: PauseBand{
+			Title:   "Focus is on",
+			Detail:  "2 more reasons; all must clear",
+			Reasons: []string{"Focus is on", "You were away", "Screen is locked"},
+			More:    "2 more",
+		},
+		Actions:  []Action{{Label: "Resume breaks", Primary: true}},
+		Settings: func() {},
+		Menu:     func() {},
+		Close:    func() {},
+	}
+}
+
+func TestPausedShowsTheReasonBandWithoutARuler(t *testing.T) {
+	opts := paused()
+	tt := draw(t, &opts)
+	wantText(t, tt, "PAUSED", "Focus is on", "2 more reasons; all must clear", "Resume breaks")
+	if _, ok := tt.Access("34%"); ok {
+		t.Errorf("a paused flyout still draws the ruler: %v", tt.AccessAll())
+	}
+	if tt.HasText("You were away") {
+		t.Errorf("collapsed reasons are visible: %v", tt.Texts())
+	}
+}
+
+func TestTheReasonListOpensAndRunsTheToggle(t *testing.T) {
+	var toggles int
+	opts := paused()
+	opts.Pause.OnToggle = func() { toggles++ }
+	opts.Pause.Expanded = true
+	tt := draw(t, &opts)
+	wantText(t, tt, "You were away", "Screen is locked")
+	click(t, tt, "2 more")
+	if toggles != 1 {
+		t.Errorf("toggle ran %d times, want 1", toggles)
+	}
+}
+
 func TestDarkDrawsTheSameContent(t *testing.T) {
 	opts := waiting()
 	tt := draw(t, &opts)

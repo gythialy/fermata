@@ -114,14 +114,39 @@ func (a *App) popoverView(c *ui.Context) {
 	now := time.Now()
 	st, spec := a.pl.Snapshot()
 	lines := a.trayLines(now)
+	remaining := remainingLabel(st, now)
 	opts := popover.Options{
 		State:     popoverState(st),
-		Remaining: remainingLabel(st, now),
+		Remaining: remaining,
 		Detail:    a.popoverDetail(st, lines),
 		Share:     progressShare(st, spec, a.pl.Config(), now),
 		Actions:   a.popoverActions(st),
 		Menu:      a.showTrayMenu,
 		Close:     a.hidePopover,
+	}
+	if st.Phase == planner.Paused {
+		// An open-ended pause has nothing to count down; the reason is the
+		// whole story. A pause has no progress to draw either.
+		if st.PauseUntil.IsZero() {
+			opts.Remaining = ""
+		}
+		opts.HideRuler = true
+		opts.Pause = popover.PauseBand{
+			Title:    lines.Pause.Title,
+			Detail:   lines.Pause.Recovery,
+			Reasons:  lines.Pause.Reasons,
+			More:     lines.Pause.More,
+			Expanded: a.pauseExpanded,
+			OnToggle: func() {
+				a.pauseExpanded = !a.pauseExpanded
+				a.showPopover()
+			},
+		}
+		if len(lines.Pause.Reasons) > 1 {
+			opts.Pause.Detail = lines.Pause.Others
+		}
+	} else {
+		a.pauseExpanded = false
 	}
 	// A strict break has no way out, so it offers none here either.
 	if !st.Strict {

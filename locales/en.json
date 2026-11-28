@@ -487,6 +487,57 @@
   "popoverInProgress": "in progress",
   "popoverPaused": "Paused",
   "popoverStrict": "Strict",
+  "pauseReasonManual": "Manual pause",
+  "pauseReasonSkipPeriod": "Skip period",
+  "pauseReasonDnd": "Focus is on",
+  "pauseReasonIdle": "You were away",
+  "pauseReasonLocked": "Screen is locked",
+  "pauseReasonExclusion": "App exclusion rule",
+  "pauseRecoverTimed": "{n, plural, one {Resuming in about # minute} other {Resuming in about # minutes}}",
+  "@pauseRecoverTimed": {
+    "description": "When a timed manual pause ends, shown under its reason.",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "pauseRecoverForever": "Manual resume required",
+  "pauseRecoverSkipPeriod": "Resumes at {time}",
+  "@pauseRecoverSkipPeriod": {
+    "description": "When the active skip period ends.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18:00"
+      }
+    }
+  },
+  "pauseRecoverDnd": "Resumes when Focus is off",
+  "pauseRecoverIdle": "Resumes when you return",
+  "pauseRecoverLocked": "Resumes when unlocked",
+  "pauseRecoverExclusion": "Resumes when the rule clears",
+  "pauseReasonMore": "{n} more",
+  "@pauseReasonMore": {
+    "description": "Count of hidden pause reasons in the flyout.",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "pauseReasonOthers": "{n, plural, one {# more reason; all must clear} other {# more reasons; all must clear}}",
+  "@pauseReasonOthers": {
+    "description": "Explains why a pause with several reasons has not resumed.",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "welcomeLivesInTray": "Lives in the system tray. Quit from its menu. No account, no telemetry.",
   "actionDecrease": "Decrease",
   "actionIncrease": "Increase",

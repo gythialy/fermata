@@ -467,7 +467,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 
 - Left-click on the tray icon: open/close the popover; right-click or Control-click: the native menu. The popover takes the keyboard while it shows, as the system's own menu bar popovers do, and dismisses as they do. The popover also has `⋯` (menu) and `×` (close) at its top right. Linux's tray reports no clicks, so the menu is its icon's only target there; `Skip to` and a click on a notice open the same popover, in the middle of the primary display's work area.
 - The icon carries a menu only while the menu shows. A menu left on it would turn every click, a left click included, into the menu; so changing settings or the language never puts one there.
-- Content: two status lines (the same as the tray), the remaining time in large type, a hairline progress bar (no ring); the actions change with the state: while waiting `Take a break now` and `Pause 30 minutes`; while notified `Start now` / `Push 5 minutes` / `Pause 30 minutes`; while paused `Resume breaks`; `Settings…` is always there.
+- Content: the state word, the remaining time in large type, a hairline progress bar (no ring), and one detail line; the actions change with the state: while waiting `Take a break now` and `Pause 30 minutes`; while notified `Start now` / `Push 5 minutes` / `Pause 30 minutes`; while paused `Resume breaks`; `Settings…` is always there. While paused the detail line and ruler give way to a reason band: the primary reason, its recovery condition, and, when several reasons hold, a disclosure that lists every reason in display order (`manual`, `skip period`, `focus`, `idle`, `exclusion`, `lock`). The band shows no countdown when the pause has no end; a timed pause keeps its countdown.
 - It closes on a second left-click, on a click outside it, on `Esc`, when another app comes to the front, on `×`, when an action runs, when a break starts, or when a right-click opens the menu; once the waiting/paused state ends the buttons change with it.
 - Motion: the digits use MyGo's `ContentTransition` (350 ms spring) and the action block resizes with `Transition` (200 ms); values change once per second. Under Reduce Motion the popover does not slide: content still fades across, and the digits arrive at their value at once.
 
@@ -577,7 +577,7 @@ The status is generated from the current phase + reason set + `timeToNextBreak`;
 Rules:
 
 - Remaining time below 60 seconds uses "seconds"; at 0 it shows "any moment now" (`Mini break any moment now` / `Long break any moment now`).
-- The tray tooltip's first line is always `Fermata — A held note in the workday`; after a blank line the status copy follows.
+- Outside a pause the tray tooltip's first line is always `Fermata — A held note in the workday`; after a blank line the status copy follows. While paused the order reverses: the reason first, its recovery condition on the next line, then a blank line and the brand name.
 - During a strict break no menu item other than the status line is shown; when `general.showTrayMenuInStrictMode` is true only Settings comes back.
 
 ### 8.2 Menu matrix

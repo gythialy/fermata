@@ -2082,6 +2082,174 @@ func (msgs Messages) PopoverStrict() string {
 	return Catalog.Format(msgs.locale, "popoverStrict", nil)
 }
 
+// PauseReasonManual says "Manual pause"
+// in the language the app shows.
+func PauseReasonManual() string { return In(i18n.Locale()).PauseReasonManual() }
+
+// PauseReasonManual says "Manual pause"
+// in the language of msgs.
+func (msgs Messages) PauseReasonManual() string {
+	return Catalog.Format(msgs.locale, "pauseReasonManual", nil)
+}
+
+// PauseReasonSkipPeriod says "Skip period"
+// in the language the app shows.
+func PauseReasonSkipPeriod() string { return In(i18n.Locale()).PauseReasonSkipPeriod() }
+
+// PauseReasonSkipPeriod says "Skip period"
+// in the language of msgs.
+func (msgs Messages) PauseReasonSkipPeriod() string {
+	return Catalog.Format(msgs.locale, "pauseReasonSkipPeriod", nil)
+}
+
+// PauseReasonDnd says "Focus is on"
+// in the language the app shows.
+func PauseReasonDnd() string { return In(i18n.Locale()).PauseReasonDnd() }
+
+// PauseReasonDnd says "Focus is on"
+// in the language of msgs.
+func (msgs Messages) PauseReasonDnd() string {
+	return Catalog.Format(msgs.locale, "pauseReasonDnd", nil)
+}
+
+// PauseReasonIdle says "You were away"
+// in the language the app shows.
+func PauseReasonIdle() string { return In(i18n.Locale()).PauseReasonIdle() }
+
+// PauseReasonIdle says "You were away"
+// in the language of msgs.
+func (msgs Messages) PauseReasonIdle() string {
+	return Catalog.Format(msgs.locale, "pauseReasonIdle", nil)
+}
+
+// PauseReasonLocked says "Screen is locked"
+// in the language the app shows.
+func PauseReasonLocked() string { return In(i18n.Locale()).PauseReasonLocked() }
+
+// PauseReasonLocked says "Screen is locked"
+// in the language of msgs.
+func (msgs Messages) PauseReasonLocked() string {
+	return Catalog.Format(msgs.locale, "pauseReasonLocked", nil)
+}
+
+// PauseReasonExclusion says "App exclusion rule"
+// in the language the app shows.
+func PauseReasonExclusion() string { return In(i18n.Locale()).PauseReasonExclusion() }
+
+// PauseReasonExclusion says "App exclusion rule"
+// in the language of msgs.
+func (msgs Messages) PauseReasonExclusion() string {
+	return Catalog.Format(msgs.locale, "pauseReasonExclusion", nil)
+}
+
+// PauseRecoverTimed says "{n, plural, one {Resuming in about # minute} other {Resuming in about # minutes}}"
+// in the language the app shows.
+//
+// When a timed manual pause ends, shown under its reason.
+func PauseRecoverTimed(n int) string { return In(i18n.Locale()).PauseRecoverTimed(n) }
+
+// PauseRecoverTimed says "{n, plural, one {Resuming in about # minute} other {Resuming in about # minutes}}"
+// in the language of msgs.
+//
+// When a timed manual pause ends, shown under its reason.
+func (msgs Messages) PauseRecoverTimed(n int) string {
+	return Catalog.Format(msgs.locale, "pauseRecoverTimed", map[string]any{"n": n})
+}
+
+// PauseRecoverForever says "Manual resume required"
+// in the language the app shows.
+func PauseRecoverForever() string { return In(i18n.Locale()).PauseRecoverForever() }
+
+// PauseRecoverForever says "Manual resume required"
+// in the language of msgs.
+func (msgs Messages) PauseRecoverForever() string {
+	return Catalog.Format(msgs.locale, "pauseRecoverForever", nil)
+}
+
+// PauseRecoverSkipPeriod says "Resumes at {time}"
+// in the language the app shows.
+//
+// When the active skip period ends.
+func PauseRecoverSkipPeriod(time_ string) string {
+	return In(i18n.Locale()).PauseRecoverSkipPeriod(time_)
+}
+
+// PauseRecoverSkipPeriod says "Resumes at {time}"
+// in the language of msgs.
+//
+// When the active skip period ends.
+func (msgs Messages) PauseRecoverSkipPeriod(time_ string) string {
+	return Catalog.Format(msgs.locale, "pauseRecoverSkipPeriod", map[string]any{"time": time_})
+}
+
+// PauseRecoverDnd says "Resumes when Focus is off"
+// in the language the app shows.
+func PauseRecoverDnd() string { return In(i18n.Locale()).PauseRecoverDnd() }
+
+// PauseRecoverDnd says "Resumes when Focus is off"
+// in the language of msgs.
+func (msgs Messages) PauseRecoverDnd() string {
+	return Catalog.Format(msgs.locale, "pauseRecoverDnd", nil)
+}
+
+// PauseRecoverIdle says "Resumes when you return"
+// in the language the app shows.
+func PauseRecoverIdle() string { return In(i18n.Locale()).PauseRecoverIdle() }
+
+// PauseRecoverIdle says "Resumes when you return"
+// in the language of msgs.
+func (msgs Messages) PauseRecoverIdle() string {
+	return Catalog.Format(msgs.locale, "pauseRecoverIdle", nil)
+}
+
+// PauseRecoverLocked says "Resumes when unlocked"
+// in the language the app shows.
+func PauseRecoverLocked() string { return In(i18n.Locale()).PauseRecoverLocked() }
+
+// PauseRecoverLocked says "Resumes when unlocked"
+// in the language of msgs.
+func (msgs Messages) PauseRecoverLocked() string {
+	return Catalog.Format(msgs.locale, "pauseRecoverLocked", nil)
+}
+
+// PauseRecoverExclusion says "Resumes when the rule clears"
+// in the language the app shows.
+func PauseRecoverExclusion() string { return In(i18n.Locale()).PauseRecoverExclusion() }
+
+// PauseRecoverExclusion says "Resumes when the rule clears"
+// in the language of msgs.
+func (msgs Messages) PauseRecoverExclusion() string {
+	return Catalog.Format(msgs.locale, "pauseRecoverExclusion", nil)
+}
+
+// PauseReasonMore says "{n} more"
+// in the language the app shows.
+//
+// Count of hidden pause reasons in the flyout.
+func PauseReasonMore(n int) string { return In(i18n.Locale()).PauseReasonMore(n) }
+
+// PauseReasonMore says "{n} more"
+// in the language of msgs.
+//
+// Count of hidden pause reasons in the flyout.
+func (msgs Messages) PauseReasonMore(n int) string {
+	return Catalog.Format(msgs.locale, "pauseReasonMore", map[string]any{"n": n})
+}
+
+// PauseReasonOthers says "{n, plural, one {# more reason; all must clear} other {# more reasons; all must clear}}"
+// in the language the app shows.
+//
+// Explains why a pause with several reasons has not resumed.
+func PauseReasonOthers(n int) string { return In(i18n.Locale()).PauseReasonOthers(n) }
+
+// PauseReasonOthers says "{n, plural, one {# more reason; all must clear} other {# more reasons; all must clear}}"
+// in the language of msgs.
+//
+// Explains why a pause with several reasons has not resumed.
+func (msgs Messages) PauseReasonOthers(n int) string {
+	return Catalog.Format(msgs.locale, "pauseReasonOthers", map[string]any{"n": n})
+}
+
 // WelcomeLivesInTray says "Lives in the system tray. Quit from its menu. No account, no telemetry."
 // in the language the app shows.
 //

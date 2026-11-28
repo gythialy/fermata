@@ -2,6 +2,7 @@ package status
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -33,6 +34,14 @@ func (fakeMessages) PausedIdle() string              { return "paused-idle" }
 func (fakeMessages) PausedLocked() string            { return "paused-locked" }
 func (fakeMessages) PausedExclusion() string         { return "paused-exclusion" }
 func (fakeMessages) TooltipTitle() string            { return "tooltip-title" }
+func (fakeMessages) PauseTitle(r planner.Reason) string {
+	return fmt.Sprintf("title:%s", r)
+}
+func (fakeMessages) PauseRecovery(r planner.Reason, minutes int, at string) string {
+	return fmt.Sprintf("recover:%s:%d:%s", r, minutes, at)
+}
+func (fakeMessages) PauseMore(n int) string   { return fmt.Sprintf("more:%d", n) }
+func (fakeMessages) PauseOthers(n int) string { return fmt.Sprintf("others:%d", n) }
 
 var now = time.Date(2026, 11, 25, 9, 0, 0, 0, time.UTC)
 
@@ -164,6 +173,36 @@ func TestTooltipCarriesEverything(t *testing.T) {
 	want := "tooltip-title\n\nnext-mini:9\nafter-mini:2"
 	if got.Tooltip != want {
 		t.Errorf("tooltip %q, want %q", got.Tooltip, want)
+	}
+}
+
+func TestPauseNamesEveryReasonInDisplayOrder(t *testing.T) {
+	st := planner.State{Phase: planner.Paused, Reasons: planner.Lock | planner.Idle | planner.DND}
+	got := Format(st, now, Extra{}, fakeMessages{})
+	if got.Pause.Title != "title:dnd" {
+		t.Errorf("title %q", got.Pause.Title)
+	}
+	want := []string{"title:dnd", "title:idle", "title:lock"}
+	if strings.Join(got.Pause.Reasons, ",") != strings.Join(want, ",") {
+		t.Errorf("reasons %v, want %v", got.Pause.Reasons, want)
+	}
+	if got.Pause.More != "more:2" || got.Pause.Others != "others:2" {
+		t.Errorf("disclosure %q / %q", got.Pause.More, got.Pause.Others)
+	}
+	tooltip := "paused-dnd\nrecover:dnd:0:\n\ntooltip-title"
+	if got.Tooltip != tooltip {
+		t.Errorf("tooltip %q, want %q", got.Tooltip, tooltip)
+	}
+}
+
+func TestPauseRecoveryUsesTheTimedMinutesAndSkipBoundary(t *testing.T) {
+	timed := Format(planner.State{Phase: planner.Paused, Reasons: planner.Manual, PauseUntil: now.Add(12*time.Minute + 20*time.Second)}, now, Extra{}, fakeMessages{})
+	if timed.Pause.Recovery != "recover:manual:12:" {
+		t.Errorf("timed recovery %q", timed.Pause.Recovery)
+	}
+	skip := Format(planner.State{Phase: planner.Paused, Reasons: planner.SkipPeriod}, now, Extra{SkipEndsAt: "18:00"}, fakeMessages{})
+	if skip.Pause.Recovery != "recover:skipPeriod:0:18:00" {
+		t.Errorf("skip recovery %q", skip.Pause.Recovery)
 	}
 }
 

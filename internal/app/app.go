@@ -69,8 +69,9 @@ type App struct {
 	quitting    bool
 	corrupt     bool
 
-	popover      *mygo.Window
-	popoverTimer *time.Timer
+	popover       *mygo.Window
+	popoverTimer  *time.Timer
+	pauseExpanded bool
 
 	shortcutAcc string
 	shortcutOn  bool
