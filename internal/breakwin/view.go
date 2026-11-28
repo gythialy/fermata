@@ -242,8 +242,9 @@ func (m *Manager) exit(c *ui.Context, now time.Time, fg ui.Color) {
 				text.Underline().UnderlineOffset(4).DecorationThickness(1).
 					DecorationColor(fg.Alpha(0.82 * underline))
 			}
+			// The smaller mono hint sits a hair high against the CJK label.
 			ui.Text(c, shortcutHint()).Font(theme.Mono).FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 16)).
-				TextColor(fg.Alpha(0.55))
+				TextColor(fg.Alpha(0.55)).Translate(0, 0.5)
 		})
 		if button.Clicked() {
 			m.opts.Action(action)
