@@ -86,7 +86,7 @@ The same 32-unit geometry is scaled to every surface by `side / 32`. The centers
 | Desktop icon | 1024 | 8.0625 / 1.6875 | The canonical geometry scaled into the icon canvas (§2.3) |
 
 - The moon never rotates, never takes a shadow and is never animated. It is a printed mark, not a loading indicator.
-- The pause bars and the progress ring are functional icons (§2.2), not variants of the brand graphic.
+- The pause bars and progress ring are functional icons (§2.2); the tray places the pause bars inside the moon's opening without changing the brand geometry.
 - On a light field the moon is `#1B233A` with a `#B8432F` point; on a dark field it is `#F3EEE2` with a `#F0836C` point.
 - The menu bar template ships in one black-with-alpha form; the system tint supplies the light, dark and selected appearances.
 
@@ -97,12 +97,12 @@ The same 32-unit geometry is scaled to every surface by `side / 32`. The centers
 | Normal | The cool-moon crescent | One-color template image; the system tints it on macOS, `Tray.Dark()` drives a repaint on Windows/Linux |
 | Time style | The cool-moon crescent + `9m` | **macOS menu bar title; the Linux tray label depends on the host (AppIndicator); Windows has no title** (MyGo `SetTitle` is a no-op there) — the time goes to the tooltip and the menu |
 | Progress style | 16–18 pt ring + center dot | Track at 25% alpha, used arc at 100%; ring 1.6 pt wide, center dot r 1.3 |
-| Paused / DND / idle / locked | Two bars (1.7×7.4, radius 0.8) | The generic pause meaning, never a decorative moon or ZZZ; bar centers 5.2 apart |
+| Paused / DND / idle / locked | Cool moon + two bars in its opening (1.1×6.4, radius 0.3) | Bar centers at x 11.0 / 13.2, y 8.3 pt; the moon and point keep their normal geometry |
 | Strict break | The cool-moon crescent | No lock; strict is carried by the menu copy and the break window's label |
 
 - Icon size: v1 hands one 36 px template (18 pt at 2×) to every platform; the per-platform sizes (Windows 16/20/24 px, Linux 22 px symbolic) are platform work for their release, and the system scales the template. The macOS menu bar is 24 pt tall; the system tints the black-with-alpha image for light, dark and selected states, so the icon ships no colour variants.
 - Title: `9m` (no space), `0m`, at most `99m`; never `9′`. Icon updates do not flicker: the same state never calls `SetIcon` twice.
-- Every state that carries the brand uses the same cool-moon crescent and point; the menu bar template draws them in black with alpha. The pause bars and the progress ring below are functional icons, retained as-is.
+- Every state that carries the brand uses the same cool-moon crescent and point; the menu bar template draws them in black with alpha. Paused composes the bars into that mark; the progress ring remains a separate functional icon.
 
 ### 2.3 App icon
 
@@ -868,7 +868,7 @@ Every item is checked before a release:
 What follows is shipped detail that is not a separate visual system; the numbers and strings above remain the authority, and this section no longer overrides them.
 
 - **Fonts:** `internal/fonts` bundles Spectral (300/400) and a Noto Serif SC subset (300/400, OFL); `tools/fonts/subset.py` rebuilds it and the coverage test guards missing glyphs. The UI stays on the system sans; suggestions use the bundled serif.
-- **Moon and small icons:** `internal/mark` defines the one cool-moon crescent used in the app, the tray and the desktop icon; `internal/icons` provides plus / minus / close / more / check / chevron; the tray template is rasterized by `trayicon` in an 18 pt menu bar canvas with the mark scaled to ~13.5 pt of ink (36 px at 2×, black with alpha); `tools/genicons` scales the same crescent and point into the 1024 icon canvas.
+- **Moon and small icons:** `internal/mark` defines the one cool-moon crescent used in the app, the tray and the desktop icon; `internal/icons` provides plus / minus / close / more / check / chevron; the tray template is rasterized by `trayicon` in an 18 pt menu bar canvas with the mark scaled to ~13.5 pt of ink (36 px at 2×, black with alpha), and paused adds two bars inside the crescent's opening; `tools/genicons` scales the same crescent and point into the 1024 icon canvas.
 - **General page, app exclusions:** group title + one description line + a right-aligned `Add rule`; each rule has two rows — a 140-wide name input, a process input taking the remaining width (comma separated, placeholder `Comma-separated names, e.g. Xcode, zoom.us`), and a `Remove` text action; the second row holds the `Pause / Break only` Segmented, the `Enabled` switch and a hint at the right. The empty list reads `No rules yet.`; a rule with no name or no process is not written.
 - **Schedule page, break health:** one switch row with its description below strict mode; when on, the break panel draws a vermilion inset edge once the counter is above 2 — inset radius 24–60 and alpha 0.14–0.38 scaled by `(count − 2) / 8`; turning the switch off zeroes the counter. The counter runs 0–10: a completed break subtracts its cost, a postponement adds 1, a skip or an interruption adds its cost (mini 1, long 2).
 - **About, update hint:** a silent daily check of GitHub Releases; a newer version adds `Version x.y.z is available.` and a `Release notes` link under the version line — no dialog, no interruption.

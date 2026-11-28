@@ -58,18 +58,20 @@ func TestMark(t *testing.T) {
 }
 
 func TestTemplatePixels(t *testing.T) {
-	states := map[string][]byte{
-		"mark":   Mark(36),
-		"paused": Paused(36),
-		"ring":   Ring(36, 1),
-	}
-	for name, data := range states {
-		img := decode(t, data, 36)
-		for y := range 36 {
-			for x := range 36 {
-				c := color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
-				if c.A > 0 && (c.R != 0 || c.G != 0 || c.B != 0) {
-					t.Fatalf("%s at %d,%d is not black with alpha: %+v", name, x, y, c)
+	for _, size := range []int{18, 36, 54} {
+		states := map[string][]byte{
+			"mark":   Mark(size),
+			"paused": Paused(size),
+			"ring":   Ring(size, 1),
+		}
+		for name, data := range states {
+			img := decode(t, data, size)
+			for y := range size {
+				for x := range size {
+					c := color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
+					if c.A > 0 && (c.R != 0 || c.G != 0 || c.B != 0) {
+						t.Fatalf("%s %dpx at %d,%d is not black with alpha: %+v", name, size, x, y, c)
+					}
 				}
 			}
 		}
@@ -100,12 +102,39 @@ func TestMarkPadding(t *testing.T) {
 
 func TestPaused(t *testing.T) {
 	img := decode(t, Paused(36), 36)
-	// Two bars at x 6.4 and 11.6 of 18, with a gap between them.
-	if pixelAlpha(img, 13, 18) < 200 || pixelAlpha(img, 23, 18) < 200 {
+	// Two bars at x 11 and 13.2 pt, with a gap between them.
+	if pixelAlpha(img, 22, 17) < 200 || pixelAlpha(img, 26, 17) < 200 {
 		t.Error("the bars are missing")
 	}
-	if got := pixelAlpha(img, 18, 18); got != 0 {
+	if got := pixelAlpha(img, 24, 17); got != 0 {
 		t.Errorf("the bars touch: alpha %d", got)
+	}
+	if pixelAlpha(img, 28, 27) < 200 {
+		t.Error("the moon's spark is missing")
+	}
+}
+
+func TestPausedIncludesMark(t *testing.T) {
+	for _, size := range []int{18, 36, 54} {
+		mark := decode(t, Mark(size), size)
+		paused := decode(t, Paused(size), size)
+		for y := range size {
+			for x := range size {
+				if got, want := pixelAlpha(paused, x, y), pixelAlpha(mark, x, y); got < want {
+					t.Fatalf("%dpx paused icon loses moon ink at %d,%d: %d < %d", size, x, y, got, want)
+				}
+			}
+		}
+	}
+}
+
+func TestPausedAtOneX(t *testing.T) {
+	img := decode(t, Paused(18), 18)
+	if pixelAlpha(img, 11, 8) < 100 || pixelAlpha(img, 13, 8) < 100 {
+		t.Error("the bars are too faint at 1x")
+	}
+	if got := pixelAlpha(img, 12, 8); got >= 100 {
+		t.Errorf("the gap closes at 1x: alpha %d", got)
 	}
 }
 

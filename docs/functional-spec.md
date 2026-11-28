@@ -452,7 +452,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 ### 6.9 Common rules during a pause
 
 - During a pause nothing is scheduled, no notice notification is sent and no start sound plays; `manual`/`lock` close a break window that is showing, `dnd`/`idle`/`exclusion`/`skipPeriod` do not (they take effect after the break ends).
-- During a pause the tray icon shows the "paused" shape.
+- During a pause the tray icon keeps the cool moon and adds two pause bars inside its opening.
 - When the pause reasons clear, a whole new interval starts from `now`; the remaining time is not restored.
 - A pause does not clear the health counter (P1).
 - During a strict break only `lock` can interrupt; `dnd`/`idle`/`exclusion`/`skipPeriod` do not.
@@ -606,10 +606,11 @@ Rules:
 | `mark` (default) | the cool-moon crescent | 18 pt |
 | `time` | the moon + the title `9m`, monospaced digits | 18 pt + text |
 | `progress` | ring progress + a center dot | 18 pt |
+| paused (any style) | the moon + two bars inside its opening | 18 pt |
 
-- Paused/Focus/idle/locked: a two-bar "pause" icon (kept as a functional icon); a strict break still uses the moon.
+- Paused/Focus/idle/locked use the combined pause icon; a strict break still uses the plain moon.
 - The title is at most `99m`; beyond that it shows `99m` and the tooltip gives the exact value.
-- The icon is one black-with-alpha crescent template (36 px = 18 pt at 2×), tinted by the system for light, dark and selected states; the crescent and point are both black with alpha; there is no color icon.
+- The icons are black-with-alpha templates (36 px = 18 pt at 2×), tinted by the system for light, dark and selected states; mark states draw the crescent and point in black with alpha, and there is no color icon.
 - Update cadence: the title/icon once a minute; state changes (break, pause, strict, resume) update at once; the progress style updates at the coarser of 1% or one minute, to avoid constant redraws.
 - With no menu bar title the tooltip is still complete.
 

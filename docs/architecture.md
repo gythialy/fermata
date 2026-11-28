@@ -188,7 +188,7 @@ fermata/
     ├── welcome/       window (one page, one decision)
     ├── popover/       the flyout's view (the window belongs to the app)
     ├── tray/          tray, menu
-    ├── trayicon/      runtime-drawn moon template, pause bars, progress ring, cache
+    ├── trayicon/      runtime-drawn moon, moon+pause, progress ring, cache
     ├── status/        state → tray words, pure
     ├── savedstate/    schedule.json across a quick restart
     ├── notify/        system notifications, one at a time
@@ -1063,10 +1063,10 @@ progress:
 | `mark` (default) | the cool-moon crescent | none |
 | `time` | the moon | minutes to the next break, `0m`–`99m`; `0m` while a break runs |
 | `progress` | a ring filled to the wait's share | none |
-| paused (any style) | two bars | none |
+| paused (any style) | cool moon + two bars in its opening | none |
 
-The icon is a black-with-alpha crescent-and-point template (36 px = 18 pt at 2×);
-the system tints it for light, dark and selected states. The title is written only in the `time`
+The icons are black-with-alpha templates (36 px = 18 pt at 2×); the system tints
+them for light, dark and selected states. The title is written only in the `time`
 style, and only on macOS. Icons and titles are
 compared with their last value (`IconKey`, the title string), so an unchanged state never
 touches the tray. The tooltip is the app name, the status line and, when there is one, the
@@ -1184,8 +1184,8 @@ by the app (for `fermata last`), so rebuilding a window never changes the sugges
   `mark.Raster`
   answers "is this pixel on the moon" for the menu bar template, which draws the crescent and point
   in black with alpha (36 px = 18 pt at 2×), tinted by the system. The desktop icon scales the same
-  crescent and point into its 1024 canvas. The pause bars and progress ring are functional icons,
-  not variants of the brand graphic.
+  crescent and point into its 1024 canvas. The tray's pause state keeps that mark and adds two
+  functional bars inside its opening; the progress ring remains a separate functional icon.
 - **Glyphs.** `internal/icons` draws plus, minus, close, more, check and chevron on a 16-unit
   grid, so stroke weight and optical size do not drift the way borrowed Unicode characters do.
 - **Theme.** `theme` builds the Held Note theme from the system light or dark base: paper and
@@ -1265,8 +1265,8 @@ sequenceDiagram
 ```
 
 `trayicon.Mark(36)` is the 36 px (18 pt at 2×) black-with-alpha cool-moon crescent template;
-the system supplies the light, dark and selected tints. The pause bars and progress ring stay
-functional icons.
+the system supplies the light, dark and selected tints. Paused keeps the moon and places two
+functional bars inside its opening; the progress ring stays separate.
 
 ```mermaid
 sequenceDiagram
