@@ -34,6 +34,15 @@ SC Regular. On macOS the installed collection is
 The script rewrites the family names to `Spectral` / `Noto Serif SC` and keeps
 the weights so MyGo's `ui.RegisterFont` picks the right face.
 
+## Landing page subset
+
+`docs/fonts/noto-serif-sc-landing-{light,regular}.woff2` is a separate, smaller
+cut of the same collection for the landing pages. It covers the CJK characters
+in `docs/index.html`, `docs/zh/index.html` and `docs/styles.css`, and uses the
+same source faces (indexes 6 and 10). Rebuild both files when the landing copy
+changes. `docs/styles.css` restricts the faces to CJK and punctuation with
+`unicode-range`, so Latin still comes from Spectral.
+
 ## Why a subset
 
 The full Noto Serif CJK SC is tens of megabytes per weight. The app draws only
