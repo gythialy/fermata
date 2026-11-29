@@ -1,4 +1,4 @@
-// Package icons draws the interface's small glyphs — plus, minus, close,
+// Package icons draws the interface's small glyphs — plus, minus, play, close,
 // more, check and chevron — as paths on a 16-unit grid. The design draws its
 // own icons instead of borrowing Unicode characters, so the stroke weight
 // and the optical size stay the same on every platform.
@@ -26,6 +26,16 @@ func Minus(p *ui.Painter, r ui.Rect, c ui.Color) {
 func Plus(p *ui.Painter, r ui.Rect, c ui.Color) {
 	line(p, r, 0.25, 0.5, 0.75, 0.5, c)
 	line(p, r, 0.5, 0.25, 0.5, 0.75, c)
+}
+
+// Play draws the filled triangle of a preview button.
+func Play(p *ui.Painter, r ui.Rect, c ui.Color) {
+	path := &ui.Path{}
+	path.MoveTo(r.X+r.W*0.3, r.Y+r.H*0.2)
+	path.LineTo(r.X+r.W*0.8, r.Y+r.H*0.5)
+	path.LineTo(r.X+r.W*0.3, r.Y+r.H*0.8)
+	path.Close()
+	p.FillPath(path, c)
 }
 
 // Close draws the cross of a close button.

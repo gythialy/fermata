@@ -28,7 +28,9 @@ func Apply(c *ui.Context) *ui.Theme {
 	} else {
 		t = *light()
 	}
-	t = *t.WithPreferences(c.Preferences())
+	prefs := c.Preferences()
+	prefs.Accent = ui.Transparent
+	t = *t.WithPreferences(prefs)
 	t.Radius = 8
 	t.Spacing = 4
 	t.FontSize = 13 * Scale(c)
@@ -39,14 +41,14 @@ func Apply(c *ui.Context) *ui.Theme {
 func light() *ui.Theme {
 	t := *ui.LightTheme()
 	t.Background = ui.Hex("#F6F4ED")
-	t.Surface = ui.Hex("#EAE8DF")
-	t.SurfaceHover = ui.Hex("#E2E0D7")
+	t.Surface = ui.Hex("#FBFAF5")
+	t.SurfaceHover = ui.Hex("#F7F5EE")
 	t.SurfacePressed = ui.Hex("#DAD8CE")
 	t.Border = ui.Hex("#D6D4CA")
 	t.Text = ui.Hex("#171A17")
 	t.TextMuted = ui.Hex("#5D635B")
 	t.Accent = accentLight
-	t.AccentHover = ui.Hex("#A63A28")
+	t.AccentHover = ui.Hex("#8F3223")
 	t.AccentPressed = ui.Hex("#8F3223")
 	t.AccentText = ui.Hex("#FFFFFF")
 	t.Danger = ui.Hex("#B3261E")

@@ -3,7 +3,6 @@ package prefs
 import (
 	"runtime"
 	"slices"
-	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +16,7 @@ type fake struct {
 	settings *settings.Settings
 	touched  int
 	resets   int
+	previews []string
 }
 
 func newWindow(t *testing.T) (*Window, *fake) {
@@ -26,7 +26,7 @@ func newWindow(t *testing.T) (*Window, *fake) {
 		Settings:          func() *settings.Settings { return f.settings },
 		Touched:           func() { f.touched++ },
 		Reset:             func() { f.resets++ },
-		PreviewSound:      func(string) {},
+		PreviewSound:      func(name string) { f.previews = append(f.previews, name) },
 		Dark:              func() bool { return false },
 		Clock:             func(time.Time) string { return "14:32" },
 		Now:               func() time.Time { return time.Date(2025, 6, 2, 10, 7, 0, 0, time.Local) },
@@ -160,8 +160,147 @@ func TestAppearancePage(t *testing.T) {
 	}
 }
 
+func TestSoundControlsShareFixedColumn(t *testing.T) {
+	w, _ := newWindow(t)
+	w.section = SectionAppearance
+	tt := ui.NewTester(w.view, 800, 1200)
+	tt.Frame()
+
+	heading, ok := tt.Find("SOUNDS")
+	if !ok {
+		t.Fatal("Sounds heading is missing")
+	}
+	startLabel, ok := tt.Find("Start")
+	if !ok {
+		t.Fatal("Start label is missing")
+	}
+	if d := heading.X - startLabel.X; d < -0.5 || d > 0.5 {
+		t.Errorf("Sounds heading is offset from Start by %.1f pt", d)
+	}
+
+	startSelect := namedAccess(t, tt, ui.RolePopUpButton, "Start")
+	endSelect := namedAccess(t, tt, ui.RolePopUpButton, "End")
+	startPreview := namedAccess(t, tt, ui.RoleButton, "Preview start sound")
+	endPreview := namedAccess(t, tt, ui.RoleButton, "Preview end sound")
+	near := func(got, want float32) bool {
+		d := got - want
+		return d >= -0.5 && d <= 0.5
+	}
+
+	if !near(startSelect.Bounds.X, endSelect.Bounds.X) {
+		t.Errorf("sound selects start at different edges: %v and %v", startSelect.Bounds, endSelect.Bounds)
+	}
+	if !near(startPreview.Bounds.X, endPreview.Bounds.X) || !near(startPreview.Bounds.W, endPreview.Bounds.W) ||
+		!near(startPreview.Bounds.H, endPreview.Bounds.H) {
+		t.Errorf("preview bounds differ: %v and %v", startPreview.Bounds, endPreview.Bounds)
+	}
+	for _, pair := range []struct {
+		name       string
+		selectBox  ui.Rect
+		previewBox ui.Rect
+	}{
+		{"Start", startSelect.Bounds, startPreview.Bounds},
+		{"End", endSelect.Bounds, endPreview.Bounds},
+	} {
+		if !near(pair.selectBox.W, 132) {
+			t.Errorf("%s select width = %.1f, want 132", pair.name, pair.selectBox.W)
+		}
+		if !near(pair.previewBox.W, 40) || !near(pair.previewBox.H, 40) {
+			t.Errorf("%s preview size = %.1f×%.1f, want 40×40", pair.name, pair.previewBox.W, pair.previewBox.H)
+		}
+		if gap := pair.previewBox.X - (pair.selectBox.X + pair.selectBox.W); !near(gap, 8) {
+			t.Errorf("%s preview gap = %.1f, want 8", pair.name, gap)
+		}
+		if width := pair.previewBox.X + pair.previewBox.W - pair.selectBox.X; !near(width, 180) {
+			t.Errorf("%s control column = %.1f, want 180", pair.name, width)
+		}
+		if !near(pair.previewBox.Y+pair.previewBox.H/2, pair.selectBox.Y+pair.selectBox.H/2) {
+			t.Errorf("%s preview is not centered with its select", pair.name)
+		}
+	}
+
+	columnLeft := startSelect.Bounds.X
+	columnRight := startPreview.Bounds.X + startPreview.Bounds.W
+	volume := namedAccess(t, tt, ui.RoleSlider, "Volume")
+	value := namedAccess(t, tt, ui.RoleText, "100%")
+	if !near(volume.Bounds.X, columnLeft) || !near(volume.Bounds.W, 126) {
+		t.Errorf("volume slider bounds = %v, want x %.1f and width 126", volume.Bounds, columnLeft)
+	}
+	if !near(value.Bounds.W, 44) {
+		t.Errorf("volume value width = %.1f, want 44", value.Bounds.W)
+	}
+	if gap := value.Bounds.X - (volume.Bounds.X + volume.Bounds.W); !near(gap, 10) {
+		t.Errorf("volume value gap = %.1f, want 10", gap)
+	}
+	if !near(value.Bounds.X+value.Bounds.W, columnRight) {
+		t.Errorf("volume value right edge = %.1f, want %.1f", value.Bounds.X+value.Bounds.W, columnRight)
+	}
+	mute := namedAccess(t, tt, ui.RoleSwitch, "Mute all sounds")
+	if !near(mute.Bounds.X+mute.Bounds.W, columnRight) {
+		t.Errorf("mute switch right edge = %.1f, want %.1f", mute.Bounds.X+mute.Bounds.W, columnRight)
+	}
+}
+
+func TestSoundPreviewsUseSelectedMiniSounds(t *testing.T) {
+	w, f := newWindow(t)
+	f.settings.Sound.MiniStart = settings.SoundWindChime
+	f.settings.Sound.LongStart = settings.SoundTicToc
+	f.settings.Sound.MiniEnd = settings.SoundReverie
+	f.settings.Sound.LongEnd = settings.SoundSilence
+	w.section = SectionAppearance
+	tt := ui.NewTester(w.view, 800, 1200)
+	tt.Frame()
+
+	press(t, tt, namedAccess(t, tt, ui.RoleButton, "Preview start sound"))
+	press(t, tt, namedAccess(t, tt, ui.RoleButton, "Preview end sound"))
+	want := []string{settings.SoundWindChime, settings.SoundReverie}
+	if !slices.Equal(f.previews, want) {
+		t.Errorf("previewed sounds = %v, want %v", f.previews, want)
+	}
+}
+
+func TestSoundPreviewsAreDisabledWhenMuted(t *testing.T) {
+	w, f := newWindow(t)
+	f.settings.Sound.Muted = true
+	w.section = SectionAppearance
+	tt := ui.NewTester(w.view, 800, 1200)
+	tt.Frame()
+
+	for _, name := range []string{"Preview start sound", "Preview end sound"} {
+		preview := namedAccess(t, tt, ui.RoleButton, name)
+		if !preview.Disabled {
+			t.Errorf("%s is enabled while muted", name)
+		}
+		press(t, tt, preview)
+	}
+	if len(f.previews) != 0 {
+		t.Errorf("muted previews played %v", f.previews)
+	}
+}
+
+func TestSoundPreviewTooltips(t *testing.T) {
+	w, _ := newWindow(t)
+	w.section = SectionAppearance
+	tt := ui.NewTester(w.view, 800, 1200)
+	tt.Frame()
+
+	for _, name := range []string{"Preview start sound", "Preview end sound"} {
+		preview := namedAccess(t, tt, ui.RoleButton, name)
+		tt.Move(preview.Bounds.X+preview.Bounds.W/2, preview.Bounds.Y+preview.Bounds.H/2)
+		tt.Advance(700 * time.Millisecond)
+		if !tt.HasText(name) {
+			t.Errorf("%s has no tooltip", name)
+		}
+		tt.Move(0, 0)
+		tt.Advance(time.Second)
+	}
+}
+
 func TestAboutPage(t *testing.T) {
 	w, f := newWindow(t)
+	w.opts.Website = "https://gythialy.github.io/fermata/"
+	w.opts.Source = "https://github.com/gythialy/fermata"
+	w.opts.Issues = "https://github.com/gythialy/fermata/issues/new"
 	tt := ui.NewTester(w.view, 800, 720)
 	tt.Frame()
 	click(t, tt, "About")
@@ -174,7 +313,38 @@ func TestAboutPage(t *testing.T) {
 			t.Errorf("missing %q in %v", text, tt.Texts())
 		}
 	}
+	for i, link := range []struct {
+		name string
+		url  string
+	}{
+		{"Website", "https://gythialy.github.io/fermata/"},
+		{"Source code", "https://github.com/gythialy/fermata"},
+		{"Stretchly", "https://github.com/hovancik/stretchly"},
+		{"Report an issue", "https://github.com/gythialy/fermata/issues/new"},
+	} {
+		press(t, tt, namedAccess(t, tt, ui.RoleLink, link.name))
+		urls := tt.OpenedURLs()
+		if len(urls) != i+1 || urls[i] != link.url {
+			t.Errorf("after clicking %s, opened URLs = %v, want %s at index %d", link.name, urls, link.url, i)
+		}
+	}
 	_ = f
+}
+
+func TestAboutStretchlyLinkPreservesLocalization(t *testing.T) {
+	w, _ := newWindow(t)
+	w.section = SectionAbout
+	tt := ui.NewTester(w.view, 800, 720)
+	useLocale(t, tt, "zh-Hans")
+	tt.Frame()
+
+	if !containsText(tt, "灵感来自 Stretchly。停琴以 MIT 许可发布。") {
+		t.Errorf("the localized About sentence is wrong: %v", tt.Texts())
+	}
+	press(t, tt, namedAccess(t, tt, ui.RoleLink, "Stretchly"))
+	if got := tt.OpenedURLs(); !slices.Equal(got, []string{"https://github.com/hovancik/stretchly"}) {
+		t.Errorf("opened URLs = %v, want the Stretchly repository", got)
+	}
 }
 
 func TestPagesFitTheSmallestWindow(t *testing.T) {
@@ -222,7 +392,7 @@ func TestScheduleSteppersAlign(t *testing.T) {
 	if len(right) != 4 {
 		t.Fatalf("found %d steppers, want 4: %v", len(right), right)
 	}
-	sort.Slice(right, func(i, j int) bool { return right[i] < right[j] })
+	slices.Sort(right)
 	for i := 0; i < len(right); i += 2 {
 		if d := right[i+1] - right[i]; d > 0.5 {
 			t.Errorf("stepper right edges differ by %.1f pt: %v", d, right)

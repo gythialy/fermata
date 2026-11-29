@@ -1462,14 +1462,24 @@ func (msgs Messages) SettingsVolume() string {
 	return Catalog.Format(msgs.locale, "settingsVolume", nil)
 }
 
-// SettingsPreviewSound says "Preview"
+// SettingsPreviewStartSound says "Preview start sound"
 // in the language the app shows.
-func SettingsPreviewSound() string { return In(i18n.Locale()).SettingsPreviewSound() }
+func SettingsPreviewStartSound() string { return In(i18n.Locale()).SettingsPreviewStartSound() }
 
-// SettingsPreviewSound says "Preview"
+// SettingsPreviewStartSound says "Preview start sound"
 // in the language of msgs.
-func (msgs Messages) SettingsPreviewSound() string {
-	return Catalog.Format(msgs.locale, "settingsPreviewSound", nil)
+func (msgs Messages) SettingsPreviewStartSound() string {
+	return Catalog.Format(msgs.locale, "settingsPreviewStartSound", nil)
+}
+
+// SettingsPreviewEndSound says "Preview end sound"
+// in the language the app shows.
+func SettingsPreviewEndSound() string { return In(i18n.Locale()).SettingsPreviewEndSound() }
+
+// SettingsPreviewEndSound says "Preview end sound"
+// in the language of msgs.
+func (msgs Messages) SettingsPreviewEndSound() string {
+	return Catalog.Format(msgs.locale, "settingsPreviewEndSound", nil)
 }
 
 // SettingsMute says "Mute all sounds"
@@ -1548,14 +1558,24 @@ func (msgs Messages) AboutVersion(version string, build string) string {
 	return Catalog.Format(msgs.locale, "aboutVersion", map[string]any{"version": version, "build": build})
 }
 
-// AboutInspired says "Inspired by Stretchly. Fermata is MIT licensed."
+// AboutInspiredPrefix says "Inspired by "
 // in the language the app shows.
-func AboutInspired() string { return In(i18n.Locale()).AboutInspired() }
+func AboutInspiredPrefix() string { return In(i18n.Locale()).AboutInspiredPrefix() }
 
-// AboutInspired says "Inspired by Stretchly. Fermata is MIT licensed."
+// AboutInspiredPrefix says "Inspired by "
 // in the language of msgs.
-func (msgs Messages) AboutInspired() string {
-	return Catalog.Format(msgs.locale, "aboutInspired", nil)
+func (msgs Messages) AboutInspiredPrefix() string {
+	return Catalog.Format(msgs.locale, "aboutInspiredPrefix", nil)
+}
+
+// AboutInspiredSuffix says ". Fermata is MIT licensed."
+// in the language the app shows.
+func AboutInspiredSuffix() string { return In(i18n.Locale()).AboutInspiredSuffix() }
+
+// AboutInspiredSuffix says ". Fermata is MIT licensed."
+// in the language of msgs.
+func (msgs Messages) AboutInspiredSuffix() string {
+	return Catalog.Format(msgs.locale, "aboutInspiredSuffix", nil)
 }
 
 // AboutWebsite says "Website"

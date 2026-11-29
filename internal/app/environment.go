@@ -10,7 +10,7 @@ import (
 
 // The about page's links.
 const (
-	websiteURL = "https://github.com/gythialy/fermata"
+	websiteURL = "https://gythialy.github.io/fermata/"
 	sourceURL  = "https://github.com/gythialy/fermata"
 	issuesURL  = "https://github.com/gythialy/fermata/issues/new"
 )

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/gythialy/fermata/internal/icons"
 	"github.com/gythialy/fermata/internal/settings"
 	"github.com/gythialy/fermata/internal/shortcut"
 	"github.com/gythialy/fermata/internal/theme"
@@ -80,34 +81,31 @@ func (w *Window) appearancePage(c *ui.Context, t *ui.Theme) {
 	divider(c, t)
 
 	ui.Text(c, strings.ToUpper(locales.SettingsSounds())).FontSize(theme.Px(c, 13)).FixedLineHeight(theme.Px(c, 19)).
-		FontWeight(600).LetterSpacing(theme.Px(c, 1.0)).TextColor(t.TextMuted).Margin(10, 0, 0, 4)
+		FontWeight(600).LetterSpacing(theme.Px(c, 1.0)).TextColor(t.TextMuted).Margin(10, 0, 0, 0)
 
 	muted := s.Sound.Muted
 	row(c, t, locales.SettingsStartSound(), "", func() {
-		soundSelect(c, w, s.Sound.MiniStart, muted, func(name string) {
+		soundControl(c, t, s.Sound.MiniStart, muted, locales.SettingsStartSound(), locales.SettingsPreviewStartSound(), func(name string) {
 			s.Sound.MiniStart = name
 			s.Sound.LongStart = name
 			w.opts.Touched()
+		}, func() {
+			w.opts.PreviewSound(s.Sound.MiniStart)
 		})
 	})
 	row(c, t, locales.SettingsEndSound(), "", func() {
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			soundSelect(c, w, s.Sound.MiniEnd, muted, func(name string) {
-				s.Sound.MiniEnd = name
-				s.Sound.LongEnd = name
-				w.opts.Touched()
-			})
-			preview := textButton(c, t, locales.SettingsPreviewSound(), false)
-			preview.Disabled(muted)
-			if preview.Clicked() {
-				w.opts.PreviewSound(s.Sound.MiniEnd)
-			}
+		soundControl(c, t, s.Sound.MiniEnd, muted, locales.SettingsEndSound(), locales.SettingsPreviewEndSound(), func(name string) {
+			s.Sound.MiniEnd = name
+			s.Sound.LongEnd = name
+			w.opts.Touched()
+		}, func() {
+			w.opts.PreviewSound(s.Sound.MiniEnd)
 		})
 	})
 	row(c, t, locales.SettingsVolume(), "", func() {
 		volume := s.Sound.Volume
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			slider := ui.Slider(c, &volume, 0, 1).Width(controlWidth - 54)
+		ui.Row(c).Width(controlWidth).Gap(10).AlignItems(ui.Center).Children(func() {
+			slider := ui.Slider(c, &volume, 0, 1).Width(126).Label(locales.SettingsVolume())
 			slider.Disabled(muted)
 			if slider.Changed() {
 				s.Sound.Volume = volume
@@ -119,12 +117,14 @@ func (w *Window) appearancePage(c *ui.Context, t *ui.Theme) {
 		})
 	})
 	row(c, t, locales.SettingsMute(), "", func() {
-		on := s.Sound.Muted
-		sw := ui.Switch(c, &on).Label(locales.SettingsMute())
-		if sw.Changed() {
-			s.Sound.Muted = on
-			w.opts.Touched()
-		}
+		ui.Row(c).Width(controlWidth).Justify(ui.End).Children(func() {
+			on := s.Sound.Muted
+			sw := ui.Switch(c, &on).Label(locales.SettingsMute())
+			if sw.Changed() {
+				s.Sound.Muted = on
+				w.opts.Touched()
+			}
+		})
 	})
 }
 
@@ -223,14 +223,31 @@ func (w *Window) customSwatch(c *ui.Context, t *ui.Theme, s *settings.Settings) 
 	})
 }
 
+// soundControl draws the fixed select and preview column used by both sound rows.
+func soundControl(c *ui.Context, t *ui.Theme, current string, disabled bool, label, previewLabel string, set func(string), previewSound func()) {
+	ui.Row(c).Width(controlWidth).Gap(8).AlignItems(ui.Center).Children(func() {
+		soundSelect(c, current, label, disabled, set)
+		preview := ui.Button(c, "").Size(40, 40).Gap(0).Radius(8).
+			Label(previewLabel).Tooltip(previewLabel).Disabled(disabled)
+		preview.Children(func() {
+			ui.Box(c).Fill().Draw(func(p *ui.Painter, r ui.Rect) {
+				icons.Play(p, icons.Box(r, 16), t.Accent)
+			})
+		})
+		if preview.Clicked() {
+			previewSound()
+		}
+	})
+}
+
 // soundSelect draws a select of the built-in sounds.
-func soundSelect(c *ui.Context, w *Window, current string, disabled bool, set func(string)) {
+func soundSelect(c *ui.Context, current, label string, disabled bool, set func(string)) {
 	pick := soundName(current)
 	labels := make([]string, len(settings.SoundNames))
 	for i, name := range settings.SoundNames {
 		labels[i] = soundName(name)
 	}
-	sel := ui.Select(c, &pick, labels)
+	sel := ui.Select(c, &pick, labels).Width(132).MinWidth(132).Label(label)
 	sel.Disabled(disabled)
 	if !sel.Changed() {
 		return
