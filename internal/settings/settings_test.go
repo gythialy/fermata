@@ -216,17 +216,49 @@ func TestValidateExclusions(t *testing.T) {
 	s.Presence.AppExclusions = []AppExclusion{
 		{Name: "  ", Commands: []string{"x"}, Rule: "pause", Active: true},
 		{Name: "Focus", Commands: []string{" ", "slack"}, Rule: "sometimes", Active: true},
+		{Name: " Safari ", AppID: " com.apple.Safari ", AppPath: " /Applications/Safari.app ", Rule: RulePause, Active: true},
+		{Name: "Notes", AppID: "com.apple.Notes", AppPath: "/System/Applications/Notes.app", Commands: []string{"Notes"}, Rule: RuleResume, Active: false},
+		{Name: "Incomplete", AppID: "example.app", Rule: RulePause, Active: true},
 	}
 	s.Validate()
-	if len(s.Presence.AppExclusions) != 1 {
+	if len(s.Presence.AppExclusions) != 3 {
 		t.Fatalf("rules: %+v", s.Presence.AppExclusions)
 	}
-	rule := s.Presence.AppExclusions[0]
-	if rule.Name != "Focus" || len(rule.Commands) != 1 || rule.Commands[0] != "slack" {
-		t.Errorf("rule cleaned wrong: %+v", rule)
+	legacy := s.Presence.AppExclusions[0]
+	if legacy.Name != "Focus" || len(legacy.Commands) != 1 || legacy.Commands[0] != "slack" {
+		t.Errorf("legacy rule cleaned wrong: %+v", legacy)
 	}
-	if rule.Rule != RulePause {
-		t.Errorf("rule kind %q", rule.Rule)
+	if legacy.Rule != RulePause {
+		t.Errorf("legacy rule kind %q", legacy.Rule)
+	}
+	selected := s.Presence.AppExclusions[1]
+	if selected.Name != "Safari" || selected.AppID != "com.apple.Safari" || selected.AppPath != "/Applications/Safari.app" {
+		t.Errorf("selected app identity cleaned wrong: %+v", selected)
+	}
+	if len(selected.Commands) != 0 {
+		t.Errorf("an unresolved selected app acquired processes: %+v", selected)
+	}
+	off := s.Presence.AppExclusions[2]
+	if off.Active || off.Rule != RuleResume || !slices.Equal(off.Commands, []string{"Notes"}) {
+		t.Errorf("off rule was not preserved: %+v", off)
+	}
+}
+
+func TestAppExclusionAppIdentityRoundTrip(t *testing.T) {
+	legacy := AppExclusion{Name: "Focus", Commands: []string{"slack"}, Rule: RulePause, Active: true}
+	data, err := json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(data, []byte("appId")) || bytes.Contains(data, []byte("appPath")) {
+		t.Errorf("empty app identity was not omitted: %s", data)
+	}
+	var selected AppExclusion
+	if err := json.Unmarshal([]byte(`{"name":"Safari","commands":["Safari"],"rule":"pause","active":true,"appId":"com.apple.Safari","appPath":"/Applications/Safari.app"}`), &selected); err != nil {
+		t.Fatal(err)
+	}
+	if selected.AppID != "com.apple.Safari" || selected.AppPath != "/Applications/Safari.app" {
+		t.Errorf("app identity did not round trip: %+v", selected)
 	}
 }
 

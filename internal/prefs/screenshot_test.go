@@ -13,6 +13,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/gythialy/fermata/internal/fonts"
 	"github.com/gythialy/fermata/internal/ideas"
+	"github.com/gythialy/fermata/internal/settings"
+	"github.com/gythialy/fermata/locales"
 )
 
 // shotLocales are the languages the README and the documentation show: English
@@ -55,6 +57,16 @@ func TestScreenshots(t *testing.T) {
 			}
 			w, _ := newWindow(t)
 			w.opts.PreviewText = func() string { return shotPreviewIdeas[shot.locale].Text }
+			w.opts.Settings().Schedule.SkipPeriodsEnabled = true
+			w.opts.Settings().Schedule.SkipPeriods = []settings.SkipPeriod{{Enabled: true, Start: "20:00", End: "08:00"}}
+			const appPath = "/Applications/Safari.app"
+			w.opts.Settings().Presence.AppExclusions = []settings.AppExclusion{{
+				Name: "Safari", AppID: "com.apple.Safari", AppPath: appPath,
+				Commands: []string{"Safari"}, Rule: settings.RulePause, Active: true,
+			}}
+			// A cached failure keeps the fixture deterministic and shows the
+			// generic icon without launching a system icon request.
+			w.apps.failedIcons = map[string]bool{appPath: true}
 			tt := ui.NewTester(w.view, 800, 720)
 			for _, page := range []struct{ section, name string }{
 				{SectionGeneral, "settings-general.png"},
@@ -63,10 +75,23 @@ func TestScreenshots(t *testing.T) {
 				{SectionAbout, "settings-about.png"},
 			} {
 				w.section = page.section
+				height := 720
+				if page.section == SectionSchedule {
+					// Include both exception child sections in the documentation
+					// fixture instead of cropping them below the normal window.
+					height = 1200
+				}
+				tt.SetSize(800, height)
 				tt.SetScale(2)
 				tt.Frame()
 				writePNG(t, tt.Image(), filepath.Join(out, page.name))
 			}
+			w.section = SectionSchedule
+			tt.SetSize(800, 1200)
+			tt.Frame()
+			click(t, tt, locales.SettingsSkipStart())
+			tt.Frame()
+			writePNG(t, tt.Image(), filepath.Join(out, "settings-schedule-time-picker.png"))
 		})
 	}
 }

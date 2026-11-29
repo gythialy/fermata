@@ -27,7 +27,7 @@ func (w *Window) appearancePage(c *ui.Context, t *ui.Theme) {
 				idx = i
 			}
 		}
-		seg := ui.Segmented(c, &idx, labels...)
+		seg := segmented(c, t, &idx, labels...)
 		if seg.Changed() && idx < len(tags) {
 			s.General.Theme = tags[idx]
 			w.opts.Touched()

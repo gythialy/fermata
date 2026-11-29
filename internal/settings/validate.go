@@ -140,12 +140,15 @@ func validateExclusions(in []AppExclusion, note func(string, ...any)) []AppExclu
 			}
 		}
 		rule.Commands = commands
+		rule.AppID = strings.TrimSpace(rule.AppID)
+		rule.AppPath = strings.TrimSpace(rule.AppPath)
 		if rule.Rule != RulePause && rule.Rule != RuleResume {
 			note("presence.appExclusions rule %q is not supported; using %q", rule.Rule, RulePause)
 			rule.Rule = RulePause
 		}
-		if rule.Name == "" || len(commands) == 0 {
-			note("dropping an app exclusion rule without a name or processes")
+		hasApp := rule.AppID != "" && rule.AppPath != ""
+		if rule.Name == "" || len(commands) == 0 && !hasApp {
+			note("dropping an app exclusion rule without a name, processes, or app identity")
 			continue
 		}
 		out = append(out, rule)

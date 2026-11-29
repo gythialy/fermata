@@ -261,6 +261,9 @@ func (a *App) buildSettingsWindow() {
 		Displays:          func() []mygo.Display { return mygo.Screen.Displays() },
 		FocusAvailable:    func() bool { return a.focusReadable },
 		ProcessesReadable: presence.ProcessesReadable,
+		InstalledApps:     presence.InstalledApps,
+		AppIcon:           presence.AppIcon,
+		ResolveApp:        presence.ResolveAppProcess,
 		Version:           func() (string, string) { return a.opts.Version, a.opts.Build },
 		Update:            func() (string, string) { return a.updateVersion, a.updateURL },
 		Website:           websiteURL,
@@ -401,7 +404,7 @@ func (a *App) configurePresence() {
 	s := a.store.Get()
 	var rule *presence.Rule
 	for _, r := range s.Presence.AppExclusions {
-		if !r.Active {
+		if !r.Active || len(r.Commands) == 0 {
 			continue
 		}
 		rule = &presence.Rule{Name: r.Name, Processes: r.Commands, Pause: r.Rule != settings.RuleResume}

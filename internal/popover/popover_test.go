@@ -3,6 +3,7 @@ package popover
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -77,6 +78,71 @@ func TestTheHeaderButtonsCarryTheirNames(t *testing.T) {
 		if _, ok := tt.Access(name); !ok {
 			t.Errorf("no accessible %q", name)
 		}
+	}
+}
+
+func TestSettingsIsAnAccessibleFullWidthButton(t *testing.T) {
+	opts := waiting()
+	tt := draw(t, &opts)
+	settings, ok := tt.AccessByRole(ui.RoleButton, "Settings…")
+	if !ok {
+		t.Fatalf("no accessible Settings button: %v", tt.AccessAll())
+	}
+	pause, ok := tt.AccessByRole(ui.RoleButton, "Pause 30 minutes")
+	if !ok {
+		t.Fatalf("no secondary action to match: %v", tt.AccessAll())
+	}
+	if settings.Bounds.X != pause.Bounds.X || settings.Bounds.W != pause.Bounds.W {
+		t.Errorf("Settings bounds %v do not fill the action width %v", settings.Bounds, pause.Bounds)
+	}
+	if settings.Bounds.H < 32 {
+		t.Errorf("Settings height is %.1f, want at least 32", settings.Bounds.H)
+	}
+	if !settings.Focusable {
+		t.Error("Settings does not take keyboard focus")
+	}
+}
+
+func TestSettingsRunsWhenClicked(t *testing.T) {
+	var runs int
+	opts := waiting()
+	opts.Settings = func() { runs++ }
+	tt := draw(t, &opts)
+	click(t, tt, "Settings…")
+	if runs != 1 {
+		t.Errorf("Settings ran %d times, want 1", runs)
+	}
+}
+
+func TestSettingsFollowsTheActionsWithoutADivider(t *testing.T) {
+	opts := waiting()
+	tt := draw(t, &opts)
+	settings, ok := tt.AccessByRole(ui.RoleButton, "Settings…")
+	if !ok {
+		t.Fatalf("no accessible Settings button: %v", tt.AccessAll())
+	}
+	pause, ok := tt.AccessByRole(ui.RoleButton, "Pause 30 minutes")
+	if !ok {
+		t.Fatalf("no secondary action to measure from: %v", tt.AccessAll())
+	}
+	gap := settings.Bounds.Y - (pause.Bounds.Y + pause.Bounds.H)
+	if gap < 11.5 || gap > 12.5 {
+		t.Errorf("Settings sits %.1f px below the actions, want the 12 px footer gap", gap)
+	}
+}
+
+func TestSettingsShowsItsTooltip(t *testing.T) {
+	opts := waiting()
+	tt := draw(t, &opts)
+	settings, ok := tt.AccessByRole(ui.RoleButton, "Settings…")
+	if !ok {
+		t.Fatalf("no accessible Settings button: %v", tt.AccessAll())
+	}
+	tt.Move(settings.Bounds.X+settings.Bounds.W/2, settings.Bounds.Y+settings.Bounds.H/2)
+	tt.Frame()
+	tt.Advance(700 * time.Millisecond)
+	if _, ok := tt.AccessByRole(ui.RoleTooltip, "Settings…"); !ok {
+		t.Errorf("no Settings tooltip: %v", tt.AccessAll())
 	}
 }
 

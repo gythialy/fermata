@@ -12,12 +12,10 @@ import (
 	"github.com/gythialy/fermata/internal/settings"
 	"github.com/gythialy/fermata/internal/skiptime"
 	"github.com/gythialy/fermata/internal/theme"
-	"github.com/gythialy/fermata/internal/units"
 	"github.com/gythialy/fermata/locales"
 )
 
-// schedulePage draws the two rhythms, strict mode, health, skip periods and
-// the summary.
+// schedulePage draws the rhythms and their exceptions.
 func (w *Window) schedulePage(c *ui.Context, t *ui.Theme) {
 	s := w.opts.Settings()
 	pageHeader(c, t, locales.SettingsSchedule(), locales.SettingsScheduleSubtitle())
@@ -29,8 +27,7 @@ func (w *Window) schedulePage(c *ui.Context, t *ui.Theme) {
 
 	w.strictSection(c, t, s)
 	w.healthRow(c, t, s)
-	w.skipSection(c, t, s)
-	w.summary(c, t, s)
+	w.exceptionsSection(c, t, s)
 
 	if w.error != "" {
 		ui.Text(c, w.error).FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 17)).TextColor(t.Danger).Margin(8, 0, 0, 0)
@@ -245,7 +242,7 @@ func (w *Window) postponeRow(c *ui.Context, t *ui.Theme, s *settings.Settings, e
 }
 
 func (w *Window) waitFinishRow(c *ui.Context, t *ui.Theme, s *settings.Settings, enabled, mini bool) {
-	columnRow(c, t, enabled, locales.SettingsWaitFinish(), locales.SettingsManualFinish(), func() {
+	columnRowLast(c, t, enabled, locales.SettingsWaitFinish(), locales.SettingsManualFinish(), func() {
 		on := s.Schedule.Mini.ManualFinish
 		if !mini {
 			on = s.Schedule.Long.ManualFinish
@@ -265,8 +262,7 @@ func (w *Window) waitFinishRow(c *ui.Context, t *ui.Theme, s *settings.Settings,
 
 // strictSection draws strict mode: one help line and a switch per kind.
 func (w *Window) strictSection(c *ui.Context, t *ui.Theme, s *settings.Settings) {
-	ui.Column(c).Margin(18, 0, 0, 0).Padding(12, 0, 0, 0).
-		BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
+	section(c, t, locales.SettingsStrictMode(), func() {
 		ui.Row(c).Gap(20).AlignItems(ui.Start).Children(func() {
 			ui.Column(c).Grow(1).Children(func() {
 				ui.Text(c, locales.SettingsStrictMode()).FontSize(theme.Px(c, 13)).FixedLineHeight(theme.Px(c, 19)).Bold()
@@ -304,8 +300,7 @@ func (w *Window) strictSwitch(c *ui.Context, t *ui.Theme, s *settings.Settings, 
 
 // healthRow is the break health switch.
 func (w *Window) healthRow(c *ui.Context, t *ui.Theme, s *settings.Settings) {
-	ui.Column(c).Margin(10, 0, 0, 0).Padding(10, 0, 0, 0).
-		BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
+	section(c, t, locales.SettingsHealth(), func() {
 		row(c, t, locales.SettingsHealth(), locales.SettingsHealthHelp(), func() {
 			on := s.Health.Mode
 			sw := ui.Switch(c, &on).Label(locales.SettingsHealth())
@@ -317,72 +312,20 @@ func (w *Window) healthRow(c *ui.Context, t *ui.Theme, s *settings.Settings) {
 	})
 }
 
-// summary draws the rhythm in words and as chips, as one divided row.
-func (w *Window) summary(c *ui.Context, t *ui.Theme, s *settings.Settings) {
-	ui.Row(c).FillWidth().MinHeight(minRow).Gap(18).AlignItems(ui.Center).
-		Margin(14, 0, 0, 0).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		ui.Text(c, summaryText(s)).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
-			TextColor(t.TextMuted).Grow(1)
-		ui.Row(c).Gap(6).Children(func() {
-			for _, chip := range rhythmChips(s) {
-				ui.Box(c).Radius(4).Padding(2, 6).Background(t.Success.Alpha(0.14)).Children(func() {
-					ui.Text(c, chip).FontSize(theme.Px(c, 10)).FixedLineHeight(theme.Px(c, 14)).FontWeight(500).
-						LetterSpacing(0.6).TextColor(t.Success)
-				})
-			}
-		})
-	})
-}
-
-// summaryText writes the rhythm the settings make.
-func summaryText(s *settings.Settings) string {
-	miniDur := units.Compact(s.Schedule.Mini.DurationMs)
-	interval := locales.UnitMinutes(s.Schedule.Mini.IntervalMs / 60_000)
-	longDur := locales.UnitMinutes(s.Schedule.Long.DurationMs / 60_000)
-	switch {
-	case !s.Schedule.Long.Enabled:
-		return locales.SettingsSummaryMiniOnly(miniDur, interval)
-	case !s.Schedule.Mini.Enabled:
-		return locales.SettingsSummaryLongOnly(longDur, locales.UnitMinutes(s.Schedule.Long.IntervalMs/60_000))
-	default:
-		nth := locales.Ordinal(s.Schedule.Long.EveryNBreaks + 1)
-		return locales.SettingsSummary(miniDur, interval, longDur, nth)
-	}
-}
-
-// rhythmChips names one cycle of the rhythm.
-func rhythmChips(s *settings.Settings) []string {
-	miniDur := units.Compact(s.Schedule.Mini.DurationMs)
-	longDur := locales.UnitMinutes(s.Schedule.Long.DurationMs / 60_000)
-	if !s.Schedule.Mini.Enabled {
-		return []string{fmt.Sprintf("%s %s", locales.RhythmLong(), longDur)}
-	}
-	if !s.Schedule.Long.Enabled {
-		return []string{fmt.Sprintf("%s %s", locales.RhythmMini(), miniDur)}
-	}
-	n := min(max(s.Schedule.Long.EveryNBreaks, 1), 6)
-	out := make([]string, 0, n+1)
-	for range n {
-		out = append(out, fmt.Sprintf("%s %s", locales.RhythmMini(), miniDur))
-	}
-	return append(out, fmt.Sprintf("%s %s", locales.RhythmLong(), longDur))
-}
-
 const maxSkipPeriods = 4
 
 // skipSection edits the periods that hold breaks back.
 func (w *Window) skipSection(c *ui.Context, t *ui.Theme, s *settings.Settings) {
 	periods := s.Schedule.SkipPeriods
 	enabled := s.Schedule.SkipPeriodsEnabled
-	ui.Column(c).Margin(10, 0, 0, 0).Padding(10, 0, 0, 0).
-		BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-		ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Start).Children(func() {
+	ui.Column(c).Children(func() {
+		ui.Row(c).FillWidth().Gap(18).AlignItems(ui.Start).Children(func() {
 			ui.Column(c).Grow(1).Children(func() {
 				ui.Text(c, locales.SettingsSkipPeriods()).FontSize(theme.Px(c, 13)).FixedLineHeight(theme.Px(c, 19)).Bold()
 				ui.Text(c, locales.SettingsSkipPeriodsHelp()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
 					TextColor(t.TextMuted).Margin(2, 0, 0, 0)
 			})
-			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, locales.SettingsSkipEnable()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
 					TextColor(t.TextMuted)
 				on := enabled
@@ -391,17 +334,16 @@ func (w *Window) skipSection(c *ui.Context, t *ui.Theme, s *settings.Settings) {
 					s.Schedule.SkipPeriodsEnabled = on
 					w.opts.Touched()
 				}
+				add := addButton(c, t, locales.SettingsSkipAdd())
+				add.Disabled(!enabled || len(periods) >= maxSkipPeriods)
+				if add.Clicked() && enabled && len(periods) < maxSkipPeriods {
+					s.Schedule.SkipPeriods = append(periods, settings.SkipPeriod{
+						Enabled: true, Start: "09:00", End: "10:00",
+					})
+					w.clearSkipDrafts()
+					w.opts.Touched()
+				}
 			})
-			add := textButton(c, t, locales.SettingsSkipAdd(), false).
-				Label(locales.SettingsSkipAdd()).Description(locales.SettingsSkipAdd())
-			add.Disabled(!enabled || len(periods) >= maxSkipPeriods)
-			if add.Clicked() && enabled && len(periods) < maxSkipPeriods {
-				s.Schedule.SkipPeriods = append(periods, settings.SkipPeriod{
-					Enabled: true, Start: "09:00", End: "10:00",
-				})
-				w.clearSkipDrafts()
-				w.opts.Touched()
-			}
 		})
 
 		remove := -1
@@ -419,105 +361,60 @@ func (w *Window) skipSection(c *ui.Context, t *ui.Theme, s *settings.Settings) {
 
 // skipPeriodRow draws the times, weekdays and controls of one period.
 func (w *Window) skipPeriodRow(c *ui.Context, t *ui.Theme, p *settings.SkipPeriod, i int, disabled bool, remove *int) {
-	e := ui.Row(c).FillWidth().MinHeight(minRow).Gap(10).AlignItems(ui.Center).
+	e := ui.Column(c).FillWidth().MinHeight(72).Gap(6).Padding(8, 0).
 		BorderWidth(0, 0, 1, 0).BorderColor(t.Border)
 	if disabled {
 		e.Disabled(true)
 	}
 	e.Children(func() {
-		ui.Column(c).Gap(3).Children(func() {
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-				startField := w.skipTimeDraft(fmt.Sprintf("skip-%d-start", i), p.Start)
-				endField := w.skipTimeDraft(fmt.Sprintf("skip-%d-end", i), p.End)
-				start := ui.TimeInput(c, startField).Width(76).Label(locales.SettingsSkipStart()).Disabled(disabled)
-				if start.Changed() {
-					w.applySkipTime(startField, &p.Start, p.End, disabled)
-				}
+		ui.Row(c).FillWidth().Gap(18).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Grow(1).Gap(8).AlignItems(ui.Center).Children(func() {
+				w.timePicker.View(c, t, fmt.Sprintf("skip-%d-start", i), locales.SettingsSkipStart(),
+					p.Start, p.End, disabled, func(value string) {
+						p.Start = value
+						w.opts.Touched()
+					})
 				ui.Text(c, "–").FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 17)).TextColor(t.TextMuted)
-				end := ui.TimeInput(c, endField).Width(76).Label(locales.SettingsSkipEnd()).Disabled(disabled)
-				if end.Changed() {
-					w.applySkipTime(endField, &p.End, p.Start, disabled)
+				w.timePicker.View(c, t, fmt.Sprintf("skip-%d-end", i), locales.SettingsSkipEnd(),
+					p.End, p.Start, disabled, func(value string) {
+						p.End = value
+						w.opts.Touched()
+					})
+			})
+			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+				for day := 1; day <= 7; day++ {
+					w.skipDayToggle(c, t, p, day, disabled)
 				}
 			})
-			ui.Text(c, skipPeriodDescription(p)).FontSize(theme.Px(c, 11)).
-				FixedLineHeight(theme.Px(c, 16)).TextColor(t.TextMuted)
+			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+				on := p.Enabled
+				sw := ui.Switch(c, &on).Label(locales.SettingsSkipPeriodSwitch(p.Start, p.End))
+				sw.Disabled(disabled)
+				if sw.Changed() && !disabled {
+					p.Enabled = on
+					w.opts.Touched()
+				}
+				button := removeButton(c, t, locales.SettingsSkipRemove()).
+					Description(locales.SettingsSkipRemovePeriod(p.Start, p.End))
+				button.Disabled(disabled)
+				if button.Clicked() && !disabled {
+					*remove = i
+				}
+			})
 		})
-		ui.Row(c).Gap(3).AlignItems(ui.Center).Children(func() {
-			for day := 1; day <= 7; day++ {
-				w.skipDayToggle(c, t, p, day, disabled)
-			}
-		})
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			on := p.Enabled
-			sw := ui.Switch(c, &on).Label(locales.SettingsSkipPeriodSwitch(p.Start, p.End))
-			sw.Disabled(disabled)
-			if sw.Changed() && !disabled {
-				p.Enabled = on
-				w.opts.Touched()
-			}
-			button := removeButton(c, t, locales.SettingsSkipRemove()).
-				Label(locales.SettingsSkipRemove()).
-				Description(locales.SettingsSkipRemovePeriod(p.Start, p.End))
-			button.Disabled(disabled)
-			if button.Clicked() && !disabled {
-				*remove = i
-			}
-		})
+		ui.Text(c, skipPeriodDescription(p)).FontSize(theme.Px(c, 11)).
+			FixedLineHeight(theme.Px(c, 16)).TextColor(t.TextMuted).Margin(2, 0, 0, 0)
 	})
-}
-
-// skipTimeDraft keeps a chosen clock across rebuilds, seeded from HH:MM.
-func (w *Window) skipTimeDraft(key, value string) *time.Time {
-	if w.times == nil {
-		w.times = map[string]*time.Time{}
-	}
-	tm, ok := w.times[key]
-	if !ok {
-		minute, valid := skipClockMinutes(value)
-		if !valid {
-			minute = 0
-		}
-		tm = new(time.Time)
-		*tm = skipClockDate(minute)
-		w.times[key] = tm
-	}
-	return tm
-}
-
-// skipClockDate places a minute of the day on a fixed local date.
-func skipClockDate(minute int) time.Time {
-	return time.Date(2000, 1, 1, minute/60, minute%60, 0, 0, time.Local)
 }
 
 // clearSkipDrafts drops edits that no longer name the same row.
 func (w *Window) clearSkipDrafts() {
-	clear(w.times)
+	w.timePicker.Clear()
 	for key := range w.texts {
 		if strings.HasPrefix(key, "skip-") {
 			delete(w.texts, key)
 		}
 	}
-}
-
-// applySkipTime saves a chosen clock, keeping the two ends different.
-func (w *Window) applySkipTime(tm *time.Time, dst *string, other string, disabled bool) {
-	if disabled {
-		return
-	}
-	text := tm.Format("15:04")
-	if text == other {
-		// A zero-length window is invalid, so put the field back.
-		if minute, ok := skipClockMinutes(*dst); ok {
-			*tm = skipClockDate(minute)
-		}
-		w.Refresh()
-		return
-	}
-	if text == *dst {
-		return
-	}
-	*dst = text
-	w.opts.Touched()
 }
 
 // skipDayToggle is one weekday dot of a period.
@@ -527,7 +424,7 @@ func (w *Window) skipDayToggle(c *ui.Context, t *ui.Theme, p *settings.SkipPerio
 	if on {
 		fg, bg, border = t.Accent, t.Selection, t.Accent.Alpha(0.35)
 	}
-	toggle := ui.ToggleBase(c, &on).Size(20, 20).Radius(5).Border(1, border).
+	toggle := ui.ToggleBase(c, &on).Size(24, 24).Radius(6).Border(1, border).
 		Background(bg).Label(skipDayLabel(day))
 	if disabled {
 		toggle.Disabled(true)
@@ -696,18 +593,6 @@ func (w *Window) skipStatusText(s *settings.Settings) (string, string) {
 		}
 	}
 	return locales.SettingsSkipStatusNext(skipClockAt(next)), locales.SettingsSkipStatusNextHint(end)
-}
-
-func skipClockMinutes(value string) (int, bool) {
-	clock, err := time.Parse("15:04", strings.TrimSpace(value))
-	if err != nil {
-		return 0, false
-	}
-	return clock.Hour()*60 + clock.Minute(), true
-}
-
-func skipClockLabel(minute int) string {
-	return fmt.Sprintf("%02d:%02d", minute/60, minute%60)
 }
 
 func skipClockAt(t time.Time) string {

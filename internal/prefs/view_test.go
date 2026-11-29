@@ -62,7 +62,7 @@ func TestGeneralPage(t *testing.T) {
 	want := []string{
 		"General", "Start at login", "Language",
 		"Pause when away", "Wait while typing",
-		"Show on all displays", "Fill the screen", "App exclusions",
+		"Show on all displays", "Fill the screen",
 	}
 	// The tray offers no title on Windows, and the row says so.
 	if runtime.GOOS == "windows" {
@@ -99,16 +99,19 @@ func TestEverySwitchIsNamed(t *testing.T) {
 	}
 }
 
-// TestExclusionsHiddenWhenProcessesUnreadable: a rule that can never match is
-// worse than no rule, so the section goes away where the app cannot list
-// processes.
+// TestExclusionsHiddenWhenProcessesUnreadable keeps skip periods available
+// while hiding only the app rules that cannot match.
 func TestExclusionsHiddenWhenProcessesUnreadable(t *testing.T) {
 	w, _ := newWindow(t)
+	w.section = SectionSchedule
 	w.opts.ProcessesReadable = func() bool { return false }
 	tt := ui.NewTester(w.view, 800, 720)
 	tt.Frame()
 	if tt.HasText("App exclusions") {
 		t.Errorf("exclusions are offered although processes cannot be listed: %v", tt.Texts())
+	}
+	if !containsText(tt, "Exceptions", "Skip periods") {
+		t.Errorf("skip periods disappeared with app exclusions: %v", tt.Texts())
 	}
 }
 
@@ -130,7 +133,7 @@ func TestSchedulePage(t *testing.T) {
 	for _, text := range []string{
 		"Mini breaks", "Long breaks", "Break for", "Every",
 		"Notify before", "Allow postpone", "Wait for me to finish",
-		"Strict mode", "Break health",
+		"Strict mode", "Break health", "Exceptions", "Skip periods", "App exclusions",
 	} {
 		if !tt.HasText(text) {
 			t.Errorf("missing %q in %v", text, tt.Texts())
@@ -140,6 +143,301 @@ func TestSchedulePage(t *testing.T) {
 		t.Errorf("the time fields do not show their unit: %v", tt.Texts())
 	}
 	_ = f
+}
+
+func TestGeneralSubrowsAlignWithParentLabels(t *testing.T) {
+	w, f := newWindow(t)
+	f.settings.BreakWindow.AllScreens = false
+	tt := ui.NewTester(w.view, 800, 720)
+	tt.Frame()
+	for _, pair := range [][2]string{
+		{"Pause when away", "after 5 minutes"},
+		{"Show on all displays", "Screen"},
+	} {
+		parent, ok := tt.Find(pair[0])
+		if !ok {
+			t.Fatalf("parent label %q is missing", pair[0])
+		}
+		child, ok := tt.Find(pair[1])
+		if !ok {
+			t.Fatalf("subrow label %q is missing", pair[1])
+		}
+		if d := child.X - parent.X; d < -0.5 || d > 0.5 {
+			t.Errorf("%s starts %.1f pt from its parent label", pair[1], d)
+		}
+	}
+}
+
+func scheduleExceptionFixture(t *testing.T) (*Window, *fake, *ui.Tester) {
+	t.Helper()
+	w, f := newWindow(t)
+	w.section = SectionSchedule
+	f.settings.Schedule.SkipPeriodsEnabled = true
+	f.settings.Schedule.SkipPeriods = []settings.SkipPeriod{{Enabled: true, Start: "20:00", End: "08:00"}}
+	f.settings.Presence.AppExclusions = []settings.AppExclusion{{
+		Name: "Safari", Commands: []string{"Safari"}, Rule: settings.RulePause, Active: true,
+	}}
+	tt := ui.NewTester(w.view, 800, 1200)
+	tt.Frame()
+	return w, f, tt
+}
+
+func TestScheduleExceptionsInformationArchitecture(t *testing.T) {
+	_, _, tt := scheduleExceptionFixture(t)
+	skip, ok := tt.Find("Skip periods")
+	if !ok {
+		t.Fatal("Skip periods is missing")
+	}
+	apps, ok := tt.Find("App exclusions")
+	if !ok {
+		t.Fatal("App exclusions is missing")
+	}
+	if skip.Y >= apps.Y {
+		t.Errorf("App exclusions is not after Skip periods: %v and %v", skip, apps)
+	}
+	if text := strings.Join(tt.Texts(), "\n"); strings.Contains(text, "5 min every 25 min") {
+		t.Errorf("the removed rhythm summary is still shown: %v", tt.Texts())
+	}
+}
+
+func TestScheduleSectionsUseOneSeparatorAndConsistentSpacing(t *testing.T) {
+	_, _, tt := scheduleExceptionFixture(t)
+	var separators []ui.AccessInfo
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleSeparator {
+			separators = append(separators, a)
+		}
+	}
+	if len(separators) != 3 {
+		t.Fatalf("found %d section separators, want 3: %v", len(separators), separators)
+	}
+	var previous ui.Rect
+	for i, name := range []string{"Strict mode", "Break health", "Exceptions"} {
+		group := namedAccess(t, tt, ui.RoleGroup, name)
+		separator := separators[i]
+		if separator.Bounds.H != 1 {
+			t.Errorf("%s separator height = %.1f, want 1", name, separator.Bounds.H)
+		}
+		if separator.Bounds.X != group.Bounds.X || separator.Bounds.W != group.Bounds.W {
+			t.Errorf("%s separator does not span its section: %v in %v", name, separator.Bounds, group.Bounds)
+		}
+		heading := namedAccess(t, tt, ui.RoleText, name)
+		// The health row centers its two-line label inside the shared 44px
+		// minimum row; the section's inner content still starts at 12px.
+		if gap := heading.Bounds.Y - (separator.Bounds.Y + separator.Bounds.H); gap < 12 || gap > 16 {
+			t.Errorf("%s inner top gap = %.1f, want 12–16", name, gap)
+		}
+		if i > 0 {
+			if gap := group.Bounds.Y - (previous.Y + previous.H); gap != 18 {
+				t.Errorf("gap before %s = %.1f, want 18", name, gap)
+			}
+		}
+		previous = group.Bounds
+	}
+}
+
+func TestScheduleExceptionButtonsShareIconGeometry(t *testing.T) {
+	_, _, tt := scheduleExceptionFixture(t)
+	for _, name := range []string{
+		"Add skip period", "Add app exclusion rule",
+		"Remove skip period", "Remove app exclusion rule",
+	} {
+		button := namedAccess(t, tt, ui.RoleButton, name)
+		if button.Bounds.W != 32 || button.Bounds.H != 32 {
+			t.Errorf("%s size = %.1f×%.1f, want 32×32", name, button.Bounds.W, button.Bounds.H)
+		}
+	}
+}
+
+func TestSkipPeriodTimeButtonsMatchDesignGeometry(t *testing.T) {
+	_, _, tt := scheduleExceptionFixture(t)
+	heading := namedAccess(t, tt, ui.RoleText, "Skip periods")
+	for _, name := range []string{"Start time", "End time"} {
+		button := namedAccess(t, tt, ui.RoleButton, name)
+		if button.Bounds.W != 88 || button.Bounds.H != 32 {
+			t.Errorf("%s size = %.1f×%.1f, want 88×32", name, button.Bounds.W, button.Bounds.H)
+		}
+		if name == "Start time" && button.Bounds.X != heading.Bounds.X {
+			t.Errorf("Start time starts %.1f pt from the Skip periods label", button.Bounds.X-heading.Bounds.X)
+		}
+	}
+	add := namedAccess(t, tt, ui.RoleButton, "Add skip period")
+	remove := namedAccess(t, tt, ui.RoleButton, "Remove skip period")
+	if add.Bounds.X+add.Bounds.W != remove.Bounds.X+remove.Bounds.W {
+		t.Errorf("add/remove right edges differ: %.1f vs %.1f", add.Bounds.X+add.Bounds.W, remove.Bounds.X+remove.Bounds.W)
+	}
+
+	click(t, tt, "Start time")
+	panel := namedAccess(t, tt, ui.RoleDialog, "Start time")
+	if panel.Bounds.W != 280 {
+		t.Errorf("time picker width = %.1f, want 280", panel.Bounds.W)
+	}
+	hour := namedAccess(t, tt, ui.RoleGroup, "Hour")
+	minute := namedAccess(t, tt, ui.RoleGroup, "Minute")
+	for name, bounds := range map[string]ui.Rect{"Hour": hour.Bounds, "Minute": minute.Bounds} {
+		if bounds.W != 104 || bounds.H != 120 {
+			t.Errorf("%s column size = %.1f×%.1f, want 104×120", name, bounds.W, bounds.H)
+		}
+	}
+	if hour.Bounds.Y != minute.Bounds.Y {
+		t.Errorf("hour/minute columns are not aligned: %.1f vs %.1f", hour.Bounds.Y, minute.Bounds.Y)
+	}
+	for _, tc := range []struct {
+		group ui.Rect
+		name  string
+	}{
+		{hour.Bounds, "Hour"},
+		{minute.Bounds, "Minute"},
+	} {
+		input := namedAccess(t, tt, ui.RoleTextField, tc.name)
+		if delta := (input.Bounds.X + input.Bounds.W/2) - (tc.group.X + tc.group.W/2); delta != 0 {
+			t.Errorf("%s input center is %.1f pt from its column center", tc.name, delta)
+		}
+	}
+	up := namedAccess(t, tt, ui.RoleButton, "Increase hour")
+	if delta := (up.Bounds.X + up.Bounds.W/2) - (hour.Bounds.X + hour.Bounds.W/2); delta != 0 {
+		t.Errorf("hour up arrow center is %.1f pt from its column center", delta)
+	}
+	img := tt.Image()
+	for _, tc := range []struct {
+		name  string
+		input ui.Rect
+	}{
+		{"Hour", namedAccess(t, tt, ui.RoleTextField, "Hour").Bounds},
+		{"Minute", namedAccess(t, tt, ui.RoleTextField, "Minute").Bounds},
+	} {
+		first, last := -1, -1
+		for y := int(tc.input.Y); y < int(tc.input.Y+tc.input.H); y++ {
+			for x := int(tc.input.X); x < int(tc.input.X+tc.input.W); x++ {
+				r, g, b, _ := img.At(x, y).RGBA()
+				if r < 0xB000 && g < 0x8000 && b < 0x7000 {
+					if first < 0 {
+						first = x
+					}
+					last = x
+				}
+			}
+		}
+		if first < 0 {
+			t.Errorf("%s ink was not found", tc.name)
+			continue
+		}
+		if delta := float32(first+last)/2 - (tc.input.X + tc.input.W/2); delta > 0.5 || delta < -0.5 {
+			t.Errorf("%s ink center is %.1f pt from its input center", tc.name, delta)
+		}
+	}
+}
+
+func TestSkipWeekdaysUseCompactSquareTargets(t *testing.T) {
+	_, _, tt := scheduleExceptionFixture(t)
+	var previous ui.Rect
+	for i, name := range []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"} {
+		day := namedAccess(t, tt, ui.RoleToggleButton, name)
+		if day.Bounds.W != 24 || day.Bounds.H != 24 {
+			t.Errorf("%s size = %.1f×%.1f, want 24×24", name, day.Bounds.W, day.Bounds.H)
+		}
+		if i > 0 {
+			if gap := day.Bounds.X - (previous.X + previous.W); gap != 6 {
+				t.Errorf("gap before %s = %.1f, want 6", name, gap)
+			}
+		}
+		previous = day.Bounds
+	}
+}
+
+func TestAppExclusionUsesThreeStateControlWithoutActiveSwitch(t *testing.T) {
+	_, f, tt := scheduleExceptionFixture(t)
+	rule := &f.settings.Presence.AppExclusions[0]
+	rule.Name = "Calculator"
+	rule.AppID = ""
+	rule.AppPath = ""
+	rule.Commands = []string{"Calculator"}
+	tt.Frame()
+	for _, name := range []string{"Pause", "Resume", "Off"} {
+		namedAccess(t, tt, ui.RoleRadio, name)
+	}
+	press(t, tt, namedAccess(t, tt, ui.RoleRadio, "Off"))
+	if f.settings.Presence.AppExclusions[0].Active {
+		t.Error("Off left the rule active")
+	}
+	for _, ctl := range []struct {
+		role ui.Role
+		name string
+	}{
+		{ui.RoleMenuButton, "Choose app"},
+		{ui.RoleTextField, "Process or bundle ID"},
+		{ui.RoleButton, "Remove app exclusion rule"},
+	} {
+		if a := namedAccess(t, tt, ctl.role, ctl.name); !a.Disabled {
+			t.Errorf("Off left %v %q enabled", ctl.role, ctl.name)
+		}
+	}
+	for _, name := range []string{"Pause", "Resume", "Off"} {
+		if a := namedAccess(t, tt, ui.RoleRadio, name); a.Disabled {
+			t.Errorf("Off disabled the state control %q", name)
+		}
+	}
+	press(t, tt, namedAccess(t, tt, ui.RoleRadio, "Resume"))
+	if !rule.Active || rule.Rule != settings.RuleResume {
+		t.Errorf("Resume produced %+v", rule)
+	}
+	for _, ctl := range []struct {
+		role ui.Role
+		name string
+	}{
+		{ui.RoleMenuButton, "Choose app"},
+		{ui.RoleTextField, "Process or bundle ID"},
+		{ui.RoleButton, "Remove app exclusion rule"},
+	} {
+		if a := namedAccess(t, tt, ctl.role, ctl.name); a.Disabled {
+			t.Errorf("Resume left %v %q disabled", ctl.role, ctl.name)
+		}
+	}
+}
+
+func TestAppExclusionHidesProcessForResolvedApp(t *testing.T) {
+	w, f, tt := scheduleExceptionFixture(t)
+	rule := &f.settings.Presence.AppExclusions[0]
+	rule.AppID = "com.apple.Safari"
+	rule.AppPath = "/Applications/Safari.app"
+	tt.Frame()
+	if w.showAppProcessField(0, rule) {
+		t.Fatal("a resolved app requested the manual process field")
+	}
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleTextField && a.Name == "Process or bundle ID" {
+			t.Fatal("a resolved app still shows the manual process field")
+		}
+	}
+}
+
+func TestAppExclusionProcessFallbackVisibility(t *testing.T) {
+	w, f := newWindow(t)
+	w.section = SectionSchedule
+	rule := settings.AppExclusion{
+		Name: "Example", AppID: "com.example.app", AppPath: "/Applications/Example.app",
+		Rule: settings.RulePause, Active: true,
+	}
+	f.settings.Presence.AppExclusions = []settings.AppExclusion{rule}
+	tt := ui.NewTester(w.view, 800, 720)
+	tt.Frame()
+	if !tt.HasText("Couldn't identify the app process. Enter it manually.") {
+		t.Fatal("an unresolved saved app has no manual fallback hint")
+	}
+	namedAccess(t, tt, ui.RoleTextField, "Process or bundle ID")
+
+	key := appResolutionKey(0, &rule)
+	w.appResolutions = map[string]appResolveState{key: appResolvePending}
+	tt.Frame()
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleTextField && a.Name == "Process or bundle ID" {
+			t.Fatal("a pending app resolution still shows the manual process field")
+		}
+	}
+
+	w.appResolutions[key] = appResolveFailed
+	tt.Frame()
+	namedAccess(t, tt, ui.RoleTextField, "Process or bundle ID")
 }
 
 func TestAppearancePage(t *testing.T) {
@@ -454,7 +752,7 @@ func TestSkipPeriodsDisabledWhenMasterOff(t *testing.T) {
 	f.settings.Schedule.SkipPeriods = []settings.SkipPeriod{{Enabled: true, Start: "09:00", End: "10:00"}}
 	tt := ui.NewTester(w.view, 800, 720)
 	tt.Frame()
-	if !containsText(tt, "Skip periods", "Enable", "+ Add period",
+	if !containsText(tt, "Skip periods", "Enable",
 		"Skip periods are off", "Your settings are kept and apply when enabled") {
 		t.Errorf("the off state is not explained: %v", tt.Texts())
 	}
@@ -462,15 +760,13 @@ func TestSkipPeriodsDisabledWhenMasterOff(t *testing.T) {
 		role ui.Role
 		name string
 	}{
-		{ui.RoleButton, "+ Add period"},
-		{ui.RoleStepper, "Start time hours"},
-		{ui.RoleStepper, "Start time minutes"},
-		{ui.RoleStepper, "End time hours"},
-		{ui.RoleStepper, "End time minutes"},
+		{ui.RoleButton, "Add skip period"},
+		{ui.RoleButton, "Start time"},
+		{ui.RoleButton, "End time"},
 		{ui.RoleToggleButton, "Mon"},
 		{ui.RoleToggleButton, "Sun"},
 		{ui.RoleSwitch, "Enable 09:00 to 10:00 period"},
-		{ui.RoleButton, "Remove"},
+		{ui.RoleButton, "Remove skip period"},
 	} {
 		if a := namedAccess(t, tt, ctl.role, ctl.name); !a.Disabled {
 			t.Errorf("%v %q is enabled while skip periods are off", ctl.role, ctl.name)
@@ -487,7 +783,7 @@ func TestSkipPeriodsDisabledWhenMasterOff(t *testing.T) {
 	if len(f.settings.Schedule.SkipPeriods) != 1 {
 		t.Errorf("the saved period was lost: %+v", f.settings.Schedule.SkipPeriods)
 	}
-	if a := namedAccess(t, tt, ui.RoleButton, "+ Add period"); a.Disabled {
+	if a := namedAccess(t, tt, ui.RoleButton, "Add skip period"); a.Disabled {
 		t.Error("Add stays disabled after enabling skip periods")
 	}
 }
@@ -502,7 +798,7 @@ func TestSkipPeriodsEmptyAndLimit(t *testing.T) {
 	if !containsText(tt, "No enabled skip periods", "Add a period to turn this on") {
 		t.Errorf("the empty state is missing: %v", tt.Texts())
 	}
-	add := namedAccess(t, tt, ui.RoleButton, "+ Add period")
+	add := namedAccess(t, tt, ui.RoleButton, "Add skip period")
 	if add.Disabled {
 		t.Fatal("Add is disabled with no periods")
 	}
@@ -519,7 +815,7 @@ func TestSkipPeriodsEmptyAndLimit(t *testing.T) {
 			settings.SkipPeriod{Enabled: true, Start: "10:00", End: "11:00"})
 	}
 	tt.Frame()
-	if a := namedAccess(t, tt, ui.RoleButton, "+ Add period"); !a.Disabled {
+	if a := namedAccess(t, tt, ui.RoleButton, "Add skip period"); !a.Disabled {
 		t.Error("Add is still enabled at the four-period limit")
 	}
 	if got := len(tt.AccessAll()); got < 4 {
@@ -663,47 +959,149 @@ func TestSkipPeriodsChineseStatusCopy(t *testing.T) {
 	}
 }
 
-// TestSkipPeriodsTimeInput saves a time chosen in the segmented field.
-func TestSkipPeriodsTimeInput(t *testing.T) {
+// TestSkipPeriodsTimePicker saves a time chosen with the mouse-friendly steppers.
+func TestSkipPeriodsTimePicker(t *testing.T) {
 	w, f := newWindow(t)
 	w.section = SectionSchedule
 	f.settings.Schedule.SkipPeriodsEnabled = true
 	f.settings.Schedule.SkipPeriods = []settings.SkipPeriod{{Enabled: true, Start: "09:00", End: "10:00"}}
 	tt := ui.NewTester(w.view, 800, 720)
-	tt.SetRegion(i18n.Region{Locale: "en-GB", FirstWeekday: time.Monday, HourCycle: 24})
 	tt.Frame()
-	hours := namedAccess(t, tt, ui.RoleStepper, "Start time hours")
-	press(t, tt, hours)
-	for _, key := range []ui.Key{ui.Key1, ui.Key1, ui.Key3, ui.Key0} {
-		tt.Key(0, key)
+
+	click(t, tt, "Start time")
+	if !tt.HasText("Quick set") || !tt.HasText("24-hour · exact entry") {
+		t.Errorf("the modern time picker header is missing: %v", tt.Texts())
 	}
-	tt.Frame()
-	if got := f.settings.Schedule.SkipPeriods[0].Start; got != "11:30" {
-		t.Errorf("start time: %q, want 11:30", got)
+	for range 11 {
+		click(t, tt, "Increase hour")
+	}
+	for range 30 {
+		click(t, tt, "Increase minute")
+	}
+
+	if got := f.settings.Schedule.SkipPeriods[0].Start; got != "09:00" {
+		t.Errorf("unconfirmed draft changed start time to %q", got)
+	}
+	if f.touched != 0 {
+		t.Error("an unconfirmed draft touched the settings")
+	}
+	click(t, tt, "Done")
+	if got := f.settings.Schedule.SkipPeriods[0].Start; got != "20:30" {
+		t.Errorf("confirmed start time: %q, want 20:30", got)
 	}
 	if f.touched == 0 {
-		t.Error("choosing a time did not touch the settings")
+		t.Error("confirming a time did not touch the settings")
+	}
+	if tt.HasText("Minute") {
+		t.Error("the time picker stayed open after Done")
+	}
+
+	click(t, tt, "Start time")
+	click(t, tt, "Decrease hour")
+	click(t, tt, "Close time picker")
+	if got := f.settings.Schedule.SkipPeriods[0].Start; got != "20:30" {
+		t.Errorf("closing without Done kept %q, want 20:30", got)
+	}
+	if got := w.timePicker.Draft("skip-0-start").Format("15:04"); got != "20:30" {
+		t.Errorf("closing without Done left draft %q, want 20:30", got)
 	}
 }
 
-// TestSkipPeriodsTimeInputKeepsEndDifferent rejects a zero-length period.
-func TestSkipPeriodsTimeInputKeepsEndDifferent(t *testing.T) {
+func TestSkipPeriodsTimePickerAllowsDirectEditing(t *testing.T) {
 	w, f := newWindow(t)
 	w.section = SectionSchedule
 	f.settings.Schedule.SkipPeriodsEnabled = true
 	f.settings.Schedule.SkipPeriods = []settings.SkipPeriod{{Enabled: true, Start: "09:00", End: "10:00"}}
 	tt := ui.NewTester(w.view, 800, 720)
-	tt.SetRegion(i18n.Region{Locale: "en-GB", FirstWeekday: time.Monday, HourCycle: 24})
 	tt.Frame()
-	hours := namedAccess(t, tt, ui.RoleStepper, "End time hours")
-	press(t, tt, hours)
-	tt.Key(0, ui.KeyDown)
+
+	click(t, tt, "Start time")
+	press(t, tt, namedAccess(t, tt, ui.RoleTextField, "Hour"))
+	tt.Command("selectAll")
+	tt.Type("21")
 	tt.Frame()
+	press(t, tt, namedAccess(t, tt, ui.RoleTextField, "Minute"))
+	tt.Command("selectAll")
+	tt.Type("45")
+	tt.Frame()
+	if got := f.settings.Schedule.SkipPeriods[0].Start; got != "09:00" {
+		t.Errorf("unconfirmed direct edit changed start time to %q", got)
+	}
+	if f.touched != 0 {
+		t.Error("an unconfirmed direct edit touched the settings")
+	}
+	click(t, tt, "Done")
+	if got := f.settings.Schedule.SkipPeriods[0].Start; got != "21:45" {
+		t.Errorf("confirmed direct edit = %q, want 21:45", got)
+	}
+
+	click(t, tt, "Start time")
+	press(t, tt, namedAccess(t, tt, ui.RoleTextField, "Hour"))
+	tt.Command("selectAll")
+	tt.Type("99")
+	tt.Frame()
+	if done := namedAccess(t, tt, ui.RoleButton, "Done"); !done.Disabled {
+		t.Error("Done is enabled for an out-of-range hour")
+	}
+	if !tt.HasText("Enter an hour from 00 to 23 or a minute from 00 to 59.") {
+		t.Error("the out-of-range hour has no inline validation")
+	}
+	click(t, tt, "Close time picker")
+	if got := w.timePicker.Draft("skip-0-start").Format("15:04"); got != "21:45" {
+		t.Errorf("dismissing invalid input restored %q, want 21:45", got)
+	}
+}
+
+func TestSkipPeriodsTimePickerAlternatesColumnsWithoutSticking(t *testing.T) {
+	_, _, tt := scheduleExceptionFixture(t)
+	click(t, tt, "Start time")
+	for range 20 {
+		press(t, tt, namedAccess(t, tt, ui.RoleTextField, "Hour"))
+		press(t, tt, namedAccess(t, tt, ui.RoleTextField, "Minute"))
+		click(t, tt, "Increase hour")
+		click(t, tt, "Decrease hour")
+		click(t, tt, "Increase minute")
+		click(t, tt, "Decrease minute")
+		if tt.FramePending() {
+			t.Fatal("the time picker kept requesting frames after alternating columns")
+		}
+	}
+	click(t, tt, "Done")
+	if tt.HasText("Quick set") {
+		t.Error("the time picker did not close after alternating columns")
+	}
+}
+
+// TestSkipPeriodsTimePickerKeepsEndDifferent rejects a zero-length period.
+func TestSkipPeriodsTimePickerKeepsEndDifferent(t *testing.T) {
+	w, f := newWindow(t)
+	w.section = SectionSchedule
+	f.settings.Schedule.SkipPeriodsEnabled = true
+	f.settings.Schedule.SkipPeriods = []settings.SkipPeriod{{Enabled: true, Start: "09:00", End: "10:00"}}
+	tt := ui.NewTester(w.view, 800, 720)
+	tt.Frame()
+
+	click(t, tt, "End time")
+	click(t, tt, "Decrease hour")
 	if got := f.settings.Schedule.SkipPeriods[0].End; got != "10:00" {
 		t.Errorf("end time: %q, want 10:00", got)
 	}
 	if f.touched != 0 {
 		t.Error("a zero-length period touched the settings")
+	}
+	if !tt.HasText("Start and end times must be different.") {
+		t.Error("the zero-length period has no inline validation")
+	}
+	if done := namedAccess(t, tt, ui.RoleButton, "Done"); !done.Disabled {
+		t.Error("Done is enabled for an invalid time")
+	}
+	click(t, tt, "Done")
+	if !tt.HasText("Hour") {
+		t.Error("Done closed an invalid time picker")
+	}
+	click(t, tt, "Close time picker")
+	if got := w.timePicker.Draft("skip-0-end").Format("15:04"); got != "10:00" {
+		t.Errorf("dismissing an invalid picker restored %q, want 10:00", got)
 	}
 }
 

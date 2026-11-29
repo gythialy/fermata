@@ -1124,70 +1124,6 @@ func (msgs Messages) SettingsPostponeOnce(n int) string {
 	return Catalog.Format(msgs.locale, "settingsPostponeOnce", map[string]any{"n": n})
 }
 
-// SettingsSummary says "{mini} every {interval} · {long} every {nth} break"
-// in the language the app shows.
-//
-// The rhythm summary under the two columns.
-func SettingsSummary(mini string, interval string, long string, nth string) string {
-	return In(i18n.Locale()).SettingsSummary(mini, interval, long, nth)
-}
-
-// SettingsSummary says "{mini} every {interval} · {long} every {nth} break"
-// in the language of msgs.
-//
-// The rhythm summary under the two columns.
-func (msgs Messages) SettingsSummary(mini string, interval string, long string, nth string) string {
-	return Catalog.Format(msgs.locale, "settingsSummary", map[string]any{"mini": mini, "interval": interval, "long": long, "nth": nth})
-}
-
-// SettingsSummaryLongOnly says "{duration} every {interval}"
-// in the language the app shows.
-//
-// The rhythm summary when only long breaks are on.
-func SettingsSummaryLongOnly(duration string, interval string) string {
-	return In(i18n.Locale()).SettingsSummaryLongOnly(duration, interval)
-}
-
-// SettingsSummaryLongOnly says "{duration} every {interval}"
-// in the language of msgs.
-//
-// The rhythm summary when only long breaks are on.
-func (msgs Messages) SettingsSummaryLongOnly(duration string, interval string) string {
-	return Catalog.Format(msgs.locale, "settingsSummaryLongOnly", map[string]any{"duration": duration, "interval": interval})
-}
-
-// SettingsSummaryMiniOnly says "{duration} every {interval}"
-// in the language the app shows.
-func SettingsSummaryMiniOnly(duration string, interval string) string {
-	return In(i18n.Locale()).SettingsSummaryMiniOnly(duration, interval)
-}
-
-// SettingsSummaryMiniOnly says "{duration} every {interval}"
-// in the language of msgs.
-func (msgs Messages) SettingsSummaryMiniOnly(duration string, interval string) string {
-	return Catalog.Format(msgs.locale, "settingsSummaryMiniOnly", map[string]any{"duration": duration, "interval": interval})
-}
-
-// RhythmMini says "MINI"
-// in the language the app shows.
-func RhythmMini() string { return In(i18n.Locale()).RhythmMini() }
-
-// RhythmMini says "MINI"
-// in the language of msgs.
-func (msgs Messages) RhythmMini() string {
-	return Catalog.Format(msgs.locale, "rhythmMini", nil)
-}
-
-// RhythmLong says "LONG"
-// in the language the app shows.
-func RhythmLong() string { return In(i18n.Locale()).RhythmLong() }
-
-// RhythmLong says "LONG"
-// in the language of msgs.
-func (msgs Messages) RhythmLong() string {
-	return Catalog.Format(msgs.locale, "rhythmLong", nil)
-}
-
 // Ordinal says "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
 // in the language the app shows.
 //
@@ -1222,6 +1158,26 @@ func (msgs Messages) SettingsHealthHelp() string {
 	return Catalog.Format(msgs.locale, "settingsHealthHelp", nil)
 }
 
+// SettingsExceptions says "Exceptions"
+// in the language the app shows.
+func SettingsExceptions() string { return In(i18n.Locale()).SettingsExceptions() }
+
+// SettingsExceptions says "Exceptions"
+// in the language of msgs.
+func (msgs Messages) SettingsExceptions() string {
+	return Catalog.Format(msgs.locale, "settingsExceptions", nil)
+}
+
+// SettingsExceptionsHelp says "Choose when Fermata pauses or keeps running."
+// in the language the app shows.
+func SettingsExceptionsHelp() string { return In(i18n.Locale()).SettingsExceptionsHelp() }
+
+// SettingsExceptionsHelp says "Choose when Fermata pauses or keeps running."
+// in the language of msgs.
+func (msgs Messages) SettingsExceptionsHelp() string {
+	return Catalog.Format(msgs.locale, "settingsExceptionsHelp", nil)
+}
+
 // SettingsExclusions says "App exclusions"
 // in the language the app shows.
 func SettingsExclusions() string { return In(i18n.Locale()).SettingsExclusions() }
@@ -1232,11 +1188,11 @@ func (msgs Messages) SettingsExclusions() string {
 	return Catalog.Format(msgs.locale, "settingsExclusions", nil)
 }
 
-// SettingsExclusionsHelp says "Pause breaks while a listed app runs."
+// SettingsExclusionsHelp says "Choose an installed app, or enter a process manually."
 // in the language the app shows.
 func SettingsExclusionsHelp() string { return In(i18n.Locale()).SettingsExclusionsHelp() }
 
-// SettingsExclusionsHelp says "Pause breaks while a listed app runs."
+// SettingsExclusionsHelp says "Choose an installed app, or enter a process manually."
 // in the language of msgs.
 func (msgs Messages) SettingsExclusionsHelp() string {
 	return Catalog.Format(msgs.locale, "settingsExclusionsHelp", nil)
@@ -1252,54 +1208,34 @@ func (msgs Messages) SettingsExclusionsEmpty() string {
 	return Catalog.Format(msgs.locale, "settingsExclusionsEmpty", nil)
 }
 
-// SettingsAddRule says "Add rule"
+// SettingsAddRule says "Add app exclusion rule"
 // in the language the app shows.
 func SettingsAddRule() string { return In(i18n.Locale()).SettingsAddRule() }
 
-// SettingsAddRule says "Add rule"
+// SettingsAddRule says "Add app exclusion rule"
 // in the language of msgs.
 func (msgs Messages) SettingsAddRule() string {
 	return Catalog.Format(msgs.locale, "settingsAddRule", nil)
 }
 
-// SettingsRulePause says "Pause"
+// SettingsChooseApp says "Choose app"
 // in the language the app shows.
-func SettingsRulePause() string { return In(i18n.Locale()).SettingsRulePause() }
+func SettingsChooseApp() string { return In(i18n.Locale()).SettingsChooseApp() }
 
-// SettingsRulePause says "Pause"
+// SettingsChooseApp says "Choose app"
 // in the language of msgs.
-func (msgs Messages) SettingsRulePause() string {
-	return Catalog.Format(msgs.locale, "settingsRulePause", nil)
+func (msgs Messages) SettingsChooseApp() string {
+	return Catalog.Format(msgs.locale, "settingsChooseApp", nil)
 }
 
-// SettingsRuleResume says "Break only"
+// SettingsRuleProcess says "Process or bundle ID"
 // in the language the app shows.
-func SettingsRuleResume() string { return In(i18n.Locale()).SettingsRuleResume() }
+func SettingsRuleProcess() string { return In(i18n.Locale()).SettingsRuleProcess() }
 
-// SettingsRuleResume says "Break only"
+// SettingsRuleProcess says "Process or bundle ID"
 // in the language of msgs.
-func (msgs Messages) SettingsRuleResume() string {
-	return Catalog.Format(msgs.locale, "settingsRuleResume", nil)
-}
-
-// SettingsRuleName says "Name"
-// in the language the app shows.
-func SettingsRuleName() string { return In(i18n.Locale()).SettingsRuleName() }
-
-// SettingsRuleName says "Name"
-// in the language of msgs.
-func (msgs Messages) SettingsRuleName() string {
-	return Catalog.Format(msgs.locale, "settingsRuleName", nil)
-}
-
-// SettingsRuleProcesses says "Processes"
-// in the language the app shows.
-func SettingsRuleProcesses() string { return In(i18n.Locale()).SettingsRuleProcesses() }
-
-// SettingsRuleProcesses says "Processes"
-// in the language of msgs.
-func (msgs Messages) SettingsRuleProcesses() string {
-	return Catalog.Format(msgs.locale, "settingsRuleProcesses", nil)
+func (msgs Messages) SettingsRuleProcess() string {
+	return Catalog.Format(msgs.locale, "settingsRuleProcess", nil)
 }
 
 // SettingsRuleProcessesHint says "Comma-separated names, e.g. Xcode, zoom.us"
@@ -1312,14 +1248,106 @@ func (msgs Messages) SettingsRuleProcessesHint() string {
 	return Catalog.Format(msgs.locale, "settingsRuleProcessesHint", nil)
 }
 
-// SettingsRuleRemove says "Remove"
+// SettingsRulePause says "Pause"
+// in the language the app shows.
+func SettingsRulePause() string { return In(i18n.Locale()).SettingsRulePause() }
+
+// SettingsRulePause says "Pause"
+// in the language of msgs.
+func (msgs Messages) SettingsRulePause() string {
+	return Catalog.Format(msgs.locale, "settingsRulePause", nil)
+}
+
+// SettingsRuleResume says "Resume"
+// in the language the app shows.
+func SettingsRuleResume() string { return In(i18n.Locale()).SettingsRuleResume() }
+
+// SettingsRuleResume says "Resume"
+// in the language of msgs.
+func (msgs Messages) SettingsRuleResume() string {
+	return Catalog.Format(msgs.locale, "settingsRuleResume", nil)
+}
+
+// SettingsRuleOff says "Off"
+// in the language the app shows.
+func SettingsRuleOff() string { return In(i18n.Locale()).SettingsRuleOff() }
+
+// SettingsRuleOff says "Off"
+// in the language of msgs.
+func (msgs Messages) SettingsRuleOff() string {
+	return Catalog.Format(msgs.locale, "settingsRuleOff", nil)
+}
+
+// SettingsRuleState says "Rule state"
+// in the language the app shows.
+func SettingsRuleState() string { return In(i18n.Locale()).SettingsRuleState() }
+
+// SettingsRuleState says "Rule state"
+// in the language of msgs.
+func (msgs Messages) SettingsRuleState() string {
+	return Catalog.Format(msgs.locale, "settingsRuleState", nil)
+}
+
+// SettingsRuleRemove says "Remove app exclusion rule"
 // in the language the app shows.
 func SettingsRuleRemove() string { return In(i18n.Locale()).SettingsRuleRemove() }
 
-// SettingsRuleRemove says "Remove"
+// SettingsRuleRemove says "Remove app exclusion rule"
 // in the language of msgs.
 func (msgs Messages) SettingsRuleRemove() string {
 	return Catalog.Format(msgs.locale, "settingsRuleRemove", nil)
+}
+
+// SettingsRuleProcessRequired says "Enter a process name for this app."
+// in the language the app shows.
+func SettingsRuleProcessRequired() string { return In(i18n.Locale()).SettingsRuleProcessRequired() }
+
+// SettingsRuleProcessRequired says "Enter a process name for this app."
+// in the language of msgs.
+func (msgs Messages) SettingsRuleProcessRequired() string {
+	return Catalog.Format(msgs.locale, "settingsRuleProcessRequired", nil)
+}
+
+// SettingsRuleProcessResolveFailed says "Couldn't identify the app process. Enter it manually."
+// in the language the app shows.
+func SettingsRuleProcessResolveFailed() string {
+	return In(i18n.Locale()).SettingsRuleProcessResolveFailed()
+}
+
+// SettingsRuleProcessResolveFailed says "Couldn't identify the app process. Enter it manually."
+// in the language of msgs.
+func (msgs Messages) SettingsRuleProcessResolveFailed() string {
+	return Catalog.Format(msgs.locale, "settingsRuleProcessResolveFailed", nil)
+}
+
+// SettingsAppsLoading says "Loading installed apps…"
+// in the language the app shows.
+func SettingsAppsLoading() string { return In(i18n.Locale()).SettingsAppsLoading() }
+
+// SettingsAppsLoading says "Loading installed apps…"
+// in the language of msgs.
+func (msgs Messages) SettingsAppsLoading() string {
+	return Catalog.Format(msgs.locale, "settingsAppsLoading", nil)
+}
+
+// SettingsAppsError says "Installed apps are unavailable. Enter a process manually."
+// in the language the app shows.
+func SettingsAppsError() string { return In(i18n.Locale()).SettingsAppsError() }
+
+// SettingsAppsError says "Installed apps are unavailable. Enter a process manually."
+// in the language of msgs.
+func (msgs Messages) SettingsAppsError() string {
+	return Catalog.Format(msgs.locale, "settingsAppsError", nil)
+}
+
+// SettingsAppsEmpty says "No installed apps found. Enter a process manually."
+// in the language the app shows.
+func SettingsAppsEmpty() string { return In(i18n.Locale()).SettingsAppsEmpty() }
+
+// SettingsAppsEmpty says "No installed apps found. Enter a process manually."
+// in the language of msgs.
+func (msgs Messages) SettingsAppsEmpty() string {
+	return Catalog.Format(msgs.locale, "settingsAppsEmpty", nil)
 }
 
 // SettingsPreview says "Preview"
@@ -1796,16 +1824,6 @@ func DisplayNumbered(n int) string { return In(i18n.Locale()).DisplayNumbered(n)
 // in the language of msgs.
 func (msgs Messages) DisplayNumbered(n int) string {
 	return Catalog.Format(msgs.locale, "displayNumbered", map[string]any{"n": n})
-}
-
-// SettingsRuleActive says "Enabled"
-// in the language the app shows.
-func SettingsRuleActive() string { return In(i18n.Locale()).SettingsRuleActive() }
-
-// SettingsRuleActive says "Enabled"
-// in the language of msgs.
-func (msgs Messages) SettingsRuleActive() string {
-	return Catalog.Format(msgs.locale, "settingsRuleActive", nil)
 }
 
 // SettingsPreviewScale says "Preview · ~0.43×"
@@ -2438,13 +2456,13 @@ func (msgs Messages) SettingsSkipEnablePeriods() string {
 	return Catalog.Format(msgs.locale, "settingsSkipEnablePeriods", nil)
 }
 
-// SettingsSkipAdd says "+ Add period"
+// SettingsSkipAdd says "Add skip period"
 // in the language the app shows.
 //
 // Action that adds one period.
 func SettingsSkipAdd() string { return In(i18n.Locale()).SettingsSkipAdd() }
 
-// SettingsSkipAdd says "+ Add period"
+// SettingsSkipAdd says "Add skip period"
 // in the language of msgs.
 //
 // Action that adds one period.
@@ -2452,13 +2470,13 @@ func (msgs Messages) SettingsSkipAdd() string {
 	return Catalog.Format(msgs.locale, "settingsSkipAdd", nil)
 }
 
-// SettingsSkipRemove says "Remove"
+// SettingsSkipRemove says "Remove skip period"
 // in the language the app shows.
 //
 // Visible label of the delete action on a period.
 func SettingsSkipRemove() string { return In(i18n.Locale()).SettingsSkipRemove() }
 
-// SettingsSkipRemove says "Remove"
+// SettingsSkipRemove says "Remove skip period"
 // in the language of msgs.
 //
 // Visible label of the delete action on a period.
@@ -2538,6 +2556,188 @@ func SettingsSkipClockHint() string { return In(i18n.Locale()).SettingsSkipClock
 // Placeholder of a period time field.
 func (msgs Messages) SettingsSkipClockHint() string {
 	return Catalog.Format(msgs.locale, "settingsSkipClockHint", nil)
+}
+
+// SettingsTimeHour says "Hour"
+// in the language the app shows.
+//
+// Label of the hour stepper in a skip-period time picker.
+func SettingsTimeHour() string { return In(i18n.Locale()).SettingsTimeHour() }
+
+// SettingsTimeHour says "Hour"
+// in the language of msgs.
+//
+// Label of the hour stepper in a skip-period time picker.
+func (msgs Messages) SettingsTimeHour() string {
+	return Catalog.Format(msgs.locale, "settingsTimeHour", nil)
+}
+
+// SettingsTimeMinute says "Minute"
+// in the language the app shows.
+//
+// Label of the minute stepper in a skip-period time picker.
+func SettingsTimeMinute() string { return In(i18n.Locale()).SettingsTimeMinute() }
+
+// SettingsTimeMinute says "Minute"
+// in the language of msgs.
+//
+// Label of the minute stepper in a skip-period time picker.
+func (msgs Messages) SettingsTimeMinute() string {
+	return Catalog.Format(msgs.locale, "settingsTimeMinute", nil)
+}
+
+// SettingsTimeDone says "Done"
+// in the language the app shows.
+//
+// Button that closes a skip-period time picker.
+func SettingsTimeDone() string { return In(i18n.Locale()).SettingsTimeDone() }
+
+// SettingsTimeDone says "Done"
+// in the language of msgs.
+//
+// Button that closes a skip-period time picker.
+func (msgs Messages) SettingsTimeDone() string {
+	return Catalog.Format(msgs.locale, "settingsTimeDone", nil)
+}
+
+// SettingsTimeSame says "Start and end times must be different."
+// in the language the app shows.
+//
+// Validation message when a skip period would have zero length.
+func SettingsTimeSame() string { return In(i18n.Locale()).SettingsTimeSame() }
+
+// SettingsTimeSame says "Start and end times must be different."
+// in the language of msgs.
+//
+// Validation message when a skip period would have zero length.
+func (msgs Messages) SettingsTimeSame() string {
+	return Catalog.Format(msgs.locale, "settingsTimeSame", nil)
+}
+
+// SettingsTimeRange says "Enter an hour from 00 to 23 or a minute from 00 to 59."
+// in the language the app shows.
+//
+// Validation message for an out-of-range time number.
+func SettingsTimeRange() string { return In(i18n.Locale()).SettingsTimeRange() }
+
+// SettingsTimeRange says "Enter an hour from 00 to 23 or a minute from 00 to 59."
+// in the language of msgs.
+//
+// Validation message for an out-of-range time number.
+func (msgs Messages) SettingsTimeRange() string {
+	return Catalog.Format(msgs.locale, "settingsTimeRange", nil)
+}
+
+// SettingsTimeExact says "24-hour · exact entry"
+// in the language the app shows.
+//
+// Helper copy in the skip-period time picker.
+func SettingsTimeExact() string { return In(i18n.Locale()).SettingsTimeExact() }
+
+// SettingsTimeExact says "24-hour · exact entry"
+// in the language of msgs.
+//
+// Helper copy in the skip-period time picker.
+func (msgs Messages) SettingsTimeExact() string {
+	return Catalog.Format(msgs.locale, "settingsTimeExact", nil)
+}
+
+// SettingsTimeQuickSet says "Quick set"
+// in the language the app shows.
+//
+// Label for preset skip-period times.
+func SettingsTimeQuickSet() string { return In(i18n.Locale()).SettingsTimeQuickSet() }
+
+// SettingsTimeQuickSet says "Quick set"
+// in the language of msgs.
+//
+// Label for preset skip-period times.
+func (msgs Messages) SettingsTimeQuickSet() string {
+	return Catalog.Format(msgs.locale, "settingsTimeQuickSet", nil)
+}
+
+// SettingsTimeHint says "Arrow keys adjust · Tab switch · Esc close"
+// in the language the app shows.
+//
+// Keyboard hint in the skip-period time picker.
+func SettingsTimeHint() string { return In(i18n.Locale()).SettingsTimeHint() }
+
+// SettingsTimeHint says "Arrow keys adjust · Tab switch · Esc close"
+// in the language of msgs.
+//
+// Keyboard hint in the skip-period time picker.
+func (msgs Messages) SettingsTimeHint() string {
+	return Catalog.Format(msgs.locale, "settingsTimeHint", nil)
+}
+
+// SettingsTimeClose says "Close time picker"
+// in the language the app shows.
+//
+// Accessible name of the time picker close button.
+func SettingsTimeClose() string { return In(i18n.Locale()).SettingsTimeClose() }
+
+// SettingsTimeClose says "Close time picker"
+// in the language of msgs.
+//
+// Accessible name of the time picker close button.
+func (msgs Messages) SettingsTimeClose() string {
+	return Catalog.Format(msgs.locale, "settingsTimeClose", nil)
+}
+
+// SettingsTimeIncreaseHour says "Increase hour"
+// in the language the app shows.
+//
+// Accessible name of the hour up arrow.
+func SettingsTimeIncreaseHour() string { return In(i18n.Locale()).SettingsTimeIncreaseHour() }
+
+// SettingsTimeIncreaseHour says "Increase hour"
+// in the language of msgs.
+//
+// Accessible name of the hour up arrow.
+func (msgs Messages) SettingsTimeIncreaseHour() string {
+	return Catalog.Format(msgs.locale, "settingsTimeIncreaseHour", nil)
+}
+
+// SettingsTimeDecreaseHour says "Decrease hour"
+// in the language the app shows.
+//
+// Accessible name of the hour down arrow.
+func SettingsTimeDecreaseHour() string { return In(i18n.Locale()).SettingsTimeDecreaseHour() }
+
+// SettingsTimeDecreaseHour says "Decrease hour"
+// in the language of msgs.
+//
+// Accessible name of the hour down arrow.
+func (msgs Messages) SettingsTimeDecreaseHour() string {
+	return Catalog.Format(msgs.locale, "settingsTimeDecreaseHour", nil)
+}
+
+// SettingsTimeIncreaseMinute says "Increase minute"
+// in the language the app shows.
+//
+// Accessible name of the minute up arrow.
+func SettingsTimeIncreaseMinute() string { return In(i18n.Locale()).SettingsTimeIncreaseMinute() }
+
+// SettingsTimeIncreaseMinute says "Increase minute"
+// in the language of msgs.
+//
+// Accessible name of the minute up arrow.
+func (msgs Messages) SettingsTimeIncreaseMinute() string {
+	return Catalog.Format(msgs.locale, "settingsTimeIncreaseMinute", nil)
+}
+
+// SettingsTimeDecreaseMinute says "Decrease minute"
+// in the language the app shows.
+//
+// Accessible name of the minute down arrow.
+func SettingsTimeDecreaseMinute() string { return In(i18n.Locale()).SettingsTimeDecreaseMinute() }
+
+// SettingsTimeDecreaseMinute says "Decrease minute"
+// in the language of msgs.
+//
+// Accessible name of the minute down arrow.
+func (msgs Messages) SettingsTimeDecreaseMinute() string {
+	return Catalog.Format(msgs.locale, "settingsTimeDecreaseMinute", nil)
 }
 
 // SettingsSkipEveryDay says "Every day"

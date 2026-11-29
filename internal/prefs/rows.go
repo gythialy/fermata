@@ -23,9 +23,9 @@ func row(c *ui.Context, t *ui.Theme, label, desc string, control func()) ui.Elem
 	return e
 }
 
-// subRow is the indented row under a switch it depends on.
+// subRow is a dependent row aligned with its parent label.
 func subRow(c *ui.Context, t *ui.Theme, label string, control func()) ui.Element {
-	e := ui.Row(c).FillWidth().MinHeight(subRowHeight).Gap(18).AlignItems(ui.Center).PaddingStart(18)
+	e := ui.Row(c).FillWidth().MinHeight(subRowHeight).Gap(18).AlignItems(ui.Center)
 	e.Children(func() {
 		ui.Text(c, label).FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 17)).TextColor(t.TextMuted).Grow(1)
 		control()
@@ -36,8 +36,19 @@ func subRow(c *ui.Context, t *ui.Theme, label string, control func()) ui.Element
 // columnRow is a row inside the schedule page's two columns. A disabled
 // column grays out without hiding.
 func columnRow(c *ui.Context, t *ui.Theme, enabled bool, label, desc string, control func()) ui.Element {
-	e := ui.Row(c).FillWidth().MinHeight(44).Gap(10).AlignItems(ui.Center).
-		BorderWidth(0, 0, 1, 0).BorderColor(t.Border)
+	return columnRowWithBorder(c, t, enabled, label, desc, control, true)
+}
+
+// columnRowLast omits the bottom border where the next section draws its own.
+func columnRowLast(c *ui.Context, t *ui.Theme, enabled bool, label, desc string, control func()) ui.Element {
+	return columnRowWithBorder(c, t, enabled, label, desc, control, false)
+}
+
+func columnRowWithBorder(c *ui.Context, t *ui.Theme, enabled bool, label, desc string, control func(), border bool) ui.Element {
+	e := ui.Row(c).FillWidth().MinHeight(44).Gap(10).AlignItems(ui.Center)
+	if border {
+		e.BorderWidth(0, 0, 1, 0).BorderColor(t.Border)
+	}
 	if !enabled {
 		e.Disabled(true)
 	}
@@ -57,9 +68,72 @@ func columnRow(c *ui.Context, t *ui.Theme, enabled bool, label, desc string, con
 	return e
 }
 
+// segmented uses the theme selection tokens instead of MyGo's default
+// background-colored selected segment.
+func segmented(c *ui.Context, t *ui.Theme, selected *int, labels ...string) ui.Element {
+	parts := ui.SegmentedBase(c, selected, len(labels))
+	track := parts.Track.AlignItems(ui.Stretch).Padding(t.Space(0.5)).Gap(t.Space(0.5)).
+		Radius(t.Radius).Background(t.Surface).Border(1, t.Border)
+	track.Children(func() {
+		for i, label := range labels {
+			s := parts.Segment(i).Padding(t.Space(1), t.Space(3)).
+				Radius(max(t.Radius-t.Space(0.5), 0))
+			fg := t.Text
+			switch {
+			case i == *selected:
+				s.Background(t.Selection).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.12))
+				fg = t.Accent
+			case s.Pressed():
+				s.Background(t.SurfacePressed)
+			case s.Hovered():
+				s.Background(t.SurfaceHover)
+			}
+			s.Children(func() {
+				ui.Text(c, label).FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 18)).
+					TextColor(fg).SingleLine()
+			})
+		}
+	})
+	return track
+}
+
 // divider draws the hairline between groups.
 func divider(c *ui.Context, t *ui.Theme) {
 	ui.Box(c).Height(1).Background(t.Border).Margin(15, 0, 16, 0)
+}
+
+// section draws the shared 18px section gap and 12px inner rhythm.
+func section(c *ui.Context, t *ui.Theme, label string, build func()) {
+	group := ui.Column(c).Role(ui.RoleGroup).Label(label).Margin(18, 0, 0, 0)
+	group.Children(func() {
+		ui.Divider(c).Role(ui.RoleSeparator).Label(label)
+		ui.Column(c).Padding(12, 0, 0, 0).Children(build)
+	})
+}
+
+// addButton and removeButton share the exception controls' 32px target.
+func addButton(c *ui.Context, t *ui.Theme, label string) ui.Element {
+	return exceptionButton(c, t, icons.Plus, t.Accent, label, true)
+}
+
+func removeButton(c *ui.Context, t *ui.Theme, label string) ui.Element {
+	return exceptionButton(c, t, icons.Trash, t.Danger, label, false)
+}
+
+func exceptionButton(c *ui.Context, t *ui.Theme, draw func(*ui.Painter, ui.Rect, ui.Color), color ui.Color, label string, outlined bool) ui.Element {
+	button := ui.ButtonBase(c).Size(32, 32).Gap(0).Radius(6).Label(label).Description(label).Tooltip(label)
+	if outlined {
+		button.Radius(8).Border(1, t.Border).Background(t.Surface)
+	}
+	if button.Hovered() {
+		button.Background(t.SurfaceHover)
+	}
+	button.Children(func() {
+		ui.Box(c).Fill().Draw(func(p *ui.Painter, r ui.Rect) {
+			draw(p, icons.Box(r, 16), color)
+		})
+	})
+	return button
 }
 
 const (

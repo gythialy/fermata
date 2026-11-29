@@ -28,7 +28,8 @@ var shotLocales = []struct {
 }
 
 // TestScreenshots writes the status popover used by the README and the
-// documentation, once per language. It is only built with the screenshots tag:
+// documentation in both appearances, once per language. It is only built with
+// the screenshots tag:
 //
 //	go test -tags screenshots -run TestScreenshots ./internal/popover
 func TestScreenshots(t *testing.T) {
@@ -36,18 +37,25 @@ func TestScreenshots(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, shot := range shotLocales {
-		t.Run(shot.locale, func(t *testing.T) {
-			useLocale(t, shot.locale)
-			out := filepath.Join(shot.dir...)
-			if err := os.MkdirAll(out, 0o755); err != nil {
-				t.Fatal(err)
+		for _, dark := range []bool{false, true} {
+			name, file := "light", "popover.png"
+			if dark {
+				name, file = "dark", "popover-dark.png"
 			}
-			opts := waitingLocalized()
-			tt := ui.NewTester(func(c *ui.Context) { Show(c, opts) }, 320, 360)
-			tt.SetScale(2)
-			tt.Frame()
-			writePNG(t, tt.Image(), filepath.Join(out, "popover.png"))
-		})
+			t.Run(shot.locale+"/"+name, func(t *testing.T) {
+				useLocale(t, shot.locale)
+				out := filepath.Join(shot.dir...)
+				if err := os.MkdirAll(out, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				opts := waitingLocalized()
+				tt := ui.NewTester(func(c *ui.Context) { Show(c, opts) }, 320, 360)
+				tt.SetScale(2)
+				tt.SetDark(dark)
+				tt.Frame()
+				writePNG(t, tt.Image(), filepath.Join(out, file))
+			})
+		}
 	}
 }
 

@@ -301,57 +301,6 @@
       }
     }
   },
-  "settingsSummary": "{mini} every {interval} · {long} every {nth} break",
-  "@settingsSummary": {
-    "description": "The rhythm summary under the two columns.",
-    "placeholders": {
-      "mini": {
-        "type": "String",
-        "example": "20 s"
-      },
-      "interval": {
-        "type": "String",
-        "example": "10 min"
-      },
-      "long": {
-        "type": "String",
-        "example": "5 min"
-      },
-      "nth": {
-        "type": "String",
-        "example": "3rd"
-      }
-    }
-  },
-  "settingsSummaryLongOnly": "{duration} every {interval}",
-  "settingsSummaryMiniOnly": "{duration} every {interval}",
-  "@settingsSummaryMiniOnly": {
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "20 s"
-      },
-      "interval": {
-        "type": "String",
-        "example": "10 min"
-      }
-    }
-  },
-  "@settingsSummaryLongOnly": {
-    "description": "The rhythm summary when only long breaks are on.",
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "5 min"
-      },
-      "interval": {
-        "type": "String",
-        "example": "30 min"
-      }
-    }
-  },
-  "rhythmMini": "MINI",
-  "rhythmLong": "LONG",
   "ordinal": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
   "@ordinal": {
     "description": "A rank such as 3rd, for the rhythm summary.",
@@ -364,16 +313,25 @@
   },
   "settingsHealth": "Break health",
   "settingsHealthHelp": "A vermilion edge when breaks are often postponed or skipped.",
+  "settingsExceptions": "Exceptions",
+  "settingsExceptionsHelp": "Choose when Fermata pauses or keeps running.",
   "settingsExclusions": "App exclusions",
-  "settingsExclusionsHelp": "Pause breaks while a listed app runs.",
+  "settingsExclusionsHelp": "Choose an installed app, or enter a process manually.",
   "settingsExclusionsEmpty": "No rules yet.",
-  "settingsAddRule": "Add rule",
-  "settingsRulePause": "Pause",
-  "settingsRuleResume": "Break only",
-  "settingsRuleName": "Name",
-  "settingsRuleProcesses": "Processes",
+  "settingsAddRule": "Add app exclusion rule",
+  "settingsChooseApp": "Choose app",
+  "settingsRuleProcess": "Process or bundle ID",
   "settingsRuleProcessesHint": "Comma-separated names, e.g. Xcode, zoom.us",
-  "settingsRuleRemove": "Remove",
+  "settingsRulePause": "Pause",
+  "settingsRuleResume": "Resume",
+  "settingsRuleOff": "Off",
+  "settingsRuleState": "Rule state",
+  "settingsRuleRemove": "Remove app exclusion rule",
+  "settingsRuleProcessRequired": "Enter a process name for this app.",
+  "settingsRuleProcessResolveFailed": "Couldn't identify the app process. Enter it manually.",
+  "settingsAppsLoading": "Loading installed apps…",
+  "settingsAppsError": "Installed apps are unavailable. Enter a process manually.",
+  "settingsAppsEmpty": "No installed apps found. Enter a process manually.",
   "settingsPreview": "Preview",
   "settingsBreakField": "Break field",
   "settingsCustom": "Custom…",
@@ -459,7 +417,6 @@
       }
     }
   },
-  "settingsRuleActive": "Enabled",
   "settingsPreviewScale": "Preview · ~0.43×",
   "shortMini": "Mini",
   "shortLong": "Long",
@@ -609,11 +566,11 @@
   "@settingsSkipEnablePeriods": {
     "description": "Accessible name of the skip period master switch."
   },
-  "settingsSkipAdd": "+ Add period",
+  "settingsSkipAdd": "Add skip period",
   "@settingsSkipAdd": {
     "description": "Action that adds one period."
   },
-  "settingsSkipRemove": "Remove",
+  "settingsSkipRemove": "Remove skip period",
   "@settingsSkipRemove": {
     "description": "Visible label of the delete action on a period."
   },
@@ -656,6 +613,58 @@
   "settingsSkipClockHint": "HH:MM",
   "@settingsSkipClockHint": {
     "description": "Placeholder of a period time field."
+  },
+  "settingsTimeHour": "Hour",
+  "@settingsTimeHour": {
+    "description": "Label of the hour stepper in a skip-period time picker."
+  },
+  "settingsTimeMinute": "Minute",
+  "@settingsTimeMinute": {
+    "description": "Label of the minute stepper in a skip-period time picker."
+  },
+  "settingsTimeDone": "Done",
+  "@settingsTimeDone": {
+    "description": "Button that closes a skip-period time picker."
+  },
+  "settingsTimeSame": "Start and end times must be different.",
+  "@settingsTimeSame": {
+    "description": "Validation message when a skip period would have zero length."
+  },
+  "settingsTimeRange": "Enter an hour from 00 to 23 or a minute from 00 to 59.",
+  "@settingsTimeRange": {
+    "description": "Validation message for an out-of-range time number."
+  },
+  "settingsTimeExact": "24-hour · exact entry",
+  "@settingsTimeExact": {
+    "description": "Helper copy in the skip-period time picker."
+  },
+  "settingsTimeQuickSet": "Quick set",
+  "@settingsTimeQuickSet": {
+    "description": "Label for preset skip-period times."
+  },
+  "settingsTimeHint": "Arrow keys adjust · Tab switch · Esc close",
+  "@settingsTimeHint": {
+    "description": "Keyboard hint in the skip-period time picker."
+  },
+  "settingsTimeClose": "Close time picker",
+  "@settingsTimeClose": {
+    "description": "Accessible name of the time picker close button."
+  },
+  "settingsTimeIncreaseHour": "Increase hour",
+  "@settingsTimeIncreaseHour": {
+    "description": "Accessible name of the hour up arrow."
+  },
+  "settingsTimeDecreaseHour": "Decrease hour",
+  "@settingsTimeDecreaseHour": {
+    "description": "Accessible name of the hour down arrow."
+  },
+  "settingsTimeIncreaseMinute": "Increase minute",
+  "@settingsTimeIncreaseMinute": {
+    "description": "Accessible name of the minute up arrow."
+  },
+  "settingsTimeDecreaseMinute": "Decrease minute",
+  "@settingsTimeDecreaseMinute": {
+    "description": "Accessible name of the minute down arrow."
   },
   "settingsSkipEveryDay": "Every day",
   "@settingsSkipEveryDay": {

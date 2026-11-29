@@ -1,0 +1,42 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T05:07:11Z"
+  },
+  "title": "Fermata Schedule · Exceptions 分组与间距",
+  "launch": {
+    "view": "canvas",
+    "page": "schedule"
+  },
+  "pages": [
+    {
+      "id": "schedule",
+      "name": "Schedule 与 Exceptions"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 1200,
+      "title": "Schedule · Exceptions · Light",
+      "page": "schedule"
+    },
+    "Dark.dc.html": {
+      "x": 880,
+      "y": 0,
+      "w": 800,
+      "h": 1200,
+      "title": "Schedule · Exceptions · Dark",
+      "page": "schedule"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Dark.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

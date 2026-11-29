@@ -309,6 +309,30 @@ func TestSettingsPages(t *testing.T) {
 	tab(t, c, w.ID, "General")
 }
 
+// TestSkipTimePicker opens the mouse-friendly skip-period time controls.
+func TestSkipTimePicker(t *testing.T) {
+	c := dial(t)
+	w := settings(t, c)
+	tab(t, c, w.ID, "Schedule")
+
+	list := nodes(t, c, w.ID)
+	master, err := automation.Find(list, "", "Enable skip periods", "press")
+	if err != nil {
+		t.Fatalf("%v", err)
+	}
+	if !master.Has("checked") {
+		press(t, c, w.ID, "Enable skip periods")
+	}
+	if !hasText(nodes(t, c, w.ID), "Start time") {
+		press(t, c, w.ID, "Add skip period")
+	}
+	press(t, c, w.ID, "Start time")
+	if list := nodes(t, c, w.ID); !hasText(list, "Hour") || !hasText(list, "Minute") || !hasText(list, "Done") {
+		t.Fatalf("the skip time picker did not open: %v", list)
+	}
+	press(t, c, w.ID, "Done")
+}
+
 // TestEverySwitchIsNamed: assistive technology announces a switch by its name,
 // and a named switch is also the only one automation can address without its
 // ID, which changes with every frame.
@@ -410,20 +434,16 @@ func TestStepperStopsAtItsMinimum(t *testing.T) {
 	}
 }
 
-// TestExclusionsFollowThePlatform: the rules need the system's process list,
-// which Windows does not give the app.
+// TestExclusionsFollowThePlatform: the rules live in Schedule and are offered
+// wherever the platform can list running processes.
 func TestExclusionsFollowThePlatform(t *testing.T) {
 	c := dial(t)
 	w := settings(t, c)
-	tab(t, c, w.ID, "General")
+	tab(t, c, w.ID, "Schedule")
 
 	shown := hasText(nodes(t, c, w.ID), "App exclusions")
 	switch platform() {
-	case "windows":
-		if shown {
-			t.Error("Windows offers exclusion rules it can never match")
-		}
-	default:
+	case "darwin", "linux", "windows":
 		if !shown {
 			t.Errorf("the %s app hides exclusion rules it can match", platform())
 		}
