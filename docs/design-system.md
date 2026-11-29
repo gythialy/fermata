@@ -4,7 +4,7 @@
 - **Status:** Design baseline v2 — implemented on macOS, Windows and Linux
 - **Product:** **Fermata** (停琴) — a break reminder that lives in the menu bar or the system tray
 - **Platforms:** macOS 13+, Windows 11, Linux (GNOME / KDE). The same MyGo codebase covers all three since v1.1.0; the shell differences each keeps are recorded in [platform acceptance](platform-acceptance.md)
-- **Documents:** [product](product.md) · [functional spec](functional-spec.md) · [architecture](architecture.md) · [visual canvas](product.md#11-visual-canvas) · [development](development.md)
+- **Documents:** [product](product.md) · [functional spec](functional-spec.md) · [architecture](architecture.md) · [visual canvas](product.md#11-visual-canvas) · [development](development.md) · [UI adjustment checklist](design/ui-interaction-checklist.md)
 
 Precedence: **behavior** follows the functional spec; **visuals, sizes, controls and the platform shell** follow this document; **code structure** follows architecture. Any conflict is corrected in the documents first, then in the code.
 
@@ -820,6 +820,7 @@ Implementation constraints:
 - The break panel does not use `Vibrancy` (no glass); its corners come from the window options or the content. `Panel` is an NSPanel that does not activate the app on macOS, a front tool window on the current virtual desktop on Windows, and a utility window / Wayland layer-shell on Linux; focus and virtual-desktop behavior must be verified on the device.
 - The settings window does not use top `ui.Tabs`; a sidebar suits four pages with descriptions and holds longer Chinese labels more easily.
 - UI elements cannot be kept across frames; keep `ui.Handle`/view state only and put state in the `App` or the view struct. Menu items update in place (`SetLabel` and friends), and while a menu is open only the status line is updated, so the whole menu is not rebuilt and closed.
+- Layout, transactional controls, async fallbacks and regression checks follow the [UI adjustment checklist](design/ui-interaction-checklist.md).
 
 ### 9.1 Platform capability interfaces
 
