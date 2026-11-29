@@ -1049,62 +1049,20 @@ main:focus {
   border-top: 1px solid var(--line);
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 64px;
-  align-items: center;
-  padding-block: 56px;
-}
-
-.footer-brand {
-  min-width: 0;
+.footer-inner {
   display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.footer-brand .brand-mark {
-  width: 28px;
-  height: 28px;
-}
-
-.footer-brand strong {
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 400;
-}
-
-.footer-brand span {
-  display: block;
-  margin-top: 4px;
-  color: var(--micro);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.footer-credit {
-  min-width: 40px;
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.footer-credit:hover {
-  color: var(--ink);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-block: 28px;
 }
 
 .footer-links {
-  min-width: 300px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 40px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 24px;
   align-items: center;
   color: var(--body);
   font-size: 13px;
@@ -1119,6 +1077,29 @@ main:focus {
 }
 
 .footer-links a:hover {
+  color: var(--ink);
+}
+
+.footer-copyright {
+  margin: 0;
+  color: var(--micro);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: right;
+}
+
+.footer-credit {
+  min-width: 0;
+  min-height: 0;
+  display: inline;
+  color: var(--muted);
+  line-height: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  vertical-align: baseline;
+}
+
+.footer-credit:hover {
   color: var(--ink);
 }
 
@@ -1419,15 +1400,12 @@ html[lang="zh-Hans"] .section-copy {
     grid-column: 1;
   }
 
-  .footer-grid {
-    display: block;
-    padding-block: 32px;
+  .footer-inner {
+    padding-block: 24px;
   }
 
   .footer-links {
-    min-width: 0;
-    margin-top: 24px;
-    gap: 16px 20px;
+    gap: 16px;
   }
 
   section[id] {
@@ -1436,15 +1414,13 @@ html[lang="zh-Hans"] .section-copy {
 }
 
 @media (pointer: coarse) {
-  a,
   button,
   .brand,
   .skip,
   .nav-links a,
   .install-links a,
   .platform-row a,
-  .footer-links a,
-  .footer-credit {
+  .footer-links a {
     min-width: 44px;
     min-height: 44px;
   }

@@ -128,16 +128,13 @@ a:hover{color:var(--accent-hover)}
 .story blockquote span{display:block;margin-top:12px;color:var(--micro);font-size:12px;line-height:18px}
 
 .site-footer{border-top:1px solid var(--line)}
-.footer-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:64px;align-items:center;padding-block:56px}
-.footer-brand{display:flex;align-items:center;gap:14px}
-.footer-brand .brand-mark{width:28px;height:28px}
-.footer-brand strong{font-family:var(--serif);font-size:20px;line-height:26px;font-weight:400}
-.footer-brand span{display:block;margin-top:4px;color:var(--micro);font-size:12px;line-height:18px}
-.footer-credit{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-.footer-credit:hover{color:var(--ink)}
-.footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;min-width:300px;align-items:center;color:var(--body);font-size:13px;line-height:20px}
-.footer-links a{color:var(--body)}
+.footer-inner{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-block:28px}
+.footer-links{min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:24px;align-items:center;color:var(--body);font-size:13px;line-height:20px}
+.footer-links a{min-height:40px;display:inline-flex;align-items:center;color:var(--body)}
 .footer-links a:hover{color:var(--ink)}
+.footer-copyright{margin:0;color:var(--micro);font-size:12px;line-height:18px;text-align:right}
+.footer-credit{display:inline;color:var(--muted);line-height:inherit;text-decoration:underline;text-underline-offset:3px;vertical-align:baseline}
+.footer-credit:hover{color:var(--ink)}
 
 
 .zh .display{font-family:var(--serif);font-size:64px;line-height:1.16;letter-spacing:0}
@@ -211,7 +208,7 @@ a:hover{color:var(--accent-hover)}
   .story-grid{grid-template-columns:1fr;gap:24px}
   .story-mark{width:64px;height:64px}
   .story blockquote{grid-column:1}
-  .footer-grid{display:block;padding-block:32px}
-  .footer-links{min-width:0;margin-top:24px;gap:16px 20px}
+  .footer-inner{padding-block:24px}
+  .footer-links{gap:16px}
 
 }
