@@ -33,6 +33,44 @@ func TestDeeperMixesACustomField(t *testing.T) {
 	}
 }
 
+func TestApplyKeepsBrandAccent(t *testing.T) {
+	for _, tc := range []struct {
+		dark bool
+		want ui.Color
+	}{
+		{false, accentLight},
+		{true, accentDark},
+	} {
+		var got *ui.Theme
+		tt := ui.NewTesterWith(func(c *ui.Context) {
+			got = Apply(c)
+		}, 100, 100, ui.TesterOptions{
+			Dark: tc.dark,
+			Preferences: ui.Preferences{
+				Accent:    ui.Hex("#007AFF"),
+				TextScale: 1.25,
+			},
+		})
+		tt.Frame()
+		if got.Accent != tc.want {
+			t.Errorf("Apply(dark=%v) accent = %v, want %v", tc.dark, got.Accent, tc.want)
+		}
+		if got.FontSize != 13*1.25 {
+			t.Errorf("Apply(dark=%v) font size = %v, want %v", tc.dark, got.FontSize, 13*1.25)
+		}
+	}
+}
+
+func TestLightSurfaceTokensMatchDesign(t *testing.T) {
+	theme := light()
+	if theme.Surface != ui.Hex("#FBFAF5") || theme.SurfaceHover != ui.Hex("#F7F5EE") {
+		t.Errorf("light surface tokens = %v, %v", theme.Surface, theme.SurfaceHover)
+	}
+	if theme.AccentHover != ui.Hex("#8F3223") {
+		t.Errorf("light accent hover = %v", theme.AccentHover)
+	}
+}
+
 func TestAppIconAndMarkPalettes(t *testing.T) {
 	for _, tc := range []struct {
 		dark            bool

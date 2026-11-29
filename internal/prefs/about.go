@@ -7,6 +7,8 @@ import (
 	"github.com/gythialy/fermata/locales"
 )
 
+const stretchlyURL = "https://github.com/hovancik/stretchly"
+
 // aboutPage draws the app's identity and the one reset that undoes everything.
 func (w *Window) aboutPage(c *ui.Context, t *ui.Theme) {
 	ui.Column(c).FillWidth().AlignItems(ui.Center).Padding(0, 0, 8, 0).Children(func() {
@@ -29,8 +31,12 @@ func (w *Window) aboutPage(c *ui.Context, t *ui.Theme) {
 		version, build := w.opts.Version()
 		ui.Text(c, locales.AboutVersion(version, build)).Font(theme.Mono).FontSize(theme.Px(c, 10)).
 			FixedLineHeight(15).TextColor(t.TextMuted).Margin(16, 0, 0, 0)
-		ui.Text(c, locales.AboutInspired()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
-			TextColor(t.TextMuted).Margin(3, 0, 0, 0)
+		ui.RichText(c).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
+			TextColor(t.TextMuted).Margin(3, 0, 0, 0).Children(func() {
+			ui.Text(c, locales.AboutInspiredPrefix())
+			ui.Link(c, "Stretchly", stretchlyURL)
+			ui.Text(c, locales.AboutInspiredSuffix())
+		})
 
 		ui.Row(c).Gap(14).AlignItems(ui.Center).Margin(14, 0, 0, 0).Children(func() {
 			ui.Link(c, locales.AboutWebsite(), w.opts.Website).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16))

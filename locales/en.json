@@ -388,7 +388,8 @@
   "settingsStartSound": "Start",
   "settingsEndSound": "End",
   "settingsVolume": "Volume",
-  "settingsPreviewSound": "Preview",
+  "settingsPreviewStartSound": "Preview start sound",
+  "settingsPreviewEndSound": "Preview end sound",
   "settingsMute": "Mute all sounds",
   "soundSilence": "Silence",
   "soundCrystalGlass": "Crystal glass",
@@ -409,7 +410,8 @@
       }
     }
   },
-  "aboutInspired": "Inspired by Stretchly. Fermata is MIT licensed.",
+  "aboutInspiredPrefix": "Inspired by ",
+  "aboutInspiredSuffix": ". Fermata is MIT licensed.",
   "aboutWebsite": "Website",
   "aboutSource": "Source code",
   "aboutReport": "Report an issue",
