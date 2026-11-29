@@ -1,0 +1,63 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T08:15:39Z" },
+  "title": "Fermata Landing · 布局与内容重设计",
+  "launch": { "view": "canvas", "page": "desktop" },
+  "pages": [
+    { "id": "desktop", "name": "Desktop" },
+    { "id": "mobile", "name": "Mobile" }
+  ],
+  "boards": {
+    "Desktop-EN-Light.dc.html": {
+      "x": 0, "y": 0, "w": 1440, "h": 4700,
+      "title": "Desktop · EN · Light", "page": "desktop", "expand": "fill",
+      "guides": [{ "kind": "columns", "count": 12, "gutter": 24, "margin": 80, "hidden": true }]
+    },
+    "Desktop-EN-Dark.dc.html": {
+      "x": 1560, "y": 0, "w": 1440, "h": 4700,
+      "title": "Desktop · EN · Dark", "page": "desktop", "expand": "fill",
+      "guides": [{ "kind": "columns", "count": 12, "gutter": 24, "margin": 80, "hidden": true }]
+    },
+    "Desktop-ZH-Light.dc.html": {
+      "x": 0, "y": 4820, "w": 1440, "h": 4700,
+      "title": "Desktop · 中文 · Light", "page": "desktop", "expand": "fill",
+      "guides": [{ "kind": "columns", "count": 12, "gutter": 24, "margin": 80, "hidden": true }]
+    },
+    "Desktop-ZH-Dark.dc.html": {
+      "x": 1560, "y": 4820, "w": 1440, "h": 4700,
+      "title": "Desktop · 中文 · Dark", "page": "desktop", "expand": "fill",
+      "guides": [{ "kind": "columns", "count": 12, "gutter": 24, "margin": 80, "hidden": true }]
+    },
+    "Mobile-ZH-Light.dc.html": {
+      "x": 0, "y": 0, "w": 390, "h": 844,
+      "title": "Mobile · 中文 · Light", "page": "mobile", "radius": 36
+    },
+    "Mobile-ZH-Dark.dc.html": {
+      "x": 0, "y": 944, "w": 390, "h": 844,
+      "title": "Mobile · 中文 · Dark", "page": "mobile", "radius": 36
+    }
+  },
+  "order": [
+    "Desktop-EN-Light.dc.html",
+    "Desktop-EN-Dark.dc.html",
+    "Desktop-ZH-Light.dc.html",
+    "Desktop-ZH-Dark.dc.html",
+    "Mobile-ZH-Light.dc.html",
+    "Mobile-ZH-Dark.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "kind": "title1", "x": 0, "y": -300, "maxW": 3000,
+      "text": "Fermata Landing — quieter hierarchy, one story per section"
+    },
+    "intent": {
+      "x": 0, "y": 8840, "w": 620,
+      "text": "Draft only. Preserve Fermata's paper, pine and terracotta brand. Remove repeated install copy, repeated break-window demos and the six-card feature wall. The timeline is the memory point."
+    },
+    "mobileTitle": {
+      "kind": "title1", "x": 0, "y": -300, "maxW": 390,
+      "text": "Mobile", "page": "mobile"
+    }
+  },
+  "designSystems": []
+}
