@@ -13,7 +13,6 @@ package popover
 import (
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -25,9 +24,6 @@ import (
 // ticks is how many marks the ruler draws; every fifth one is a minute mark.
 // It is a scale, not a clock: the share fills it as the wait passes.
 const ticks = 60
-
-// hoverUnderline is how long the footer's underline fades in and out.
-const hoverUnderline = 120 * time.Millisecond
 
 // An Action is one button of the flyout.
 type Action struct {
@@ -63,7 +59,7 @@ type Options struct {
 	Pause PauseBand
 	// Actions are the buttons of this state, in order; none hides the block.
 	Actions []Action
-	// Settings is the footer's text button; nil hides the footer, as a
+	// Settings is the footer's quiet button; nil hides the footer, as a
 	// strict break does.
 	Settings func()
 	// Menu and Close are the header's icon buttons; nil hides one.
@@ -100,8 +96,7 @@ func Show(c *ui.Context, opts Options) {
 			actions(c, t, opts.Actions)
 		}
 		if opts.Settings != nil {
-			ui.Divider(c)
-			textButton(c, t, locales.PopoverSettings(), opts.Settings)
+			settingsButton(c, t, locales.PopoverSettings(), opts.Settings)
 		}
 	})
 }
@@ -241,25 +236,29 @@ func iconButton(c *ui.Context, t *ui.Theme, name string, glyph func(*ui.Painter,
 	b.OnClick(run)
 }
 
-// textButton draws the footer's settings row: a quiet text, underlined while
-// the pointer is on it, as the break window's exit is.
-func textButton(c *ui.Context, t *ui.Theme, label string, run func()) {
-	b := ui.ButtonBase(c).Height(theme.Px(c, 20)).Padding(0, t.Space(0.5)).Gap(0).Radius(t.Space(1))
-	hovered := b.Hovered()
+// settingsButton draws the full-width footer row without a separator.
+func settingsButton(c *ui.Context, t *ui.Theme, label string, run func()) {
+	b := ui.ButtonBase(c).FillWidth().Height(theme.Px(c, 32)).
+		Padding(0, t.Space(2)).Gap(t.Space(2)).Radius(t.Space(1.5)).
+		Label(label).Tooltip(label)
+	foreground, background := t.TextMuted, t.Surface.Alpha(0.28)
+	if t.Dark {
+		background = t.Surface.Alpha(0.04)
+	}
+	if b.Hovered() {
+		foreground, background = t.Text, t.SurfaceHover
+	}
+	b.Background(background)
 	b.Children(func() {
-		text := ui.Text(c, label).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
-			TextColor(t.TextMuted)
-		target := float32(0)
-		if hovered {
-			text.TextColor(t.Text)
-			target = 1
-		}
-		underline := text.Animate("underline", target, hoverUnderline)
-		if underline > 0 {
-			// Fade the decoration so zero means no line; layout stays put.
-			text.Underline().UnderlineOffset(3).DecorationThickness(1).
-				DecorationColor(t.Text.Alpha(underline))
-		}
+		ui.Box(c).Size(theme.Px(c, 16), theme.Px(c, 16)).Draw(func(p *ui.Painter, r ui.Rect) {
+			settingsCog(p, r, foreground)
+		})
+		ui.Text(c, label).FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 17)).
+			TextColor(foreground).SingleLine()
+		ui.Spacer(c)
+		ui.Box(c).Size(theme.Px(c, 12), theme.Px(c, 12)).Draw(func(p *ui.Painter, r ui.Rect) {
+			settingsChevron(p, r, foreground)
+		})
 	})
 	b.OnClick(run)
 }

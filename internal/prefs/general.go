@@ -3,7 +3,6 @@ package prefs
 import (
 	"runtime"
 	"strconv"
-	"strings"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -54,7 +53,7 @@ func (w *Window) generalPage(c *ui.Context, t *ui.Theme) {
 				idx = i
 			}
 		}
-		seg := ui.Segmented(c, &idx, labels...)
+		seg := segmented(c, t, &idx, labels...)
 		if seg.Changed() && idx < len(tags) {
 			s.General.MenuBarStyle = tags[idx]
 			w.opts.Touched()
@@ -159,10 +158,6 @@ func (w *Window) generalPage(c *ui.Context, t *ui.Theme) {
 			w.opts.Touched()
 		}
 	})
-
-	if w.processesReadable() {
-		w.exclusionsSection(c, t, s)
-	}
 }
 
 // processesReadable reports whether app exclusion rules are offered: they
@@ -231,84 +226,6 @@ func (w *Window) displays() []mygo.Display {
 	return w.opts.Displays()
 }
 
-// exclusionsSection edits the app exclusion rules.
-func (w *Window) exclusionsSection(c *ui.Context, t *ui.Theme, s *settings.Settings) {
-	divider(c, t)
-	ui.Row(c).Gap(18).AlignItems(ui.Center).Margin(8, 0, 0, 0).Children(func() {
-		ui.Column(c).Grow(1).Children(func() {
-			ui.Text(c, locales.SettingsExclusions()).FontSize(theme.Px(c, 13)).FixedLineHeight(theme.Px(c, 19)).Bold()
-			ui.Text(c, locales.SettingsExclusionsHelp()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
-				TextColor(t.TextMuted).Margin(2, 0, 0, 0)
-		})
-		add := textButton(c, t, locales.SettingsAddRule(), false)
-		if add.Clicked() {
-			s.Presence.AppExclusions = append(s.Presence.AppExclusions, settings.AppExclusion{
-				Name:   "",
-				Rule:   settings.RulePause,
-				Active: true,
-			})
-			w.Refresh()
-		}
-	})
-
-	rules := s.Presence.AppExclusions
-	if len(rules) == 0 {
-		ui.Text(c, locales.SettingsExclusionsEmpty()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
-			TextColor(t.TextMuted).Margin(8, 0, 4, 0)
-	}
-	remove := -1
-	for i := range rules {
-		rule := &rules[i]
-		ui.Column(c).Gap(6).Margin(8, 0, 8, 0).Children(func() {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				name := rule.Name
-				ui.TextInput(c, &name).Placeholder(locales.SettingsRuleName()).Width(140).
-					OnChange(func() {
-						rule.Name = name
-						w.opts.Touched()
-					})
-				processes := joinList(rule.Commands)
-				ui.TextInput(c, &processes).Placeholder(locales.SettingsRuleProcessesHint()).Grow(1).
-					OnChange(func() {
-						rule.Commands = splitList(processes)
-						w.opts.Touched()
-					})
-				if removeButton(c, t, locales.SettingsRuleRemove()).Clicked() {
-					remove = i
-				}
-			})
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				idx := 0
-				if rule.Rule == settings.RuleResume {
-					idx = 1
-				}
-				seg := ui.Segmented(c, &idx, locales.SettingsRulePause(), locales.SettingsRuleResume())
-				if seg.Changed() {
-					if idx == 1 {
-						rule.Rule = settings.RuleResume
-					} else {
-						rule.Rule = settings.RulePause
-					}
-					w.opts.Touched()
-				}
-				on := rule.Active
-				sw := ui.Switch(c, &on).Label(rule.Name)
-				if sw.Changed() {
-					rule.Active = on
-					w.opts.Touched()
-				}
-				ui.Text(c, locales.SettingsRuleActive()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).TextColor(t.TextMuted)
-				ui.Text(c, locales.SettingsRuleProcessesHint()).FontSize(theme.Px(c, 11)).FixedLineHeight(theme.Px(c, 16)).
-					TextColor(t.TextMuted).Grow(1).TextAlign(ui.End)
-			})
-		})
-	}
-	if remove >= 0 {
-		s.Presence.AppExclusions = append(s.Presence.AppExclusions[:remove], s.Presence.AppExclusions[remove+1:]...)
-		w.opts.Touched()
-	}
-}
-
 // textButton draws a quiet text action.
 func textButton(c *ui.Context, t *ui.Theme, label string, danger bool) ui.Element {
 	button := ui.ButtonBase(c).Padding(2, 6).Gap(0).Radius(6)
@@ -323,32 +240,4 @@ func textButton(c *ui.Context, t *ui.Theme, label string, danger bool) ui.Elemen
 		}
 	})
 	return button
-}
-
-// removeButton is a text action at the end of a rule row.
-func removeButton(c *ui.Context, t *ui.Theme, label string) ui.Element {
-	return textButton(c, t, label, true)
-}
-
-// joinList and splitList convert between a slice of processes and the comma
-// separated text the row edits.
-func joinList(items []string) string {
-	out := ""
-	for i, item := range items {
-		if i > 0 {
-			out += ", "
-		}
-		out += item
-	}
-	return out
-}
-
-func splitList(text string) []string {
-	var out []string
-	for _, item := range strings.Split(text, ",") {
-		if item = strings.TrimSpace(item); item != "" {
-			out = append(out, item)
-		}
-	}
-	return out
 }

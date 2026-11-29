@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Popover · Settings Row · Dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--ground:#0B0E0C;--pop:rgba(22,24,21,.97);--text:#ECEDE5;--muted:#A8AEA4;--accent:#F0836C;--accent-hover:#F49A84;--surface:#1B211D;--surface-hover:#232A25;--border:#2E342F;--tick:#2E342F;--focus:rgba(240,131,108,.6)}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--text);-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,"Noto Sans","PingFang SC",sans-serif}button{font:inherit;color:inherit}.pop{width:320px;padding:16px;border-radius:14px;background:var(--pop);box-shadow:0 24px 52px rgba(0,0,0,.5),inset 0 0 0 .5px rgba(236,237,229,.10);display:flex;flex-direction:column}.header{height:22px;display:flex;align-items:center;gap:8px}.state{font-size:10px;line-height:14px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.header-actions{margin-left:auto;display:flex;gap:2px}.ghost{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}.ghost:hover{background:var(--surface-hover)}.count{margin-top:12px;font-family:"SF Mono","Cascadia Mono","JetBrains Mono",monospace;font-size:34px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.005em}.ruler{display:block;margin-top:10px;width:100%;height:12px}.detail{margin:10px 0 0;font-size:11px;line-height:15px;color:var(--muted)}.primary{margin-top:12px;height:32px;width:100%;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#451009;font-size:13px;line-height:18px;font-weight:600;cursor:pointer}.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}.secondary{margin-top:8px;height:32px;width:100%;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;line-height:18px;font-weight:500;cursor:pointer}.secondary:hover{background:var(--surface-hover)}.settings{margin-top:12px;height:32px;width:100%;display:flex;align-items:center;gap:8px;padding:0 8px;border:0;border-radius:6px;background:rgba(255,255,255,.04);color:var(--muted);font-size:12px;line-height:17px;cursor:pointer}.settings:hover{background:var(--surface-hover);color:var(--text)}.settings .chev{margin-left:auto}button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>
+</helmet>
+<div style="width:400px;height:340px;display:flex;align-items:center;justify-content:center">
+  <div class="pop">
+    <div class="header">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><mask id="moon-pop-dark"><rect width="32" height="32" fill="black"/><circle cx="15.375" cy="15.625" r="8.5" fill="white"/><circle cx="19.75" cy="12.8125" r="8.0625" fill="black"/></mask></defs><rect width="32" height="32" fill="#F3EEE2" mask="url(#moon-pop-dark)"/><circle cx="22.8125" cy="22.1875" r="1.6875" fill="#F0836C"/></svg>
+      <span class="state">Next mini break</span>
+      <div class="header-actions"><button type="button" class="ghost" aria-label="Show menu"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="2.2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="9.8" cy="6" r="1.1"/></svg></button><button type="button" class="ghost" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.7 2.7l6.6 6.6M9.3 2.7l-6.6 6.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div>
+    </div>
+    <div class="count">7m</div>
+    <svg class="ruler" viewBox="0 0 288 12" role="img" aria-label="34 percent elapsed">
+      <defs><pattern id="tick-dark" width="4.8" height="12" patternUnits="userSpaceOnUse"><rect x="0" y="6" width="1" height="6"/></pattern><pattern id="major-dark" width="24" height="12" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="1" height="12"/></pattern><clipPath id="passed-dark"><rect width="98" height="12"/></clipPath></defs>
+      <g fill="#2E342F"><rect width="288" height="12" fill="url(#tick-dark)"/><rect width="288" height="12" fill="url(#major-dark)"/></g>
+      <g fill="#F0836C" clip-path="url(#passed-dark)"><rect width="288" height="12" fill="url(#tick-dark)"/><rect width="288" height="12" fill="url(#major-dark)"/></g>
+      <rect x="97" y="2" width="2" height="10" rx="1" fill="#F0836C"/>
+    </svg>
+    <p class="detail">Long break after 4 more mini breaks</p>
+    <button type="button" class="primary">Take a break now</button>
+    <button type="button" class="secondary">Pause 30 minutes</button>
+    <button type="button" class="settings" aria-label="Open settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2 .73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.73l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2 .73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.73v-.51a2 2 0 0 1 1-1.73l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg><span>Settings…</span><svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m4.5 3 3 3-3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":400,"height":340}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

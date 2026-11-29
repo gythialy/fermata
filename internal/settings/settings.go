@@ -198,6 +198,8 @@ type AppExclusion struct {
 	Commands []string `json:"commands"`
 	Rule     string   `json:"rule"`
 	Active   bool     `json:"active"`
+	AppID    string   `json:"appId,omitempty"`
+	AppPath  string   `json:"appPath,omitempty"`
 }
 
 // BreakWindow is the look and placement of the break windows.

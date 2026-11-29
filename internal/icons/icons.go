@@ -1,7 +1,5 @@
-// Package icons draws the interface's small glyphs — plus, minus, play, close,
-// more, check and chevron — as paths on a 16-unit grid. The design draws its
-// own icons instead of borrowing Unicode characters, so the stroke weight
-// and the optical size stay the same on every platform.
+// Package icons draws the interface's small glyphs as paths on a 16-unit
+// grid, so their weight and optical size stay the same on every platform.
 package icons
 
 import (
@@ -70,6 +68,41 @@ func Chevron(p *ui.Painter, r ui.Rect, c ui.Color, up bool) {
 	}
 	line(p, r, 0.3, 0.38, 0.5, 0.6, c)
 	line(p, r, 0.5, 0.6, 0.7, 0.38, c)
+}
+
+// Trash draws the delete can.
+func Trash(p *ui.Painter, r ui.Rect, c ui.Color) {
+	line(p, r, 0.22, 0.3, 0.78, 0.3, c)
+	line(p, r, 0.35, 0.3, 0.35, 0.2, c)
+	line(p, r, 0.65, 0.3, 0.65, 0.2, c)
+	line(p, r, 0.35, 0.2, 0.65, 0.2, c)
+	line(p, r, 0.28, 0.3, 0.34, 0.8, c)
+	line(p, r, 0.72, 0.3, 0.66, 0.8, c)
+	line(p, r, 0.34, 0.8, 0.66, 0.8, c)
+	line(p, r, 0.43, 0.43, 0.43, 0.65, c)
+	line(p, r, 0.57, 0.43, 0.57, 0.65, c)
+}
+
+// Clock draws the time picker's clock face.
+func Clock(p *ui.Painter, r ui.Rect, c ui.Color) {
+	cx, cy := r.X+r.W/2, r.Y+r.H/2
+	radius := min(r.W, r.H) * 0.36
+	path := &ui.Path{}
+	path.Circle(cx, cy, radius)
+	p.StrokePath(path, max(1.2, min(r.W, r.H)*0.08), c)
+	line(p, r, 0.5, 0.28, 0.5, 0.52, c)
+	line(p, r, 0.5, 0.52, 0.68, 0.61, c)
+}
+
+// Alert draws the error marker used beside inline validation copy.
+func Alert(p *ui.Painter, r ui.Rect, c ui.Color) {
+	cx, cy := r.X+r.W/2, r.Y+r.H/2
+	radius := min(r.W, r.H) * 0.36
+	path := &ui.Path{}
+	path.Circle(cx, cy, radius)
+	p.StrokePath(path, max(1.2, min(r.W, r.H)*0.08), c)
+	line(p, r, 0.5, 0.28, 0.5, 0.58, c)
+	p.Fill(ui.Rect{X: cx - 1, Y: r.Y + r.H*0.7, W: 2, H: 2}, c, 1)
 }
 
 // line draws the segment between two points of the 0–1 grid with round caps.

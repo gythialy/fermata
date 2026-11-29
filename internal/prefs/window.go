@@ -9,6 +9,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"github.com/gythialy/fermata/internal/presence"
 	"github.com/gythialy/fermata/internal/settings"
 	"github.com/gythialy/fermata/internal/theme"
 	"github.com/gythialy/fermata/locales"
@@ -46,7 +47,13 @@ type Options struct {
 	// ProcessesReadable reports whether the system lists running processes,
 	// which decides whether app exclusion rules are offered at all.
 	ProcessesReadable func() bool
-	Language          func(string)
+	// InstalledApps, AppIcon and ResolveApp provide the app picker's system
+	// services. Publish sends their asynchronous results to the UI.
+	InstalledApps func() ([]presence.InstalledApp, error)
+	AppIcon       func(path string, size int) ([]byte, error)
+	ResolveApp    func(presence.InstalledApp) (string, error)
+	Publish       func(func())
+	Language      func(string)
 	// Version returns the app's version and build.
 	Version func() (version, build string)
 	// Update returns a newer version and its page, or empty strings.
@@ -60,14 +67,16 @@ type Options struct {
 
 // Window is the one settings window of the app.
 type Window struct {
-	texts     map[string]*string
-	times     map[string]*time.Time
-	opts      Options
-	win       *mygo.Window
-	section   string
-	banner    banner
-	error     string
-	localeOff func()
+	texts          map[string]*string
+	timePicker     TimePicker
+	appResolutions map[string]appResolveState
+	apps           installedAppsCache
+	opts           Options
+	win            *mygo.Window
+	section        string
+	banner         banner
+	error          string
+	localeOff      func()
 }
 
 type banner struct {
@@ -83,6 +92,18 @@ func New(opts Options) *Window {
 	}
 	if opts.Now == nil {
 		opts.Now = time.Now
+	}
+	if opts.InstalledApps == nil {
+		opts.InstalledApps = presence.InstalledApps
+	}
+	if opts.AppIcon == nil {
+		opts.AppIcon = presence.AppIcon
+	}
+	if opts.ResolveApp == nil {
+		opts.ResolveApp = presence.ResolveAppProcess
+	}
+	if opts.Publish == nil {
+		opts.Publish = mygo.RunOnMain
 	}
 	return &Window{opts: opts, section: SectionGeneral}
 }
@@ -132,6 +153,10 @@ func (w *Window) create() {
 
 // Close destroys the window.
 func (w *Window) Close() {
+	w.apps.generation++
+	w.apps.state = appIdle
+	clear(w.apps.loadingIcons)
+	clear(w.appResolutions)
 	if w.localeOff != nil {
 		w.localeOff()
 		w.localeOff = nil
