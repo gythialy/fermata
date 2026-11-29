@@ -255,7 +255,7 @@ The frames land in `build/screens/break-loop/<locale>/`, which git ignores, and
 | File | Use |
 |---|---|
 | `break-loop.png` | The README's loop: an animated PNG, 1680×1120, 24 frames a second, with the field's corners transparent |
-| `break-loop.webm`, `break-loop.mp4` | The hero of `docs/index.html`, played once and resting on its last frame |
+| `break-loop.webm`, `break-loop.mp4` | Animation sources retained for design references; the landing hero uses the `break-mini.png` still |
 
 The loop is an APNG that keeps its `.png` name: GitHub plays an animated PNG
 with that extension, and unlike a GIF it holds 8-bit alpha for the corners at a

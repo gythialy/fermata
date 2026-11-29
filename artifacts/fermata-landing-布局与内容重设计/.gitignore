@@ -1,0 +1,6 @@
+.artifact.json
+.artifact-*.json
+_agent/
+history/
+.sharing.json
+.DS_Store
