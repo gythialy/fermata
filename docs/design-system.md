@@ -422,7 +422,7 @@ Follows functional spec §8.1; in short:
 - Breaking: `Mini break — {m:ss} left` / `Long break — {m:ss} left`.
 - Manual finish: `Break over — waiting for you`.
 - Paused: `Paused — resuming in about {n} minutes` / `Paused — indefinitely` / `Paused — Focus is on` / `Paused — you were away` / `Paused — the screen is locked` / `Paused — app exclusion rule`.
-- Held: `Break held — fullscreen app` (the moment arrived but its condition has not cleared; the planner is still waiting, so this is not shown as a pause). A typing hold is silent: it lasts at most 30 seconds and keeps the ordinary countdown.
+- Held: `Break held — fullscreen app` or `Break held — typing` (the moment arrived but its condition has not cleared; the planner is still waiting, so this is not shown as a pause). A typing hold lasts at most 30 seconds.
 - Strict: `Strict mini break — {m:ss} left` / `Strict long break — {m:ss} left`.
 - Tooltip: first line `Fermata — A held note in the workday`, a blank line, then the status.
 
@@ -665,7 +665,7 @@ The source of truth is `locales/en.json`; the keys below are the catalog's own. 
 | `menuPausedForever` | Paused — indefinitely | Indefinite pause |
 | `menuPausedDnd` / `menuPausedIdle` / `menuPausedLocked` / `menuPausedExclusion` | Paused — Focus is on / Paused — you were away / Paused — the screen is locked / Paused — app exclusion rule | Automatic pauses |
 | `menuPreparing` | Getting ready | First moments after launch |
-| `menuHeldFullscreen` | Break held — fullscreen app | Fullscreen hold at a due break (a typing hold stays silent) |
+| `menuHeldFullscreen` / `menuHeldTyping` | Break held — fullscreen app / Break held — typing | Hold at a due break, by reason |
 | `menuSkipTo` | Skip to | Submenu parent |
 | `menuMiniBreak` / `menuLongBreak` | Mini break / Long break | `Skip to` submenu |
 | `menuPause` / `menuResume` / `menuReset` | Pause breaks / Resume breaks / Reset breaks | Menu commands |

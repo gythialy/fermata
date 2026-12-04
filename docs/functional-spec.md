@@ -442,8 +442,8 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 
 - Trigger: the notice moment or the start moment of a break has arrived, and either
   - `presence.fullscreen` is true and a fullscreen app is in front (both the notice and the start are held, so the notice does not interrupt), or
-  - `presence.waitWhileTyping` is true and the user is still typing when the start moment arrives (idle < 0.5 seconds), waiting silently for at most 30 seconds without showing "held".
-- While held: no break window and no notice notification; the planner stays "waiting". A fullscreen hold says `Break held — fullscreen app` in the tray; a typing hold stays silent and keeps the ordinary countdown. Menu commands work as usual.
+  - `presence.waitWhileTyping` is true and the user was typing in the last 2 seconds when the start moment arrives, waiting for at most 30 seconds.
+- While held: no break window and no notice notification; the planner stays "waiting". A fullscreen hold says `Break held — fullscreen app` in the tray, a typing hold says `Break held — typing`. Menu commands work as usual.
 - Release: once the condition disappears the whole break starts at once with `Show` (a new break's full duration); it is not dropped as late and not shown as missed.
 - Upper bounds: at most 1 hour for fullscreen and at most 30 seconds for typing; once a bound is reached the break starts/appears as usual.
 - A user pause/resume/reset/skip cancels the hold; a settings change does not cancel it and leaves the next round to decide.

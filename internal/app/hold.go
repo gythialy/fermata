@@ -18,7 +18,12 @@ const (
 	holdFullscreen = "fullscreen"
 
 	// typingQuiet is how long without input counts as a pause in typing.
-	typingQuiet = 500 * time.Millisecond
+	//
+	// Not half a second: CGEventSourceSecondsSinceLastEventType reports about
+	// 0.4 s more than the hardware's own idle time (1160 samples here never
+	// went below 0.502 s), so a 500 ms gate only opened for hardware idle under
+	// 100 ms and no break was ever held.
+	typingQuiet = 2 * time.Second
 	// typingHoldLast is the longest a break waits for typing to stop.
 	typingHoldLast = 30 * time.Second
 	// fullscreenHoldLast is the longest a break waits for a fullscreen app.
@@ -58,7 +63,15 @@ func holdDecision(phase planner.Phase, breakAt, notifyAt, now time.Time,
 
 // typing reports whether the user typed or moved the mouse just now.
 func (a *App) typing() bool {
-	return mygo.Power.IdleTime() < typingQuiet
+	return a.idleTime() < typingQuiet
+}
+
+// idleTime is the system's idle time, replaceable so that a test can type.
+func (a *App) idleTime() time.Duration {
+	if a.idle != nil {
+		return a.idle()
+	}
+	return mygo.Power.IdleTime()
 }
 
 // beginHold stops the break from starting and wakes up to look again.
