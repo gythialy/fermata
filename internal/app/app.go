@@ -80,8 +80,11 @@ type App struct {
 
 	// The app holds a due break while a fullscreen app is in front or the
 	// user is typing, then shows it with its whole duration.
-	holdReason       string
-	holdStart        time.Time
+	holdReason string
+	holdStart  time.Time
+	// idle is how long the user has gone without input; a test replaces it
+	// so that a held break needs no real typing.
+	idle             func() time.Duration
 	fullscreenActive bool
 	fullscreenBroken bool
 	fullscreenTimer  *time.Timer
@@ -100,7 +103,7 @@ type App struct {
 
 // New returns the app, to be started from App.WhenReady.
 func New(opts Options) *App {
-	return &App{opts: opts}
+	return &App{opts: opts, idle: mygo.Power.IdleTime}
 }
 
 // Start loads everything and opens the app's first surface.

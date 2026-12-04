@@ -286,8 +286,13 @@ func (a *App) trayLines(now time.Time) status.Lines {
 		}
 	}
 	lines := status.Format(st, now, extra, messages{})
-	if a.holdReason == holdFullscreen {
+	switch a.holdReason {
+	case holdFullscreen:
 		lines.Status = locales.MenuHeldFullscreen()
+	case holdTyping:
+		lines.Status = locales.MenuHeldTyping()
+	}
+	if a.holdReason == holdFullscreen || a.holdReason == holdTyping {
 		lines.Detail = ""
 		lines.Tooltip = locales.TrayTooltip() + "\n\n" + lines.Status
 	}

@@ -642,7 +642,9 @@ hold ends when the reason ends and the break then runs at full length.
 | Hold | Condition | Cap | Release |
 |---|---|---|---|
 | Fullscreen (`holdFullscreen`) | `presence.fullscreen` and a normal window covers a display | 1 hour | Next poll, or at once when the watch sees fullscreen end |
-| Typing (`holdTyping`) | `presence.waitWhileTyping`, a break (not a notice) is due, and `IdleTime() < 500 ms` | 30 seconds | Next poll without input, or the cap |
+| Typing (`holdTyping`) | `presence.waitWhileTyping`, a break (not a notice) is due, and `IdleTime() < 2 s` | 30 seconds | Next poll that sees a pause, or the cap |
+
+The typing window is two seconds, not half a second: `CGEventSourceSecondsSinceLastEventType` reports about 0.4 s more than the hardware's own idle time (1160 samples on macOS never came back below 0.502 s), so a 500 ms gate only opened for hardware idle under 100 ms and no break was ever held in practice. The window also decides the release: a hold ends when a poll sees two seconds without input.
 
 ```go
 // app/hold.go, pure and table-tested

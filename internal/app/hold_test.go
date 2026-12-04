@@ -1,6 +1,7 @@
 package app
 
 import (
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -63,5 +64,50 @@ func TestHoldStill(t *testing.T) {
 	}
 	if holdStill("", on, true, true) {
 		t.Error("no reason should hold")
+	}
+}
+
+func TestTypingGate(t *testing.T) {
+	a := &App{}
+	a.idle = func() time.Duration { return 1500 * time.Millisecond }
+	if !a.typing() {
+		t.Error("1.5 s of quiet is still typing")
+	}
+	a.idle = func() time.Duration { return 2500 * time.Millisecond }
+	if a.typing() {
+		t.Error("2.5 s of quiet is a pause")
+	}
+}
+
+// TestHoldNeededWiresTyping: a due break is held only while the idle source
+// says the user is typing, which is the half that a unit test of the rule
+// alone cannot see.
+func TestHoldNeededWiresTyping(t *testing.T) {
+	s := settings.Default()
+	s.Schedule.Long.Enabled = false
+	s.Presence.WaitWhileTyping = true
+	store := settings.New(filepath.Join(t.TempDir(), settings.FileName), s)
+	t.Cleanup(func() { _ = store.Close() })
+
+	a := &App{store: store, idle: func() time.Duration { return time.Second }}
+	a.pl = planner.New(configFromSettings(store.Get()))
+	t0 := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
+	a.pl.Step(planner.Reset{Now: t0})
+	st, _ := a.pl.Snapshot()
+	if st.BreakAt.IsZero() {
+		t.Fatal("no break was scheduled")
+	}
+
+	if got := a.holdNeeded(st.BreakAt); got != holdTyping {
+		t.Errorf("typing at the break: got %q, want %q", got, holdTyping)
+	}
+	a.idle = func() time.Duration { return 5 * time.Second }
+	if got := a.holdNeeded(st.BreakAt); got != "" {
+		t.Errorf("a pause must not hold: got %q", got)
+	}
+	a.idle = func() time.Duration { return time.Second }
+	store.Get().Presence.WaitWhileTyping = false
+	if got := a.holdNeeded(st.BreakAt); got != "" {
+		t.Errorf("the switch off must not hold: got %q", got)
 	}
 }
