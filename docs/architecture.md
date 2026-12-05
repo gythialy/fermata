@@ -1479,8 +1479,8 @@ which needs Node and Playwright and is therefore not part of `make check`.
 - **Health counter.** Ships, opt-in, visual only (§9.6).
 - **Break window fields.** Background image, window opacity and a custom field color; the
   design's static swatches became a real picker.
-- **Screenshot tests.** Four `-tags screenshots` tests render `docs/images/` at 2× for the
-  README and this document.
+- **Screenshot tests.** Four `-tags screenshots` tests render `docs/images/` at 2×, one set
+  per language, for the landing pages and the design records; the READMEs carry none.
 
 ### 23.2 Where the code is stricter than a reader might assume
 

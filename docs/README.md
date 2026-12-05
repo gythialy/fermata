@@ -52,7 +52,7 @@ tools/landing/verify.mjs        L0/L1 gate and the contract's steps, in a real b
 docs/design/contract.landing.json   tokens, geometry, roles, 4 stories, 4 flows, 8 steps
 docs/landing-tokens.css         generated from that contract; the page names roles, never hex
 docs/styles.css, docs/app.js    hand-written layout and behaviour (theme, copy button)
-docs/images/                    the screenshots both the pages and the READMEs use
+docs/images/                    the screenshots the landing pages use (the READMEs embed none)
 docs/fonts/                     Spectral and the landing LXGW WenKai subset (woff2/ttf)
 docs/icon.svg, docs/.nojekyll   favicon and the Pages switch
 ```
