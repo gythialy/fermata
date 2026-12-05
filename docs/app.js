@@ -1,177 +1,123 @@
+// Landing page behaviour: the theme override and the install command's copy
+// button. Everything else on the page works without JavaScript.
+//
+// The theme is stored as an override only when it differs from the system
+// preference; when the two agree again the entry is removed, so the page goes
+// back to following the OS instead of being silently pinned to a value the
+// person happened to reach. `<meta name="color-scheme">` is the state, and the
+// CSS maps it back to `color-scheme` — the meta is only a presentational hint,
+// so updating it without the matching CSS rule would do nothing.
 (function () {
   var root = document.documentElement;
-  var schemeMeta = document.querySelector('meta[name="color-scheme"]');
-  var systemScheme = window.matchMedia("(prefers-color-scheme: dark)");
-  var override = null;
+  var meta = document.querySelector('meta[name="color-scheme"]');
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
 
-  function storedTheme() {
+  function stored() {
     try {
-      var stored = localStorage.getItem("color-scheme");
-      return stored === "light" || stored === "dark" ? stored : null;
-    } catch (error) {
+      var v = localStorage.getItem('color-scheme');
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch (e) {
       return null;
     }
   }
 
-  function systemTheme() {
-    return systemScheme.matches ? "dark" : "light";
+  function systemValue() {
+    return system.matches ? 'dark' : 'light';
   }
 
-  function labelThemes() {
-    var dark = root.dataset.theme === "dark";
-    document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
-      var label = dark ? button.dataset.labelLight : button.dataset.labelDark;
-      if (label) button.setAttribute("aria-label", label);
-      button.setAttribute("aria-pressed", String(dark));
+  function rendered() {
+    return meta && (meta.content === 'light' || meta.content === 'dark')
+      ? meta.content
+      : systemValue();
+  }
+
+  function paint() {
+    var dark = rendered() === 'dark';
+    // The attribute is what the CSS selectors and the screenshots key off; the
+    // meta stays the single source so both agree.
+    root.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('[data-theme-toggle], #theme-toggle').forEach(function (b) {
+      var label = dark ? b.dataset.labelLight : b.dataset.labelDark;
+      if (label) b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', String(dark));
     });
   }
 
-  function renderTheme() {
-    root.dataset.theme = override || systemTheme();
-    if (schemeMeta) schemeMeta.content = override || "light dark";
-    labelThemes();
+  function apply(value) {
+    if (meta) meta.content = value === 'system' ? 'light dark' : value;
+    paint();
   }
 
-  function systemChanged() {
-    if (!override) renderTheme();
-  }
-
-  function watchSystem() {
-    if (override) {
-      if (systemScheme.removeEventListener)
-        systemScheme.removeEventListener("change", systemChanged);
-      else if (systemScheme.removeListener)
-        systemScheme.removeListener(systemChanged);
-    } else {
-      if (systemScheme.addEventListener)
-        systemScheme.addEventListener("change", systemChanged);
-      else if (systemScheme.addListener)
-        systemScheme.addListener(systemChanged);
-    }
-  }
-
-  function applyTheme(nextOverride) {
-    override = nextOverride;
-    renderTheme();
-    watchSystem();
-  }
-
-  document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var target = root.dataset.theme === "dark" ? "light" : "dark";
-      var nextOverride = target === systemTheme() ? null : target;
+  var button = document.getElementById('theme-toggle');
+  if (button) {
+    button.addEventListener('click', function () {
+      var next = rendered() === 'dark' ? 'light' : 'dark';
+      var target = next === systemValue() ? 'system' : next;
       try {
-        if (nextOverride) localStorage.setItem("color-scheme", nextOverride);
-        else localStorage.removeItem("color-scheme");
-      } catch (error) {
-        /* The control still works for this page when storage is unavailable. */
-      }
-      applyTheme(nextOverride);
+        if (target === 'system') localStorage.removeItem('color-scheme');
+        else localStorage.setItem('color-scheme', target);
+      } catch (e) {}
+      apply(target);
     });
-  });
-
-  window.addEventListener("storage", function (event) {
-    if (event.key === "color-scheme" || event.key === null)
-      applyTheme(storedTheme());
-  });
-
-  applyTheme(storedTheme());
-
-  var copyTimers = new WeakMap();
-  var lastCopyMessage = "";
-
-  function reportCopy(button, copied) {
-    var status = button.nextElementSibling;
-    var message = copied
-      ? button.getAttribute("data-copied-label") || "Copied"
-      : button.getAttribute("data-copy-failed-label") || "Copy failed";
-    if (message === lastCopyMessage) message += "\u00a0";
-    lastCopyMessage = message;
-
-    clearTimeout(copyTimers.get(button));
-    button.removeAttribute("data-copied");
-    button.removeAttribute("data-failed");
-    button.setAttribute(copied ? "data-copied" : "data-failed", "");
-    if (status) {
-      status.textContent = "";
-      requestAnimationFrame(function () {
-        status.textContent = message;
-      });
-    }
-    copyTimers.set(
-      button,
-      setTimeout(function () {
-        button.removeAttribute("data-copied");
-        button.removeAttribute("data-failed");
-        if (status) status.textContent = "";
-      }, 2000),
-    );
   }
 
-  function legacyCopy(text) {
-    var previousFocus = document.activeElement;
-    var area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
-    document.body.appendChild(area);
-    area.select();
-    try {
-      return document.execCommand("copy");
-    } finally {
-      area.remove();
-      if (previousFocus && previousFocus.focus)
-        previousFocus.focus({ preventScroll: true });
-    }
-  }
+  // Another tab may change the stored override. Re-read it rather than trusting
+  // this tab's copy, so two open pages end up on the same scheme.
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'color-scheme') apply(stored() || 'system');
+  });
 
-  async function copyCommand(button, target) {
-    if (!target) {
-      reportCopy(button, false);
-      return;
-    }
-    var text = target.innerText.trim();
-    if (!text) {
-      reportCopy(button, false);
-      return;
-    }
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText)
-        throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(text);
-      reportCopy(button, true);
-    } catch (error) {
-      try {
-        reportCopy(button, legacyCopy(text));
-      } catch (fallbackError) {
-        reportCopy(button, false);
+  system.addEventListener('change', function () {
+    if (!stored()) apply('system');
+  });
+
+  paint();
+
+  // Copy button: `navigator.clipboard` needs a secure context, which the
+  // published site has but a local file:// preview does not. Fall back to a
+  // selection + execCommand so the button is never dead, and always report the
+  // outcome in #copy-status rather than leaving the person guessing.
+  var copy = document.getElementById('copy-button');
+  var status = document.getElementById('copy-status');
+  var command = document.getElementById('brew-command');
+  if (copy && status && command) {
+    var reset;
+    var say = function (text, copied) {
+      status.textContent = text;
+      if (copied) copy.setAttribute('data-copied', 'true');
+      else copy.removeAttribute('data-copied');
+      clearTimeout(reset);
+      reset = setTimeout(function () {
+        status.textContent = '';
+        copy.removeAttribute('data-copied');
+      }, 2400);
+    };
+
+    copy.addEventListener('click', function () {
+      var text = command.textContent.trim();
+      var done = function () {
+        say(copy.dataset.copiedLabel || 'Copied', true);
+      };
+      var failed = function () {
+        say(copy.dataset.copyFailedLabel || 'Copy failed', false);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, failed);
+        return;
       }
-    }
-  }
 
-  document.addEventListener(
-    "command",
-    function (event) {
-      if (event.command !== "--copy" || !event.source) return;
-      var button = event.source.closest("button[command='--copy']");
-      if (!button) return;
-      copyCommand(
-        button,
-        document.getElementById(button.getAttribute("commandfor")),
-      );
-    },
-    true,
-  );
-
-  if (!("CommandEvent" in window)) {
-    document.addEventListener("click", function (event) {
-      if (event.defaultPrevented || !event.target.closest) return;
-      var button = event.target.closest("button[command='--copy']");
-      if (!button) return;
-      copyCommand(
-        button,
-        document.getElementById(button.getAttribute("commandfor")),
-      );
+      var range = document.createRange();
+      range.selectNodeContents(command);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try {
+        document.execCommand('copy') ? done() : failed();
+      } catch (e) {
+        failed();
+      }
+      selection.removeAllRanges();
     });
   }
 })();

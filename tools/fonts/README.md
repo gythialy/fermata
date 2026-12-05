@@ -42,12 +42,18 @@ weights so MyGo's `ui.RegisterFont` picks the right face.
 
 ## Landing page subset
 
-`docs/fonts/noto-serif-sc-landing-{light,regular}.woff2` is a separate, smaller
-cut of the same collection for the landing pages. It covers the CJK characters
-in `docs/index.html`, `docs/zh/index.html` and `docs/styles.css`, and uses the
-same source faces (indexes 6 and 10). Rebuild both files when the landing copy
-changes. `docs/styles.css` restricts the faces to CJK and punctuation with
-`unicode-range`, so Latin still comes from Spectral.
+`docs/fonts/wenkai-landing-{light,regular}.woff2` is a separate, smaller cut of
+the same WenKai faces for the landing pages: 99 + 87 KB against the app's
+377 + 325 KB, because the site only sets the characters in
+`docs/landing/copy.json`. Add `--landing` to the rebuild command above to write
+it; the character set comes from that one file, so a new sentence only needs a
+rebuild, not a second list.
+
+`docs/styles.css` restricts the faces to CJK and punctuation with
+`unicode-range`, so Latin still comes from Spectral. `tools/landing/verify.mjs`
+renders the page title twice — once as written, once forced to `serif` — and
+fails when the two are identical, which is what a silently missing subset looks
+like.
 
 ## Why a subset
 

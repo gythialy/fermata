@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fermata Landing · what this design is for</title>
+<script src="./support.js"></script>
+<style>
+  body { margin: 0; background: #F6F4ED; color: #171A17; font: 16px/27px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 72px 64px 88px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: #5D635B; }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: #B8432F; }
+  h1 { font-family: Georgia, "Times New Roman", "Songti SC", serif; font-size: 54px; line-height: 60px; font-weight: 400; letter-spacing: -.02em; margin: 24px 0 0; }
+  .lede { max-width: 62ch; margin: 22px 0 0; font-size: 17px; line-height: 29px; color: #3F453E; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 56px; padding-top: 32px; border-top: 1px solid #D6D4CA; }
+  h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  .grid p { margin: 10px 0 0; font-size: 14px; line-height: 23px; color: #3F453E; }
+  .grid p + p { margin-top: 8px; }
+  code { font: 12px/20px ui-monospace, "SF Mono", monospace; background: #EAE8DF; padding: 1px 5px; border-radius: 3px; }
+  .rules { margin: 40px 0 0; padding: 0; list-style: none; border-top: 1px solid #D6D4CA; }
+  .rules li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; padding: 14px 0; border-bottom: 1px solid #D6D4CA; font-size: 14px; line-height: 22px; }
+  .rules b { font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #5D635B; }
+  .note { margin-top: 32px; font-size: 13px; line-height: 21px; color: #5D635B; }
+</style>
+</head>
+<body>
+<x-dc>
+<div class="wrap">
+  <p class="eyebrow">Fermata · landing page</p>
+  <h1>A break, held — for people deciding whether to install it.</h1>
+  <p class="lede">
+    The page has one job: get a visitor from "what is this" to "downloading the right build"
+    without repeating itself. It serves US1 (decide), US2 (find the build), US3 (see a break
+    before installing) and US4 (switch language or theme without losing the place).
+  </p>
+
+  <div class="grid">
+    <div>
+      <h2>Paired screenshots</h2>
+      <p>Each language shows its own captures: English from <code>docs/images/</code>, Chinese
+        from <code>docs/images/zh-Hans/</code>. No page borrows the other's shot.</p>
+      <p>Both sets are rendered from the app's own views by <code>make screenshots</code>, so the
+        copy in a screenshot is copy the app can actually draw.</p>
+    </div>
+    <div>
+      <h2>One source, two pages</h2>
+      <p>The markup exists once, in <code>tools/landing/build.mjs</code>; the words live in
+        <code>docs/landing/copy.json</code>. Two HTML files that share a structure drift apart.</p>
+      <p><code>make landing-check</code> fails on a stale page, a duplicated claim, or a Chinese
+        line that reads like translated English.</p>
+    </div>
+    <div>
+      <h2>Five sections</h2>
+      <p>Hero, default rhythm, what happens when a break is due, the four screens, install.</p>
+      <p>The provenance note closes the page. Nothing appears twice: a claim belongs to exactly
+        one section, and the check enforces it.</p>
+    </div>
+  </div>
+
+  <ul class="rules">
+    <li><b>Colour</b><span>From <code>docs/design/contract.landing.json</code> through the generated
+      <code>docs/landing-tokens.css</code>. No hex in the page or its stylesheet.</span></li>
+    <li><b>Type</b><span>Spectral for Latin, the LXGW WenKai subset for Han — the same pair the app
+      bundles. The landing subset is its own smaller cut (92 + 81 KB).</span></li>
+    <li><b>Theme</b><span>Light and dark are designed separately and checked separately. The popover
+      ships both appearances; a light panel on a dark page is not the app.</span></li>
+    <li><b>Numbers</b><span>The rhythm bar's segments are as wide as the minutes they stand for, so
+      the drawing cannot disagree with the sentence under it.</span></li>
+  </ul>
+
+  <p class="note">
+    Screens on this canvas are the rendered page, captured by <code>node tools/landing/verify.mjs --shots</code>.
+    That script's 58 checks are the gate; these pictures are the evidence.
+  </p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1140,"height":880}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
