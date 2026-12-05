@@ -4,3 +4,8 @@ build/
 dist/
 *.dmg
 /fermata
+.alma-snapshots
+
+# 07-check-visual 的取证帧：可重跑，不入库。
+# 结论与命令写在 docs/design/visual-qa.md（入库），帧本身由 tools/visualqa 重新生成。
+docs/design/evidence/
