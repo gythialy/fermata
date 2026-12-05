@@ -23,7 +23,7 @@ var appName = "Fermata"
 // version, build and commit are the app's identity; a release build can set
 // them with -ldflags "-X main.version=…".
 var (
-	version = "1.2.5"
+	version = "1.2.6"
 	build   = "1"
 	commit  = ""
 )
