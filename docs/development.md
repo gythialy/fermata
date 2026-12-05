@@ -236,7 +236,6 @@ README shows its own language.
 |---|---|
 | `break-mini.png`, `break-long.png` | The break window, short and long |
 | `settings-general.png`, `settings-schedule.png`, `settings-appearance.png`, `settings-about.png` | The four settings pages |
-| `settings-schedule-time-picker.png` | The Schedule page with the skip-period time picker open |
 | `welcome.png` | First run |
 | `popover.png`, `popover-dark.png` | The status popover, light and dark; the landing page uses the pair to match the page theme |
 

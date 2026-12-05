@@ -15,7 +15,7 @@
       "desktop",
       "flow"
     ],
-    "hash": "sha256:ff979948d3df809a031402426cf9b9bc8fd289a0bc516673699088db4b6dc126"
+    "hash": "sha256:f156e85e7bba57211639c30f579dde64cfce29fb44de5b7adc8aad8253a58694"
   },
   "emit": {
     "css": "docs/landing-tokens.css"

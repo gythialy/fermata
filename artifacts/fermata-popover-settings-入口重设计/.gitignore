@@ -1,7 +1,0 @@
-.artifact*
-_agent/
-history/
-.sharing.json
-logs/
-*.log
-.DS_Store

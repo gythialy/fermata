@@ -24,8 +24,8 @@ view:   http://127.0.0.1:4800/a/art_0mxalgyts4c8f462417cbed74
 | 01 | done | 本文件 §1–§3 | 4 US · 9 F · 4 场景 / 8 步 | — | 2026-12-05 |
 | 02 | done | 路由：web + 单画布 + 无 M3/HIG | — | —（不落文件；理由：手写 HTML/CSS，`baseline: none`） | 2026-12-05 |
 | 03 | done | docs/design/contract.landing.json | US 4 / 4 · flows 4 / steps 8 | `node ~/.config/alma/skills/03-plan-contract/scripts/contract.mjs verify --contract docs/design/contract.landing.json` → all checks passed | 2026-12-05 |
-| 04 | done | open-artifacts://artifact/art_0mxalgyts4c8f462417cbed74 | 7 板 · 2 页 | `node ~/.agents/open-artifacts/runtime/0.18.0/vendor/artifact-types/design/scripts/cli.mjs check artifacts/fermata-landing-2026-12-重设计` → OK: 8 file(s), no findings | 2026-12-05 |
-| 05 | done | docs/index.html · docs/zh/index.html · docs/styles.css · docs/app.js | — | `make landing` → 两页生成；`make screenshots` → 12 张中文/英文图重出 | 2026-12-05 |
+| 04 | done | open-artifacts://artifact/art_0mxalgyts4c8f462417cbed74 | 7 板 · 2 页 | `node ~/.agents/open-artifacts/runtime/0.18.0/vendor/artifact-types/design/scripts/cli.mjs check artifacts/fermata-landing-2026-12-重设计` → OK: 9 file(s), no findings | 2026-12-05 |
+| 05 | done | docs/index.html · docs/zh/index.html · docs/styles.css · docs/app.js | — | `make landing` → 两页生成；`make screenshots` → 两种语言各 9 张图重出 | 2026-12-05 |
 | 06 | done | tools/landing/{build,verify,lint-copy}.mjs | 4/4 · 9/9 · 8/8 | `PLAYWRIGHT_DIR=… make landing-check` → 58/58；`parity.mjs --contract docs/design/contract.landing.json` → all checks passed | 2026-12-05 |
 | 07 | done | docs/design/evidence/landing/ | 6 帧（EN/ZH × 亮/暗 + 320 + 768） | `PLAYWRIGHT_DIR=… node tools/landing/verify.mjs --shots docs/design/evidence/landing` → 6 PNG | 2026-12-05 |
 | 08 | done | 本文件 §5 与 `docs/design-system.md` §8.1 追加 | — | 见 §5：三条项目级规则 | 2026-12-05 |
@@ -90,7 +90,7 @@ view:   http://127.0.0.1:4800/a/art_0mxalgyts4c8f462417cbed74
 
 ### 4.3 截图
 
-`make screenshots` 重出 12 张。中文休息窗里那句以前是「望向窗外，直到眼睛放松。」——
+`make screenshots` 重出两种语言各 9 张。中文休息窗里那句以前是「望向窗外，直到眼睛放松。」——
 牌组在 `24533ed` 已换成诗句，那张图是旧文案，等于给用户看了一个 app 不会画的画面。
 夹具改成牌组第一条：`停琴伫凉月，灭烛听归鸿。`
 
@@ -106,8 +106,12 @@ view:   http://127.0.0.1:4800/a/art_0mxalgyts4c8f462417cbed74
   好处是与实现逐像素一致；代价是它不能当"改之前先看"的稿。若要做后者，应另开一片，
   按 `04` 的故事板重画，而不是把这块充数。
 - **老画布已删除**（2026-12-06 你确认）：`artifacts/fermata-landing`（11-26）与
-  `artifacts/fermata-landing-布局与内容重设计`（11-29）两份旧稿已从 OA 注销并移出仓库，
-  现行只有 `fermata-landing-2026-12-重设计` 这一份。要找回，git 历史里仍在本次提交的父节点。
+  `artifacts/fermata-landing-布局与内容重设计`（11-29）两份旧稿已从 OA 注销并移出仓库。
+  同一天清掉的还有四份中途重设计稿（`fermata-appearance-sounds-对齐重设计`、
+  `fermata-popover-settings-入口重设计`、`fermata-schedule-exceptions-分组与间距`、
+  `fermata-skip-时间选择器现代化重设计`，各 2 板，无任何文档引用）。
+  现行只有 `fermata-landing-2026-12-重设计` 与 app 本体的 `fermata-ui-ux-design`。
+  要找回，git 历史里仍在删除之前的父节点。
 - **改文案后要重出字体**：`docs/fonts/*.woff2` 的字集来自 `docs/landing/copy.json`，
   加一句新话若含新字，需要重跑
   `python3 tools/fonts/subset.py … --landing`。漏了不会静默：`verify.mjs` 会把标题

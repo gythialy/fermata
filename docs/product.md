@@ -1,6 +1,6 @@
 # Fermata product document
 
-- **Version** 1.2, as built (v1.2.2)
+- **Version** 1.2, as built (v1.2.6)
 - **Platform** macOS 13+, Windows 11 and Linux ship from the same code
 - **Foundation** MyGo 0.10.0, Go 1.27, single process, no webview
 - **Companions** [functional-spec.md](functional-spec.md) owns behaviour,
@@ -59,8 +59,9 @@ one exit.
 
 ## 3. Non-goals
 
-- Windows and Linux **releases** in v1. The code builds there; platform
-  adaptation and on-device acceptance are a later milestone.
+- A separate Windows or Linux product: both ship from the same code and the
+  same release, with the platform differences recorded in
+  [platform-acceptance.md](platform-acceptance.md) rather than forked.
 - Accounts, sync, contributor preferences, sponsorship and other Stretchly
   extras.
 - Silent auto-update.
@@ -76,8 +77,8 @@ one exit.
 | Behaviour | Default rhythm, notices, postpone and skip match the functional spec; T01–T36 pass | Unit-tested; on-device cases listed in the spec |
 | Resources | Idle RSS ≤ 80 MB, idle CPU 0.0–0.1%; ≤ 120 MB while a break is shown | Budget; not yet recorded on hardware |
 | Stability | 8 hours across sleep, wake, lock and display changes without leaks, missed or replayed breaks | Manual soak pending |
-| Distributability | universal2 `.app` + `.dmg`, ad-hoc signed, installs and starts at login | Builds and DMGs; no notarized download |
-| Design consistency | Break window, settings, welcome, tray and popover match the design system | Implemented on macOS |
+| Distributability | universal2 `.app` + `.dmg`, Windows installer and portable archive, Linux `.deb`/`.rpm`/`.tar.gz`/`PKGBUILD`; ad-hoc signed, installs and starts at login | All built by the release workflow and attached to the tag; no notarized or code-signed download |
+| Design consistency | Break window, settings, welcome, tray, popover and the landing page match the design system and their contracts | Implemented on macOS; the landing page is gated in a browser |
 
 The resource numbers are budgets from the design, not measurements. When a
 measurement run exists, it belongs in this table, with its method.
@@ -107,6 +108,8 @@ measurement run exists, it belongs in this table, with its method.
 | 19 | Sunrise/sunset times from coordinates | P2 | Not done |
 | 20 | 54 languages (Stretchly translations, with attribution) | P2 | Not done |
 | 21 | Developer ID signing, notarization, auto-update | P2 | Not done |
+| 22 | Skip periods: up to four local-time windows where breaks pause and resume afterwards | P1 | Done |
+| 23 | Landing page in `docs/`, generated from one copy file, with a browser gate | P1 | Done |
 
 Priority means: **P0** shipped in v1, **P1** the first round after v1, **P2**
 deliberately deferred.
@@ -183,7 +186,7 @@ survives a quick restart) and the health counter (a soft, opt-in signal).
 | M2 | Break window, notifications, sounds, `⌘X`, manual finish, strict mode, multi-display | Done |
 | M3 | Settings window, welcome window, i18n, login item, idle / DND / lock | Done |
 | M4 | Universal packaging, DMG, ad-hoc signing, README, measurement | Packaging, signing and README done; measurement not recorded |
-| M5 | Windows and Linux builds, platform adaptation, installers | Not started |
+| M5 | Windows and Linux builds, platform adaptation, installers | Done — installers and packages ship with each tag; the acceptance record is [platform-acceptance.md](platform-acceptance.md) |
 
 All four design milestones landed in v0.1.0: the planner, scheduler, settings,
 CLI and tray (M1); break windows on one and many displays, notifications,
@@ -204,7 +207,7 @@ on-device verification, not unimplemented scope.
 | The moon at 18 pt loses legibility | The same 32-unit crescent at every size; the black-with-alpha menu bar template (36 px at 2×) is checked on device | On-device check pending |
 | Fonts and Han fallback | Bundled subsets with a coverage test; no runtime download | Done |
 | The break window can steal focus | `Panel` + `ShowInactive`; on-device check | Open |
-| Windows/Linux platform gaps (tray title, panel focus, Wayland, DND) | Same stack builds; adapt per platform and verify on hardware before promising a release | Deferred to M5 |
+| Windows/Linux platform gaps (tray title, panel focus, Wayland, DND) | Same stack builds; each gap is either adapted or hidden in the settings, and recorded per platform | Handled — see platform-acceptance.md |
 | GUI cannot be checked in an automated session | Headless view tests plus manual on-device acceptance | Ongoing |
 
 ## 10. Versioning and release
@@ -221,7 +224,7 @@ See [development.md](development.md) for the commands.
 
 ## 11. Visual canvas
 
-The visual reference is an Open Artifact canvas: 6 pages, 26 boards, kept in
+The visual reference is an Open Artifact canvas: 6 pages, 28 boards, kept in
 `artifacts/fermata-ui-ux-design/`. It shows the design system as drawn;
 [design-system.md](design-system.md) remains the specification, and when the
 two disagree the design system wins. The displayed title is 停琴 (Fermata).
@@ -257,6 +260,13 @@ switches, sliders and segmented controls in `language/Components.dc.html` are
 live; `system/Audit.dc.html` is the visual ↔ document audit. Comments and
 "Send to Agent" are forwarded to the session. Local URLs are machine-local and
 are not committed.
+
+The landing page has a canvas of its own, because it is a separate delivery with
+its own contract (`docs/design/contract.landing.json`): 2 pages, 7 boards —
+cover, four desktop boards (English and Chinese, light and dark), a 320 px board
+and a flow page — in `artifacts/fermata-landing-2026-12-重设计/`. It is the
+rendered pages, not a redrawn draft: it proves the implementation, not what was
+planned. [product/landing.md](product/landing.md) is that slice's ledger.
 
 Maintenance:
 

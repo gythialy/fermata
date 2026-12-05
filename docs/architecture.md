@@ -1,6 +1,6 @@
 # Fermata (停琴) — software architecture
 
-**Status:** As built — v1.2.2 · MyGo 0.10.0 · Go 1.27 · macOS 13+, Windows 11, Linux · one process, no cgo.
+**Status:** As built — v1.2.6 · MyGo 0.10.0 · Go 1.27 · macOS 13+, Windows 11, Linux · one process, no cgo.
 
 This document describes the code in this repository, not a plan for it. It answers: where
 the code lives, who owns each piece of state, which thread does what, how it is tested, and
@@ -160,19 +160,22 @@ next period boundary. The master switch gates both the reason and the extra wake
 
 ## 4. Package structure
 
-Twenty-nine packages under `internal/`, assembled by `main`.
+Thirty packages under `internal/`, assembled by `main`; two of them
+(`automation`, `e2e`) carry build tags and are not part of a release build.
 
 ```
 fermata/
 ├── main.go            process entry: app name/policy/menu, CLI, single instance, Run
-├── Makefile           build, dmg, run, test, test-race, vet, fmt, check, icons,
-│                      screenshots, assets, clean
+├── Makefile           build, dmg, run, test, vet, check, icons, screenshots,
+│                      animation, assets, landing, landing-check, e2e, clean
 ├── mygo.json          bundle identity, icon, i18n source
 ├── locales/           en.json, zh-Hans.json, generated catalog_gen.go
 ├── resources/         icon.png (fallback), tray.png
 ├── icons/             AppIcon.icon (Icon Composer) and compiled AppIcon.car
-├── tools/             genicons, gensounds, fonts/subset.py, banner
-├── docs/              this document, its siblings and rendered screenshots
+├── tools/             genicons, gensounds, fonts/subset.py, banner, screens,
+│                      visualqa, landing (build, lint-copy, verify), e2e, portablezip
+├── docs/              this document and its siblings; the landing pages, their
+│                      copy, tokens and fonts, and the rendered screenshots
 └── internal/
     ├── app/           coordinator: Start, effects, commands, config, holds, panels,
     │                  schedule state, labels, environment
@@ -203,7 +206,9 @@ fermata/
     ├── update/        GitHub Releases check
     ├── shortcut/      the break shortcut's label per platform
     ├── paths/         user data, config, schedule, backgrounds, logs, migration
-    └── logging/       slog text handler with 1 MB × 3 rotation
+    ├── logging/       slog text handler with 1 MB × 3 rotation
+    ├── automation/    MyGo automation protocol client, shared by the e2e tests and tools/e2e
+    └── e2e/           build-tagged suite driving a running e2e build over that protocol
 ```
 
 Dependency direction, which the import graph keeps acyclic:
@@ -1221,7 +1226,7 @@ fermata version | help
   still ahead, else tomorrow). The arithmetic lives in `cli`, the pause and its refusal in the
   app, because they need settings.
 - `help` and `version` are answered before the instance lock, so they work whether or not
-  Fermata runs; `version` prints `Fermata 1.2.2` or `Fermata 1.2.2 (commit)`.
+  Fermata runs; `version` prints `Fermata <version>` or `Fermata <version> (commit)`.
 
 ```go
 if !mygo.App.RequestSingleInstanceLock() { fmt.Println("Forwarded to Fermata."); return }
@@ -1372,8 +1377,10 @@ sequenceDiagram
 | Screenshots | `go test -tags screenshots` | Renders `docs/images/` (break windows, popover, four settings pages, welcome) at 2× |
 | Build | `make check` | `gofmt`, `go vet ./...`, `go test ./...`; the README also asks for `CGO_ENABLED=0 go test ./...` and a `go tool mygo build` smoke test |
 
-There is no CI workflow in the repository: `make check` is the gate a change must pass
-locally, and `go tool mygo build` is the packaging smoke test.
+`make check` is the gate a change must pass locally, and CI runs the same three
+steps plus a universal build (`.github/workflows/ci.yml`); `go tool mygo build` is the
+packaging smoke test. The landing pages have their own gate (`make landing-check`),
+which needs Node and Playwright and is therefore not part of `make check`.
 
 ---
 
@@ -1384,7 +1391,7 @@ locally, and `go tool mygo build` is the packaging smoke test.
 ```json
 {
   "name": "Fermata", "slug": "fermata", "identifier": "dev.gythialy.fermata",
-  "version": "0.1.0", "copyright": "© 2026 gythialy",
+  "version": "1.2.6", "copyright": "© 2026 gythialy",
   "icon": "resources/icon.png", "out": "build",
   "macos": { "minimumSystemVersion": "13.0", "infoPlist": { "LSUIElement": true },
              "icon": "icons/AppIcon.car" },
@@ -1401,8 +1408,9 @@ locally, and `go tool mygo build` is the packaging smoke test.
   darwin/universal -sign -` → `build/darwin-universal/Fermata.app` (arm64 + x86_64);
   `make dmg` adds the disk image; `PLATFORM=darwin/arm64 make build` narrows it for a
   quick local build, and `SIGN=<identity>` replaces the default ad-hoc signature. Also `test`, `test-race`, `vet`, `fmt`, `fmt-check`, `check`, `run`, `icons`,
-  `screenshots`, `assets`, `clean`. `go.mod` pins the builder with
-  `tool github.com/egoist/mygo/cmd/mygo`.
+  `screenshots`, `animation`, `assets`, `landing`, `landing-check`, `e2e`,
+  `build-linux`, `build-windows`, `build-all`, `clean`. `go.mod` pins the builder
+  with `tool github.com/egoist/mygo/cmd/mygo`.
 - **Signing.** Ad-hoc only (`-sign -`; there is no Apple Developer account behind the
   project), so macOS asks for confirmation on first launch and notification permission is
   requested again after each rebuild with a new signature.

@@ -1,8 +1,9 @@
 # Platform acceptance
 
 How the Windows and Linux apps were checked against the macOS one, what passed,
-and what still needs a person. macOS is the shipping platform; the other two
-are judged by this record.
+and what still needs a person. All three ship from the same code and the same
+release; macOS is where the app is developed, so the other two are judged by
+this record rather than by day-to-day use.
 
 ## What was run
 
