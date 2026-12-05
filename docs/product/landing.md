@@ -105,8 +105,9 @@ view:   http://127.0.0.1:4800/a/art_0mxalgyts4c8f462417cbed74
 - **画布是渲染结果的陈列，不是重画的稿**：四块屏幕板装的是 `verify.mjs` 出的整页 PNG。
   好处是与实现逐像素一致；代价是它不能当"改之前先看"的稿。若要做后者，应另开一片，
   按 `04` 的故事板重画，而不是把这块充数。
-- **老画布未合并**：`artifacts/fermata-landing`、`artifacts/fermata-landing-布局与内容重设计`
-  是 11-26 与 11-29 的两份旧稿，本次没有并进新画布，也没有标 retired。要不要清理由你决定。
+- **老画布已删除**（2026-12-06 你确认）：`artifacts/fermata-landing`（11-26）与
+  `artifacts/fermata-landing-布局与内容重设计`（11-29）两份旧稿已从 OA 注销并移出仓库，
+  现行只有 `fermata-landing-2026-12-重设计` 这一份。要找回，git 历史里仍在本次提交的父节点。
 - **改文案后要重出字体**：`docs/fonts/*.woff2` 的字集来自 `docs/landing/copy.json`，
   加一句新话若含新字，需要重跑
   `python3 tools/fonts/subset.py … --landing`。漏了不会静默：`verify.mjs` 会把标题
