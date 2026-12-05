@@ -40,51 +40,51 @@ func Apply(c *ui.Context) *ui.Theme {
 
 func light() *ui.Theme {
 	t := *ui.LightTheme()
-	t.Background = ui.Hex("#F6F4ED")
-	t.Surface = ui.Hex("#FBFAF5")
+	t.Background = BackgroundLight
+	t.Surface = SurfaceLight
 	t.SurfaceHover = ui.Hex("#F7F5EE")
 	t.SurfacePressed = ui.Hex("#DAD8CE")
-	t.Border = ui.Hex("#D6D4CA")
-	t.Text = ui.Hex("#171A17")
-	t.TextMuted = ui.Hex("#5D635B")
+	t.Border = OutlineLight
+	t.Text = OnSurfaceLight
+	t.TextMuted = OnSurfaceMutedLight
 	t.Accent = accentLight
 	t.AccentHover = ui.Hex("#8F3223")
 	t.AccentPressed = ui.Hex("#8F3223")
-	t.AccentText = ui.Hex("#FFFFFF")
-	t.Danger = ui.Hex("#B3261E")
-	t.Warning = ui.Hex("#8A5A00")
-	t.Success = ui.Hex("#3E5F4E")
+	t.AccentText = OnAccentLight
+	t.Danger = DangerLight
+	t.Warning = WarningLight
+	t.Success = SuccessLight
 	t.Selection = ui.Hex("#F6D9D2")
-	t.Focus = ui.Hex("#B8432F").Alpha(0.55)
+	t.Focus = accentLight.Alpha(0.55)
 	t.FocusRingWidth = 2
 	t.FocusRingOffset = 2
-	t.Inverse = ui.Hex("#171A17")
-	t.InverseText = ui.Hex("#F6F4ED")
+	t.Inverse = OnSurfaceLight
+	t.InverseText = BackgroundLight
 	return &t
 }
 
 func dark() *ui.Theme {
 	t := *ui.DarkTheme()
-	t.Background = ui.Hex("#121513")
-	t.Surface = ui.Hex("#1B211D")
+	t.Background = BackgroundDark
+	t.Surface = SurfaceDark
 	t.SurfaceHover = ui.Hex("#232A25")
 	t.SurfacePressed = ui.Hex("#2B322C")
-	t.Border = ui.Hex("#2E342F")
-	t.Text = ui.Hex("#ECEDE5")
-	t.TextMuted = ui.Hex("#A8AEA4")
+	t.Border = OutlineDark
+	t.Text = OnSurfaceDark
+	t.TextMuted = OnSurfaceMutedDark
 	t.Accent = accentDark
 	t.AccentHover = ui.Hex("#F49A84")
 	t.AccentPressed = ui.Hex("#F7B1A0")
-	t.AccentText = ui.Hex("#451009")
-	t.Danger = ui.Hex("#F2B8B5")
-	t.Warning = ui.Hex("#F0C36A")
-	t.Success = ui.Hex("#A9C8B4")
+	t.AccentText = OnAccentDark
+	t.Danger = DangerDark
+	t.Warning = WarningDark
+	t.Success = SuccessDark
 	t.Selection = ui.Hex("#5C2418")
 	t.Focus = ui.Hex("#E2674E").Alpha(0.60)
 	t.FocusRingWidth = 2
 	t.FocusRingOffset = 2
-	t.Inverse = ui.Hex("#ECEDE5")
-	t.InverseText = ui.Hex("#121513")
+	t.Inverse = OnSurfaceDark
+	t.InverseText = BackgroundDark
 	return &t
 }
 

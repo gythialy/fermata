@@ -13,9 +13,9 @@ const stretchlyURL = "https://github.com/hovancik/stretchly"
 func (w *Window) aboutPage(c *ui.Context, t *ui.Theme) {
 	ui.Column(c).FillWidth().AlignItems(ui.Center).Padding(0, 0, 8, 0).Children(func() {
 		bg, mark, dot := theme.AppIcon(t.Dark)
-		tileBorder := ui.Hex("#DCDAD1")
+		tileBorder := theme.TileOutlineLight
 		if t.Dark {
-			tileBorder = ui.Hex("#2E342F")
+			tileBorder = theme.TileOutlineDark
 		}
 		ui.Box(c).Size(72, 72).Radius(16).Background(bg).
 			Border(1, tileBorder).Draw(func(p *ui.Painter, r ui.Rect) {
