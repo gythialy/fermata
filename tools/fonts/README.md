@@ -7,13 +7,18 @@ The break voice is set in two OFL families, committed under
 |---|---|---|
 | `spectral-light.ttf` | Spectral | 300 |
 | `spectral-regular.ttf` | Spectral | 400 |
-| `noto-serif-sc-light.otf` | Noto Serif SC | 300 |
-| `noto-serif-sc-regular.otf` | Noto Serif SC | 400 |
+| `lxgw-wenkai-light.ttf` | LXGW WenKai | 300 |
+| `lxgw-wenkai-regular.ttf` | LXGW WenKai | 400 |
 
-Spectral is the Latin original from Google Fonts. Noto Serif SC is a subset of
-Noto Serif CJK SC, cut to the characters in `locales/*.json`,
-`internal/ideas/assets/*.json` and the specimen sentences in `subset.py`. The
-licenses are `OFL-Spectral.txt` and `OFL-NotoSerifSC.txt` beside the fonts.
+Spectral is the Latin original from Google Fonts. LXGW WenKai (霞鹜文楷) is the
+Han face: a Kai-style serif that suits the poems the Chinese break copy is now
+set in, cut to the characters in `locales/*.json`, `internal/ideas/assets/*.json`
+and the specimen sentences in `subset.py`. The licenses are
+`OFL-Spectral.txt` and `OFL-LXGWWenKai.txt` beside the fonts.
+
+It replaced the Noto Serif SC subset on 2026-12-05, when the Chinese break
+suggestions became classical poems: a Kai hand reads as writing rather than as
+a printed book face, which is what the "held note" voice wants.
 
 ## Rebuild
 
@@ -24,15 +29,16 @@ two source files:
 python3 tools/fonts/subset.py \
   --spectral-light /path/to/Spectral-Light.ttf \
   --spectral-regular /path/to/Spectral-Regular.ttf \
-  --noto-serif /path/to/NotoSerifCJK.ttc
+  --wenkai-light ~/Library/Fonts/LXGWWenKai-Light.ttf \
+  --wenkai-regular ~/Library/Fonts/LXGWWenKai-Regular.ttf
 ```
 
-`NotoSerifCJK.ttc` is the Google collection: index 6 is SC Light, index 10 is
-SC Regular. On macOS the installed collection is
-`~/Library/Fonts/NotoSerifCJK.ttc`.
+LXGW WenKai ships one TTF per weight. The Noto collection path still works
+(`--noto-serif ~/Library/Fonts/NotoSerifCJK.ttc`, indexes 6 and 10) but the app
+no longer bundles it.
 
-The script rewrites the family names to `Spectral` / `Noto Serif SC` and keeps
-the weights so MyGo's `ui.RegisterFont` picks the right face.
+The script rewrites the family names to `Spectral` / `LXGW WenKai` and keeps the
+weights so MyGo's `ui.RegisterFont` picks the right face.
 
 ## Landing page subset
 
@@ -45,7 +51,8 @@ changes. `docs/styles.css` restricts the faces to CJK and punctuation with
 
 ## Why a subset
 
-The full Noto Serif CJK SC is tens of megabytes per weight. The app draws only
+A full CJK face is tens of megabytes per weight (Noto Serif CJK SC and LXGW
+WenKai alike). The app draws only
 suggestion text, the tagline and the canvas specimen in this family, so the
 subset is a few hundred kilobytes. `internal/fonts/fonts_test.go` parses the
 shipped fonts and checks every character the catalogs can set in the serif; a

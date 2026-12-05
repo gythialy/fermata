@@ -179,12 +179,13 @@ The UI uses the **system font**, so controls feel native; break suggestions use 
 | macOS UI | System UI (SF Pro Text / Display); Chinese `PingFang SC` |
 | Windows UI | System UI (Segoe UI Variable Text); Chinese `Microsoft YaHei UI` |
 | Linux UI | System UI (Inter / Noto Sans / Cantarell); Chinese `Noto Sans CJK SC` |
-| Break suggestion | `Spectral` (bundled 300/400), `Noto Serif SC` (bundled subset 300/400), `Iowan Old Style`, `Songti SC`, `SimSun`, `serif` |
+| Break suggestion | `Spectral` (bundled 300/400), `LXGW WenKai` (bundled subset 300/400), `Iowan Old Style`, `Songti SC`, `SimSun`, `serif` |
 | Numerals / countdown | `SF Mono`, `Cascadia Mono`, `JetBrains Mono`, `monospace`; or the system UI with `tnum` |
 
 Type rules:
 
-- UI fonts are not embedded; the break serif ships as an OFL subset: Spectral (Latin) and Noto Serif SC (covering every Han character in `locales/*.json` and `ideas/*.json`) under `internal/fonts/assets/`. **No font is downloaded at runtime.**
+- UI fonts are not embedded; the break serif ships as an OFL subset: Spectral (Latin) and LXGW WenKai 霞鹜文楷 (covering every Han character in `locales/*.json` and `ideas/*.json`) under `internal/fonts/assets/`. **No font is downloaded at runtime.**
+- The Han face is a Kai hand, not a book face: the Chinese break copy is classical poetry (see §8.3), and a writing hand suits a line of verse better than a printed Song face. It replaced the Noto Serif SC subset on 2026-12-05.
 - The subset is rebuilt by `tools/fonts/subset.py`; a test in `internal/fonts` checks coverage character by character, so a new suggestion with a missing glyph fails the test rather than silently falling back to a system serif.
 - Numerals are always tabular (`tnum` or monospace); time does not jitter.
 - Body text is at least 11 px; `micro` (10/14) is only for version lines, footers and placeholder hints; the 8–10 px type inside **scaled previews** is a miniature, not UI text.
@@ -577,7 +578,7 @@ The page uses a **two-column** layout (Mini breaks / Long breaks) so the two rhy
 | Window | Hidden title bar + traffic lights; the break panel is borderless | System title bar + radius 11; break panel on top, no taskbar entry | GTK/KDE decoration; break panel on top / layer-shell |
 | Title bar height | 28 pt | 32 px | 40 px |
 | Notifications | Notification Center; only for a packaged app | Toast + Action Center | libnotify / desktop notifications |
-| Fonts | SF Pro + PingFang SC | Segoe UI Variable + Microsoft YaHei | Inter/Noto Sans/Cantarell + Noto Sans CJK; on all three the break suggestion is the bundled Spectral + Noto Serif SC |
+| Fonts | SF Pro + PingFang SC | Segoe UI Variable + Microsoft YaHei | Inter/Noto Sans/Cantarell + Noto Sans CJK; on all three the break suggestion is the bundled Spectral + LXGW WenKai |
 | Shortcuts | `⌘X` · `⌘,` · `⌘Q` | `Ctrl+X` · `Ctrl+,` (quit from the tray) | `Ctrl+X` · `Ctrl+,` · `Ctrl+Q` |
 | Scaling | 2× Retina; 1× external display | 100/125/150%, text scale up to 150% | 100–200%, fractional scaling; text scale up to 150% |
 | No tray | — | The overflow hint appears once (deferred with platform adaptation) | With no extension, the status window opens with the same menu content |
@@ -773,24 +774,36 @@ The source of truth is `locales/en.json`; the keys below are the catalog's own. 
 
 ### 8.3 Break suggestions
 
-The shipped decks hold 60 mini and 36 long suggestions, in `internal/ideas/assets/en.json` and `zh-Hans.json`. Examples:
+The shipped decks hold 60 mini and 36 long suggestions per language in
+`internal/ideas/assets/`. **The Chinese deck is classical poetry**; the English
+deck stays instructional prose, because the app's other voice is English and a
+Tang line translated into instructions would lose both.
 
-Mini breaks:
+Chinese mini breaks are one couplet each, the long ones a line as title plus a
+short plain-language gloss:
 
-- Look out a window until your eyes relax.
-- Stand up and let your shoulders drop.
-- Rest your eyes on something far away.
-- Drink a glass of water.
-- Unclench your jaw and take one slow breath.
-- Roll your wrists and let your hands hang loose.
+| | Example |
+|---|---|
+| mini | 停琴伫凉月，灭烛听归鸿。 |
+| long | 停琴伫凉月 · 琴放下了，人在凉月下站一会儿。 |
 
-Long breaks (title + body):
+The first entry is the line the product is named after: 谢朓《移病还园示亲属诗》
+「停琴伫凉月，灭烛听归鸿」. The rest are public-domain lines on the same weather —
+moon, night, stillness, mountains, water, pausing — drawn from 谢朓, 王维, 李白,
+王昌龄, 张若虚, 孟浩然, 韦应物, 柳宗元, 张继, 刘长卿, 杜牧, 李商隐, 苏轼, 辛弃疾,
+朱熹, 杜耒 and 杜甫.
 
-- Step away — Walk to a window and look at something far away.
-- Move a little — Take a short walk, even if it is just down the hall.
-- Reset your posture — Stand up, roll your shoulders back, and breathe out slowly.
+Rules:
 
-Writing rules: each ≤ 60 English characters / ≤ 24 Han characters (the longest shipped mini sentence is 52 characters and the longest long-break body is 60); one action; no "should", "must" or "health"; no research citations.
+- Public domain only (Tang, Song and earlier); no modern or in-copyright verse.
+- One couplet, never a truncated line that changes the sense.
+- The long break's second line is the editor's gloss, not a translation: it says
+  what to do or what to notice, in the same plain voice the English deck uses.
+- No attribution is shown in the window; the source line lives here and in the
+  deck's own order (the first mini entry and the first long entry are the namesake).
+- Writing limits: mini ≤ 24 Han characters (the longest shipped is 16); long body
+  ≤ 18 Han characters. The English deck keeps its own ≤ 60 character limit.
+- No "should", "must", health claims or research citations in either deck.
 
 ## 9. Implementation mapping (MyGo 0.10.0 / desktop)
 
@@ -801,7 +814,7 @@ MyGo 0.10.0 provides the same window, tray, menu, notification, power, login-ite
 | Theme | `c.SetTheme(&customTheme)` on top of `ui.LightTheme()` / `ui.DarkTheme()`, overriding Accent, Background, Surface, Border, Text, TextMuted, Focus; `Radius = 8`, `Spacing = 4`, `FontSize = 13` |
 | Break panel window | `mygo.NewWindow(WindowOptions{Panel: true, AlwaysOnTop: true, Width, Height, X, Y, Content, BackgroundColor})`; `ShowInactive()`; `DisableClose` for strict |
 | Multiple displays | `mygo.Screen.Displays()` for `Bounds`; one window per screen; `OnDisplaysChanged` rebuilds it and keeps the timer |
-| Break suggestion | `ui.Text(...).Font(theme.Serif)`; size through `theme.Px(c, 42)`; Chinese is drawn from the bundled Noto Serif SC subset |
+| Break suggestion | `ui.Text(...).Font(theme.Serif)`; size through `theme.Px(c, 42)`; Chinese is drawn from the bundled LXGW WenKai subset |
 | Moon | The one cool-moon geometry in `internal/mark`; `ui.Box(...).Draw(theme.PaintMark)`; the desktop icon and the tray take the same crescent, without a second shape |
 | Small icons | Paths from `internal/icons` (chevron / check / plus / minus / close / more); no Unicode glyphs |
 | Tray | `mygo.NewTray(TrayOptions{Icon, IconIsTemplate, Title, MonospacedTitle, Menu, ToolTip})`; `SetTitle` is a no-op on Windows, the Linux label depends on the host, `MonospacedTitle` is macOS-only |
@@ -811,7 +824,7 @@ MyGo 0.10.0 provides the same window, tray, menu, notification, power, login-ite
 | Notifications | `mygo.NewNotification(NotificationOptions{Title, Body, Silent}).Show()`; `NotificationsSupported()`; a denial returns `ErrNotificationsDenied`; macOS needs a packaged app |
 | Global shortcut | `mygo.GlobalShortcut.Register("CmdOrCtrl+X", fn)` |
 | Open a URL | `mygo.Shell.OpenExternal` |
-| Fonts | `ui.RegisterFont(embeddedTTF, "Spectral")` twice (300/400) and `ui.RegisterFont(embeddedOTF, "Noto Serif SC")` twice; `fonts.Load()` at startup, logging a failure and falling back to the system serif |
+| Fonts | `ui.RegisterFont(embeddedTTF, "Spectral")` twice (300/400) and `ui.RegisterFont(embeddedTTF, "LXGW WenKai")` twice; `fonts.Load()` at startup, logging a failure and falling back to the system serif |
 | Text scaling | `theme.Px(c, v)` = v × `clamp(TextScale, 1, 1.5)`; previews are the exception |
 | Tests | `ui.NewTester(view, 800, 720)` with typed assertions on text, roles and state; `Advance` drives the countdown; `internal/fonts` checks subset coverage character by character |
 
@@ -868,7 +881,7 @@ Every item is checked before a release:
 
 What follows is shipped detail that is not a separate visual system; the numbers and strings above remain the authority, and this section no longer overrides them.
 
-- **Fonts:** `internal/fonts` bundles Spectral (300/400) and a Noto Serif SC subset (300/400, OFL); `tools/fonts/subset.py` rebuilds it and the coverage test guards missing glyphs. The UI stays on the system sans; suggestions use the bundled serif.
+- **Fonts:** `internal/fonts` bundles Spectral (300/400) and an LXGW WenKai subset (300/400, OFL); `tools/fonts/subset.py` rebuilds it and the coverage test guards missing glyphs. The UI stays on the system sans; suggestions use the bundled serif.
 - **Moon and small icons:** `internal/mark` defines the one cool-moon crescent used in the app, the tray and the desktop icon; `internal/icons` provides plus / minus / close / more / check / chevron; the tray template is rasterized by `trayicon` in an 18 pt menu bar canvas with the mark scaled to ~13.5 pt of ink (36 px at 2×, black with alpha), and paused adds two bars inside the crescent's opening; `tools/genicons` scales the same crescent and point into the 1024 icon canvas.
 - **General page, app exclusions:** group title + one description line + a right-aligned `Add rule`; each rule has two rows — a 140-wide name input, a process input taking the remaining width (comma separated, placeholder `Comma-separated names, e.g. Xcode, zoom.us`), and a `Remove` text action; the second row holds the `Pause / Break only` Segmented, the `Enabled` switch and a hint at the right. The empty list reads `No rules yet.`; a rule with no name or no process is not written.
 - **Schedule page, break health:** one switch row with its description below strict mode; when on, the break panel draws a vermilion inset edge once the counter is above 2 — inset radius 24–60 and alpha 0.14–0.38 scaled by `(count − 2) / 8`; turning the switch off zeroes the counter. The counter runs 0–10: a completed break subtracts its cost, a postponement adds 1, a skip or an interruption adds its cost (mini 1, long 2).

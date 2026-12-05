@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Rebuild the bundled serif subsets.
 
-The app ships Spectral for Latin and a Noto Serif SC subset for the Han
+The app ships Spectral for Latin and an LXGW WenKai subset for the Han
 characters the suggestions and the tagline use. Both are OFL; the license
 texts sit beside the fonts. Run this only when the copy changes:
 
     python3 tools/fonts/subset.py \
         --spectral-light /path/to/Spectral-Light.ttf \
         --spectral-regular /path/to/Spectral-Regular.ttf \
-        --noto-serif /path/to/NotoSerifCJK.ttc
+        --wenkai-light ~/Library/Fonts/LXGWWenKai-Light.ttf \
+        --wenkai-regular ~/Library/Fonts/LXGWWenKai-Regular.ttf
 
-The Noto collection must hold the SC Light and SC Regular faces at indexes 6
-and 10 (Google's NotoSerifCJK.ttc does). The subset is text-driven: every
+LXGW WenKai is a single-face TTF per weight, so each is passed on its own
+(Noto shipped as a collection; the --noto-* flags are kept for that case). The subset is text-driven: every
 string of locales/*.json and internal/ideas/assets/*.json is included, plus
 the design canvas' specimen sentences. A Go test checks the coverage, so a
 new suggestion that the subset misses fails the build rather than falling
@@ -126,8 +127,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spectral-light", required=True, type=Path)
     parser.add_argument("--spectral-regular", required=True, type=Path)
-    parser.add_argument("--noto-serif", required=True, type=Path,
-                        help="NotoSerifCJK.ttc; indexes 6 and 10 are SC Light and SC Regular")
+    parser.add_argument("--wenkai-light", type=Path,
+                        help="LXGWWenKai-Light.ttf; the Han face the app ships")
+    parser.add_argument("--wenkai-regular", type=Path,
+                        help="LXGWWenKai-Regular.ttf")
+    parser.add_argument("--noto-serif", type=Path,
+                        help="legacy: NotoSerifCJK.ttc; indexes 6 and 10 are SC Light and SC Regular")
     parser.add_argument("--noto-light-index", type=int, default=6)
     parser.add_argument("--noto-regular-index", type=int, default=10)
     args = parser.parse_args()
@@ -143,10 +148,18 @@ def main() -> int:
     subset_font(args.spectral_light, ASSETS / "spectral-light.ttf", latin, family="Spectral", subfamily="Light", weight=300)
     subset_font(args.spectral_regular, ASSETS / "spectral-regular.ttf", latin, family="Spectral", subfamily="Regular", weight=400)
 
-    subset_font(args.noto_serif, ASSETS / "noto-serif-sc-light.otf", text,
-                index=args.noto_light_index, family="Noto Serif SC", subfamily="Light", weight=300)
-    subset_font(args.noto_serif, ASSETS / "noto-serif-sc-regular.otf", text,
-                index=args.noto_regular_index, family="Noto Serif SC", subfamily="Regular", weight=400)
+    if args.wenkai_light and args.wenkai_regular:
+        subset_font(args.wenkai_light, ASSETS / "lxgw-wenkai-light.ttf", text,
+                    family="LXGW WenKai", subfamily="Light", weight=300)
+        subset_font(args.wenkai_regular, ASSETS / "lxgw-wenkai-regular.ttf", text,
+                    family="LXGW WenKai", subfamily="Regular", weight=400)
+    elif args.noto_serif:
+        subset_font(args.noto_serif, ASSETS / "noto-serif-sc-light.otf", text,
+                    index=args.noto_light_index, family="Noto Serif SC", subfamily="Light", weight=300)
+        subset_font(args.noto_serif, ASSETS / "noto-serif-sc-regular.otf", text,
+                    index=args.noto_regular_index, family="Noto Serif SC", subfamily="Regular", weight=400)
+    else:
+        parser.error("give either --wenkai-light/--wenkai-regular or --noto-serif")
     return 0
 
 

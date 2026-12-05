@@ -77,7 +77,7 @@ func covers(t *testing.T, file string, texts []string, latin bool) {
 	}
 }
 
-func TestNotoSerifSCCoversTheChineseCopy(t *testing.T) {
+func TestWenKaiCoversTheChineseCopy(t *testing.T) {
 	var texts []string
 	for _, path := range []string{
 		"../../internal/ideas/assets/zh-Hans.json",
@@ -85,8 +85,8 @@ func TestNotoSerifSCCoversTheChineseCopy(t *testing.T) {
 	} {
 		texts = append(texts, stringsIn(t, path)...)
 	}
-	covers(t, "assets/noto-serif-sc-light.otf", texts, false)
-	covers(t, "assets/noto-serif-sc-regular.otf", texts, false)
+	covers(t, "assets/lxgw-wenkai-light.ttf", texts, false)
+	covers(t, "assets/lxgw-wenkai-regular.ttf", texts, false)
 }
 
 func TestSpectralCoversTheEnglishCopy(t *testing.T) {

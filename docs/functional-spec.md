@@ -956,7 +956,7 @@ Time is 0 at the launch `T0`; default settings; the assertions cover the tray co
 
 The items that were open have been decided in the v1 implementation; only platform behavior still awaits verification on a real machine.
 
-1. **Fonts**: Spectral (Latin) and a Noto Serif SC subset (Han characters, OFL) are bundled; the UI uses the system sans. The subset is rebuilt by `tools/fonts/subset.py`, and the coverage tests live in `internal/fonts`.
+1. **Fonts**: Spectral (Latin) and an LXGW WenKai subset (Han characters, OFL) are bundled; the UI uses the system sans. The subset is rebuilt by `tools/fonts/subset.py`, and the coverage tests live in `internal/fonts`.
 2. **About page links**: point at the GitHub repository and its issues.
 3. **Strict-mode menu**: `general.showTrayMenuInStrictMode` restores Settings only; quitting is still blocked.
 4. **Background directory**: `backgrounds/` in the user data directory.

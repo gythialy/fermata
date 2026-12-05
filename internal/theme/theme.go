@@ -229,7 +229,7 @@ func ApplyFlyout(c *ui.Context) *ui.Theme {
 // controls feel native; the break voice is the two bundled serifs, with the
 // system's serifs only as a last fallback.
 const (
-	Serif = `Spectral, "Noto Serif SC", "Iowan Old Style", "Songti SC", "SimSun", serif`
+	Serif = `Spectral, "LXGW WenKai", "霞鹜文楷", "Iowan Old Style", "Songti SC", "SimSun", serif`
 	Mono  = `"SF Mono", "Cascadia Mono", "JetBrains Mono", monospace`
 )
 

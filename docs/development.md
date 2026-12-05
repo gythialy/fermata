@@ -160,8 +160,8 @@ The break voice uses two OFL families, committed under
 |---|---|---|
 | `spectral-light.ttf` | Spectral | 300 |
 | `spectral-regular.ttf` | Spectral | 400 |
-| `noto-serif-sc-light.otf` | Noto Serif SC (subsets) | 300 |
-| `noto-serif-sc-regular.otf` | Noto Serif SC (subsets) | 400 |
+| `lxgw-wenkai-light.ttf` | LXGW WenKai (subsets) | 300 |
+| `lxgw-wenkai-regular.ttf` | LXGW WenKai (subsets) | 400 |
 
 The Noto files are cut down to the characters the catalogs and suggestions can
 draw. Rebuild them after changing either:
@@ -286,7 +286,7 @@ make assets
 `tools/banner/render.sh` renders `tools/banner/banner.svg` into
 `.github/assets/banner.png` (2560×1280) and `social-preview.png` (1280×640). It
 points `fontconfig` at `internal/fonts/assets` so the wordmark is set in
-Spectral and 停琴 in Noto Serif SC, the same faces the break window uses.
+Spectral and 停琴 in LXGW WenKai, the same faces the break window uses.
 `rsvg-convert` is the only extra tool here.
 
 The repository page uses these files as follows:
