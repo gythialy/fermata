@@ -18,6 +18,13 @@
 [![macOS 13+ · Windows 11 · Linux](https://img.shields.io/badge/macOS%2013%2B%20%C2%B7%20Windows%2011%20%C2%B7%20Linux-171A17)](https://github.com/gythialy/fermata/blob/main/docs/development.md#requirements)
 [![Nightly](https://github.com/gythialy/fermata/actions/workflows/nightly.yml/badge.svg)](https://github.com/gythialy/fermata/actions/workflows/nightly.yml)
 
+## 名字的由来
+
+*Fermata* 是乐谱上的延长记号：让一个音停得比写下的时值更久，乐队等着，然后继续。
+中文名 **停琴** 取自南朝齐诗人谢朓《移病还园示亲属诗》：「停琴伫凉月，灭烛听归鸿。」
+——停下琴弦，在凉月里站一会儿，吹灭蜡烛听归雁。两个名字说的是同一个动作；
+图形取自诗里的凉月：一枚月牙，加一点微光。
+
 ## 它能做什么
 
 - **可坚持的节奏。** 默认番茄钟：每 25 分钟一次 5 分钟短休息，每四次短休息
@@ -42,39 +49,6 @@
   暂停中则不恢复。
 - **更新保持安静。** 后台查询 GitHub Releases，在「关于」里提示；不会自行下载
   或安装。
-
-## 截图
-
-<p align="center">
-  <a href="docs/images/zh-Hans/break-mini.png"><img src="docs/images/zh-Hans/break-loop.png" width="840" alt="休息窗动图：内容落定，发丝线随休息推进，倒计时逐秒减少，出口从「推迟」变为「跳过」"></a>
-</p>
-
-占屏幕 85% 的休息场：月牙、一条建议、一条随休息推进的发丝线、倒计时，
-以及同一时刻唯一的出口。动图由应用自己逐帧渲染，点击可看全尺寸静止图。
-
-| 短休息 | 长休息 |
-|:-:|:-:|
-| <a href="docs/images/zh-Hans/break-mini.png"><img src="docs/images/zh-Hans/break-mini.png" width="400" alt="短休息：深绿色的场、月牙、一条建议、发丝线与倒计时"></a> | <a href="docs/images/zh-Hans/break-long.png"><img src="docs/images/zh-Hans/break-long.png" width="400" alt="长休息：标题、正文、更长的发丝线与十五分钟"></a> |
-| 每 25 分钟五分钟。 | 四次短休息后十五分钟。 |
-
-### 应用各处
-
-| 状态弹窗 | 首次启动 |
-|:-:|:-:|
-| <a href="docs/images/zh-Hans/popover.png"><img src="docs/images/zh-Hans/popover.png" width="270" alt="状态弹窗：倒计时、刻度尺和快捷操作"></a> | <a href="docs/images/zh-Hans/welcome.png"><img src="docs/images/zh-Hans/welcome.png" width="450" alt="欢迎窗，带一份休息的真实预览"></a> |
-| 菜单栏里的倒计时与快捷操作。 | 第一次休息之前，先看一份真实预览。 |
-
-### 设置
-
-| 通用 | 日程 |
-|:-:|:-:|
-| <a href="docs/images/zh-Hans/settings-general.png"><img src="docs/images/zh-Hans/settings-general.png" width="400" alt="通用设置：登录时启动、语言、菜单栏样式与自动暂停"></a> | <a href="docs/images/zh-Hans/settings-schedule.png"><img src="docs/images/zh-Hans/settings-schedule.png" width="400" alt="日程设置：长短休息时长、推迟与跳过"></a> |
-| 登录时启动、语言、菜单栏样式、自动暂停。 | 长短休息时长、推迟与跳过。 |
-
-| 外观 | 关于 |
-|:-:|:-:|
-| <a href="docs/images/zh-Hans/settings-appearance.png"><img src="docs/images/zh-Hans/settings-appearance.png" width="400" alt="外观设置：休息场颜色与不透明度、声音与音量"></a> | <a href="docs/images/zh-Hans/settings-about.png"><img src="docs/images/zh-Hans/settings-about.png" width="400" alt="关于：版本、更新与 MIT 许可"></a> |
-| 休息场颜色与不透明度、声音与音量。 | 版本、更新与许可。 |
 
 ## 安装
 
@@ -130,21 +104,6 @@ Windows 的托盘没有标题，所以图标只能显示记号或圆环，不显
 每晚从 `main` 构建一个 DMG：未签名、未公证，可能随时是坏的。
 [下载 fermata-nightly-macos-universal.dmg](https://github.com/gythialy/fermata/releases/download/nightly/fermata-nightly-macos-universal.dmg)。
 
-## 名字的由来
-
-*Fermata* 是乐谱上的延长记号：让一个音停得比写下的时值更久，乐队等着，然后继续。
-中文名 **停琴** 取自南朝齐诗人谢朓《移病还园示亲属诗》：「停琴伫凉月，灭烛听归鸿。」
-——停下琴弦，在凉月里站一会儿，吹灭蜡烛听归雁。两个名字说的是同一个动作；
-图形取自诗里的凉月：一枚月牙，加一点微光。
-
-## 许可
-
-MIT，见 [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE)。Fermata
-灵感来自 [Stretchly](https://github.com/hovancik/stretchly)（BSD-2-Clause），
-未复用其代码；声音与英文休息建议是原创的，中文牌组是公有领域的古诗
-（出处见设计系统）。Spectral 与霞鹜文楷（LXGW WenKai）以
-SIL Open Font License 1.1 分发。
-
 ## 文档
 
 设计、行为与实现都写成了文档。项目页面
@@ -164,3 +123,11 @@ SIL Open Font License 1.1 分发。
 | [平台验收](https://github.com/gythialy/fermata/blob/main/docs/platform-acceptance.md) | Windows 与 Linux 上跑过什么，还有什么需要人在真机上看 |
 
 环境要求、从源码构建和完整命令行见[开发指南](https://github.com/gythialy/fermata/blob/main/docs/development.md)。
+
+## 许可
+
+MIT，见 [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE)。Fermata
+灵感来自 [Stretchly](https://github.com/hovancik/stretchly)（BSD-2-Clause），
+未复用其代码；声音与英文休息建议是原创的，中文牌组是公有领域的古诗
+（出处见设计系统）。Spectral 与霞鹜文楷（LXGW WenKai）以
+SIL Open Font License 1.1 分发。

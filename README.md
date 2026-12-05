@@ -21,6 +21,16 @@ English · [简体中文](README.zh-Hans.md)
 [![macOS 13+ · Windows 11 · Linux](https://img.shields.io/badge/macOS%2013%2B%20%C2%B7%20Windows%2011%20%C2%B7%20Linux-171A17)](https://github.com/gythialy/fermata/blob/main/docs/development.md#requirements)
 [![Nightly](https://github.com/gythialy/fermata/actions/workflows/nightly.yml/badge.svg)](https://github.com/gythialy/fermata/actions/workflows/nightly.yml)
 
+## The name
+
+*Fermata* is the musical sign that holds a note longer than written: the
+orchestra waits, and then goes on. The Chinese name 停琴, "the qin stops",
+comes from a line by the Southern Qi poet Xie Tiao, 《移病还园示亲属诗》:
+「停琴伫凉月，灭烛听归鸿」 — he stops the strings and stands in the cool
+moonlight, blows out the candle to listen for the returning geese. Both names
+describe one gesture; the graphic is the cool moon from that moonlight, with
+one small point of light.
+
 ## What it does
 
 - **A rhythm you can keep.** Pomodoro by default: a 5-minute mini break every
@@ -54,40 +64,6 @@ English · [简体中文](README.zh-Hans.md)
   does not resume.
 - **Quiet about updates.** It checks GitHub Releases in the background and
   tells you in About; nothing downloads or installs by itself.
-
-## Screenshots
-
-<p align="center">
-  <a href="docs/images/break-mini.png"><img src="docs/images/break-loop.png" width="840" alt="The break window in motion: the content settles, the hairline fills with the break, the countdown steps down, and the exit changes from Postpone to Skip"></a>
-</p>
-
-The break field, 85% of the screen: the moon, one suggestion, a hairline that
-fills with the break, the countdown, and one exit at a time. The loop is drawn
-by the app itself, frame by frame; click it for a still at full size.
-
-| Short break | Long break |
-|:-:|:-:|
-| <a href="docs/images/break-mini.png"><img src="docs/images/break-mini.png" width="400" alt="The short break: a deep pine field, the moon, one suggestion, a hairline and the countdown"></a> | <a href="docs/images/break-long.png"><img src="docs/images/break-long.png" width="400" alt="The long break: a title, a sentence, a longer hairline and fifteen minutes"></a> |
-| Five minutes, every twenty-five. | Fifteen minutes, after four mini breaks. |
-
-### Around the app
-
-| Status popover | First run |
-|:-:|:-:|
-| <a href="docs/images/popover.png"><img src="docs/images/popover.png" width="270" alt="Status popover with the countdown, the ruler and quick actions"></a> | <a href="docs/images/welcome.png"><img src="docs/images/welcome.png" width="450" alt="Welcome window with a live preview of the break"></a> |
-| The countdown and the quick actions, from the menu bar. | A preview of the break, before the first one arrives. |
-
-### Settings
-
-| General | Schedule |
-|:-:|:-:|
-| <a href="docs/images/settings-general.png"><img src="docs/images/settings-general.png" width="400" alt="General settings: start at login, language, menu bar style and the presence pauses"></a> | <a href="docs/images/settings-schedule.png"><img src="docs/images/settings-schedule.png" width="400" alt="Schedule settings: mini and long break lengths, postpone and skip"></a> |
-| Start at login, language, menu bar style, the pauses. | Break lengths, postpone and skip. |
-
-| Appearance | About |
-|:-:|:-:|
-| <a href="docs/images/settings-appearance.png"><img src="docs/images/settings-appearance.png" width="400" alt="Appearance settings: break field colour and opacity, sounds and volume"></a> | <a href="docs/images/settings-about.png"><img src="docs/images/settings-about.png" width="400" alt="About: version, updates and the MIT licence"></a> |
-| Break field colour and opacity, sounds and volume. | Version, updates and the licence. |
 
 ## Install
 
@@ -149,25 +125,6 @@ Building from source is described in the
 Every night a DMG is built from `main`: unsigned, not notarized, and possibly
 broken. [Download fermata-nightly-macos-universal.dmg](https://github.com/gythialy/fermata/releases/download/nightly/fermata-nightly-macos-universal.dmg).
 
-## The name
-
-*Fermata* is the musical sign that holds a note longer than written: the
-orchestra waits, and then goes on. The Chinese name 停琴, "the qin stops",
-comes from a line by the Southern Qi poet Xie Tiao, 《移病还园示亲属诗》:
-「停琴伫凉月，灭烛听归鸿」 — he stops the strings and stands in the cool
-moonlight, blows out the candle to listen for the returning geese. Both names
-describe one gesture; the graphic is the cool moon from that moonlight, with
-one small point of light.
-
-## License
-
-MIT — see [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE).
-Fermata is inspired by [Stretchly](https://github.com/hovancik/stretchly)
-(BSD-2-Clause) and shares no code with it. The sounds and the English break
-suggestions are original; the Chinese deck is public-domain classical verse,
-cited in the design system. Spectral and LXGW WenKai are distributed under the
-SIL Open Font License 1.1.
-
 ## Documentation
 
 The design, behaviour and implementation are written down. The project page —
@@ -190,3 +147,12 @@ Start at the
 
 Requirements, building from source and the full command line live in the
 [development guide](https://github.com/gythialy/fermata/blob/main/docs/development.md).
+
+## License
+
+MIT — see [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE).
+Fermata is inspired by [Stretchly](https://github.com/hovancik/stretchly)
+(BSD-2-Clause) and shares no code with it. The sounds and the English break
+suggestions are original; the Chinese deck is public-domain classical verse,
+cited in the design system. Spectral and LXGW WenKai are distributed under the
+SIL Open Font License 1.1.

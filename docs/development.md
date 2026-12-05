@@ -229,8 +229,8 @@ make screenshots
 This runs build-tagged tests (`-tags screenshots`) in `internal/breakwin`,
 `internal/prefs`, `internal/welcome` and `internal/popover`. Each view is
 rendered with `ui.NewTester` at 2×, once in English and once in `zh-Hans`:
-English writes to `docs/images/` and Chinese to `docs/images/zh-Hans/`, so each
-README shows its own language.
+English writes to `docs/images/` and Chinese to `docs/images/zh-Hans/`, so the
+landing page can show each language its own.
 
 | File | View |
 |---|---|
@@ -242,8 +242,9 @@ README shows its own language.
 Each file above exists in both folders. The tests draw fixed suggestions, so a
 re-run only changes an image when a surface changes. These are real renders of
 the app's views — not mockups: when a surface changes, re-run the target so the
-README and the docs do not drift. The test files are excluded from normal runs
-by the build tag.
+site and the docs do not drift. The test files are excluded from normal runs by
+the build tag. The READMEs embed none of these: they open with the banner and
+describe the app in words, and the pictures live on the landing page.
 
 The break window's two stills are written with the field's rounded corners
 transparent, so they sit on GitHub's light and dark themes without a white
@@ -269,8 +270,8 @@ The frames land in `build/screens/break-loop/<locale>/`, which git ignores, and
 
 | File | Use |
 |---|---|
-| `break-loop.png` | The README's loop: an animated PNG, 1680×1120, 24 frames a second, with the field's corners transparent |
-| `break-loop.webm`, `break-loop.mp4` | Animation sources retained for design references; the landing hero uses the `break-mini.png` still |
+| `break-loop.png` | The loop: an animated PNG, 1680×1120, 24 frames a second, with the field's corners transparent. Nothing embeds it today; the landing hero uses the `break-mini.png` still |
+| `break-loop.webm`, `break-loop.mp4` | Animation sources retained for design references |
 
 The loop is an APNG that keeps its `.png` name: GitHub plays an animated PNG
 with that extension, and unlike a GIF it holds 8-bit alpha for the corners at a
