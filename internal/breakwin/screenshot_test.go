@@ -37,9 +37,11 @@ var shotIdeas = map[string]struct{ mini, long ideas.Idea }{
 		mini: ideas.Idea{Text: "Look out a window until your eyes relax."},
 		long: ideas.Idea{Title: "Step away", Text: "Walk to a window and look at something far away."},
 	},
+	// The Chinese deck's first entry is the line the product is named after;
+	// the fixture uses it so the screenshots show copy the app can actually draw.
 	"zh-Hans": {
-		mini: ideas.Idea{Text: "望向窗外，直到眼睛放松。"},
-		long: ideas.Idea{Title: "离开一下", Text: "走到窗边，看看很远的地方。"},
+		mini: ideas.Idea{Text: "停琴伫凉月，灭烛听归鸿。"},
+		long: ideas.Idea{Title: "停琴伫凉月", Text: "琴放下了，人在凉月下站一会儿。"},
 	},
 }
 

@@ -1,0 +1,301 @@
+{
+  "_note": "Landing copy, one source per language. Page structure is identical in both: hero, rhythm, behaviour, screens, install. Only the words and the screenshots differ. Edit here, then run tools/landing/build.mjs.",
+  "en": {
+    "lang": "en",
+    "title": "Fermata — a break reminder for macOS, Windows and Linux",
+    "description": "A break reminder for macOS, Windows and Linux: 25 minutes of work, 5 away, lengths you can change. No account, no telemetry.",
+    "skip": "Skip to content",
+    "nav": {
+      "label": "Primary",
+      "howto": "How it works",
+      "screens": "Screens",
+      "install": "Install",
+      "language": "中文",
+      "languageHref": "zh/",
+      "languageLang": "zh-Hans",
+      "themeDark": "Switch to the dark theme",
+      "themeLight": "Switch to the light theme"
+    },
+    "hero": {
+      "eyebrow": "Break reminder for the desktop",
+      "title": "A break,<br>held.",
+      "lede": "Fermata counts the minutes, covers the display when the break is due, and hands back the time you were going to skip.",
+      "download": "Download for macOS",
+      "secondary": "Read the timing rules",
+      "meta": [
+        "macOS 13+",
+        "Windows 11",
+        "Linux",
+        "MIT licence"
+      ],
+      "shotAlt": "The mini break window: a deep pine field, a crescent moon, one line of text, a hairline and the countdown",
+      "caption": "A mini break, five minutes before it ends."
+    },
+    "rhythm": {
+      "label": "The default rhythm",
+      "title": "Twenty-five on,<br>five off.",
+      "copy": "Pomodoro's default, and the one Fermata opens with. Every number is editable in Schedule: how long a break runs, how many short breaks come before a long one, and how long that long one runs.",
+      "total": "One cycle, from the first work block to the end of the long break.",
+      "aria": "Five 25-minute work blocks, each of the first four followed by a 5-minute break, and a 15-minute long break after the last one",
+      "legend": "25 min work ×5 · 5 min break ×4 · 15 min long break = 160 minutes"
+    },
+    "behaviour": {
+      "label": "When a break is due",
+      "title": "It waits for a gap.<br>It does not ask twice.",
+      "copy": "A break that interrupts a sentence gets skipped. Fermata holds the break while you are typing or in a fullscreen app, and only then takes the screen.",
+      "waitTitle": "Holds the break, within limits.",
+      "waitBody": "Typing holds it for up to 30 seconds. A fullscreen app holds it for up to an hour. The break itself is never shortened: when it starts, you get all five minutes.",
+      "pauseTitle": "Pauses when you are not there.",
+      "pauseBody": "Leaving the keyboard, locking the screen, turning on Focus, or opening an excluded app all pause the countdown. The menu shows which one is holding it.",
+      "strictTitle": "Strict mode has no exit.",
+      "strictBody": "No postpone, no skip, no closing the window. Useful once, on a day you keep negotiating with yourself; leave it off otherwise.",
+      "popoverAlt": "The menu bar popover: next break countdown, the ruler, Take a break now, Pause 30 minutes and Settings",
+      "popoverCaption": "The popover, from the menu bar.",
+      "popoverAltDark": "The same popover in the dark theme"
+    },
+    "screens": {
+      "label": "Inside the app",
+      "title": "Everything else is<br>one settings window.",
+      "copy": "Four pages are enough. Timing and exceptions on one, the field's colour on another.",
+      "shots": [
+        {
+          "file": "settings-schedule",
+          "alt": "Schedule settings: break lengths, strict mode, break health, skip periods and app exclusions",
+          "caption": "Schedule",
+          "narrow": false
+        },
+        {
+          "file": "settings-appearance",
+          "alt": "Appearance settings: theme, break field colour and opacity, sounds",
+          "caption": "Appearance",
+          "narrow": false
+        },
+        {
+          "file": "settings-general",
+          "alt": "General settings: start at login, language, menu bar style and the presence pauses",
+          "caption": "General"
+        },
+        {
+          "file": "break-long",
+          "alt": "The long break window: a title, a sentence, a longer hairline and fifteen minutes",
+          "caption": "A long break"
+        }
+      ]
+    },
+    "install": {
+      "label": "Install",
+      "title": "One command,<br>or one disk image.",
+      "copy": "The app is a single binary per platform. Nothing else is installed, and no account is created.",
+      "platforms": [
+        {
+          "id": "macos",
+          "name": "macOS",
+          "detail": "Universal binary · macOS 13 and later",
+          "action": "Download .dmg"
+        },
+        {
+          "id": "windows",
+          "name": "Windows",
+          "detail": "x64 or ARM64 · installer or portable zip",
+          "action": "Download .exe"
+        },
+        {
+          "id": "linux",
+          "name": "Linux",
+          "detail": ".deb · .rpm · tarball",
+          "action": "Download .deb"
+        }
+      ],
+      "brewLabel": "Homebrew",
+      "brew": "brew tap gythialy/tap && brew trust gythialy/tap && brew install --cask fermata",
+      "copyLabel": "Copy the install command",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "allReleases": "All releases",
+      "notes": [
+        "macOS builds are ad-hoc signed and not notarized. The Homebrew cask clears the download quarantine; if macOS still blocks the first launch, right-click the app and choose Open.",
+        "Windows builds are not code signed, so SmartScreen asks once: More info → Run anyway.",
+        "Linux needs GTK 3, and AppIndicator (libayatana-appindicator3) for the tray icon."
+      ],
+      "upgrade": "Then update with brew upgrade --cask fermata."
+    },
+    "story": {
+      "title": "Why the name",
+      "body": "A fermata is the sign in a score that holds a note past its written length. The Chinese name 停琴 comes from a line by Xie Tiao: the qin is set down, and a person stands in the cool moonlight for a while.",
+      "quote": "停琴伫凉月，灭烛听归鸿",
+      "source": "Xie Tiao · 谢朓 · 《移病还园示亲属诗》"
+    },
+    "footer": {
+      "label": "Footer",
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/gythialy/fermata"
+        },
+        {
+          "label": "Releases",
+          "href": "https://github.com/gythialy/fermata/releases"
+        },
+        {
+          "label": "Documentation",
+          "href": "https://github.com/gythialy/fermata/blob/main/docs/README.md"
+        },
+        {
+          "label": "Licence",
+          "href": "https://github.com/gythialy/fermata/blob/main/LICENSE"
+        }
+      ],
+      "copyright": "MIT © 2026 gythialy"
+    },
+    "metaLabel": "Platforms and licence"
+  },
+  "zh-Hans": {
+    "lang": "zh-Hans",
+    "title": "Fermata 停琴 · macOS / Windows / Linux 的休息提醒",
+    "description": "停琴是 macOS、Windows、Linux 上的休息提醒。默认工作 25 分钟、休息 5 分钟，时长可以自己改。不用注册，也不上传数据。",
+    "skip": "跳到正文",
+    "nav": {
+      "label": "主导航",
+      "howto": "怎么用",
+      "screens": "界面",
+      "install": "安装",
+      "language": "EN",
+      "languageHref": "../",
+      "languageLang": "en",
+      "themeDark": "切换到暗色外观",
+      "themeLight": "切换到亮色外观"
+    },
+    "hero": {
+      "eyebrow": "桌面休息提醒",
+      "title": "到点提醒，<br>不让你硬撑。",
+      "lede": "停琴替你计时。工作够一段就把屏幕盖住，休息完自动退开。平时总被跳过的那些休息，这次躲不过去。",
+      "download": "下载 Fermata",
+      "secondary": "看默认节奏",
+      "meta": [
+        "macOS 13+",
+        "Windows 11",
+        "Linux",
+        "MIT 许可"
+      ],
+      "shotAlt": "短休息窗：深松绿的底色，一枚月牙，一行字，一条细线和倒计时",
+      "caption": "短休息，还差十秒结束。"
+    },
+    "rhythm": {
+      "label": "默认节奏",
+      "title": "工作 25 分钟，<br>休息 5 分钟。",
+      "copy": "装好就是这个节奏，不用设。休息多长、隔几次接一次长休息，在「日程」里改。",
+      "total": "从开始工作到最后一次长休息结束，一共 160 分钟。",
+      "aria": "五段 25 分钟工作，前四段后面各接 5 分钟休息，最后一段之后是 15 分钟长休息",
+      "legend": "工作 25 分钟，做五段；中间各休 5 分钟，四次；最后长休息 15 分钟，一共 160 分钟"
+    },
+    "behaviour": {
+      "label": "该休息的时候",
+      "title": "等你忙完，<br>再叫你去休息。",
+      "copy": "正打字、或者开着全屏，突然弹出个窗口很烦，多数人直接跳过。所以这种时候停琴先不动，等你停下来再说。",
+      "waitTitle": "会等，但有上限。",
+      "waitBody": "打字时最多等 30 秒，全屏最多等一小时。等完再出来，休息还是完整的五分钟。",
+      "pauseTitle": "人离开，它就暂停。",
+      "pauseBody": "离开键盘、锁屏、开专注模式，或者用着排除名单里的应用，倒计时都会暂停。菜单栏里会写明是哪一个。",
+      "strictTitle": "严格模式：中间没有退路。",
+      "strictBody": "不能推迟、不能跳过，窗口也关不掉。偶尔需要硬撑一天的时候开，平时不用。",
+      "popoverAlt": "菜单栏弹窗：下一次休息的倒计时、刻度尺、「现在休息」、「暂停 30 分钟」和「设置」",
+      "popoverCaption": "从菜单栏点开的弹窗。",
+      "popoverAltDark": "同一张弹窗的暗色外观"
+    },
+    "screens": {
+      "label": "界面",
+      "title": "剩下的，<br>都在设置里。",
+      "copy": "一共四页。时间安排和例外在一页，休息时的颜色在另一页。",
+      "shots": [
+        {
+          "file": "settings-schedule",
+          "alt": "日程设置：休息时长、严格模式、休息健康度、跳过时段与应用排除",
+          "caption": "日程",
+          "narrow": false
+        },
+        {
+          "file": "settings-appearance",
+          "alt": "外观设置：主题、休息窗底色与不透明度、提示音",
+          "caption": "外观",
+          "narrow": false
+        },
+        {
+          "file": "settings-general",
+          "alt": "通用设置：登录时启动、语言、菜单栏样式，以及什么时候自动暂停",
+          "caption": "通用"
+        },
+        {
+          "file": "break-long",
+          "alt": "长休息窗：一个标题、一句话、更长的细线和十五分钟",
+          "caption": "长休息"
+        }
+      ]
+    },
+    "install": {
+      "label": "安装",
+      "title": "一条命令，<br>或者一个安装包。",
+      "copy": "每个平台只有一个可执行文件，不装别的，也不用注册账号。",
+      "platforms": [
+        {
+          "id": "macos",
+          "name": "macOS",
+          "detail": "通用二进制 · macOS 13 及以上",
+          "action": "下载 .dmg"
+        },
+        {
+          "id": "windows",
+          "name": "Windows",
+          "detail": "x64 或 ARM64 · 安装器或便携包",
+          "action": "下载 .exe"
+        },
+        {
+          "id": "linux",
+          "name": "Linux",
+          "detail": ".deb · .rpm · tar.gz",
+          "action": "下载 .deb"
+        }
+      ],
+      "brewLabel": "Homebrew",
+      "brew": "brew tap gythialy/tap && brew trust gythialy/tap && brew install --cask fermata",
+      "copyLabel": "复制安装命令",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "allReleases": "所有版本",
+      "notes": [
+        "macOS 版是 ad-hoc 签名，没做公证。用 Homebrew 装会自动清掉下载隔离；要是系统还是拦住，右键点一下应用，选「打开」。",
+        "Windows 版没有代码签名，SmartScreen 会问一次：更多信息 → 仍要运行。",
+        "Linux 需要 GTK 3；托盘图标还要 AppIndicator（libayatana-appindicator3）。"
+      ],
+      "upgrade": "以后用 brew upgrade --cask fermata 更新。"
+    },
+    "story": {
+      "title": "名字的来处",
+      "body": "Fermata 是乐谱上的延长记号，一个音停多久，由它说了算。中文名「停琴」出自谢朓的诗：琴放下了，人在凉月里站一会儿。",
+      "quote": "停琴伫凉月，灭烛听归鸿",
+      "source": "谢朓 ·《移病还园示亲属诗》"
+    },
+    "footer": {
+      "label": "页脚",
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/gythialy/fermata"
+        },
+        {
+          "label": "版本发布",
+          "href": "https://github.com/gythialy/fermata/releases"
+        },
+        {
+          "label": "文档",
+          "href": "https://github.com/gythialy/fermata/blob/main/docs/README.md"
+        },
+        {
+          "label": "许可证",
+          "href": "https://github.com/gythialy/fermata/blob/main/LICENSE"
+        }
+      ],
+      "copyright": "MIT © 2026 gythialy"
+    },
+    "metaLabel": "平台与许可"
+  }
+}

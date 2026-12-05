@@ -13,7 +13,10 @@ are in [functional-spec.md](functional-spec.md).
 | NSIS | any recent | The Windows installer, when building off Windows |
 | Xcode | 26+ | `make icons` (`actool` compiles the app icon) |
 | `rsvg-convert` | any recent | `make assets` (`brew install librsvg`) |
+| `ffmpeg` | any recent | `make animation` (`brew install ffmpeg`) |
 | Python + fontTools | 3.11+ | Rebuilding the bundled serif subsets |
+| Node | 20+ | `make landing` and `make landing-check` |
+| Playwright Chromium | current | `make landing-check` only (`npx playwright install chromium`) |
 
 The app needs no cgo, so any machine builds for all three platforms; only the
 tools of a platform sign and package their own artifacts. The MyGo toolchain is
@@ -44,11 +47,15 @@ make test-race    # go test -race ./...
 make vet          # go vet ./...
 make fmt          # gofmt -w .
 make check        # gofmt check, vet, tests — the gate before a commit
+make landing      # regenerate the two landing pages from docs/landing/copy.json
+make landing-check  # stale pages, copy rules and the browser gate
+make e2e          # the end-to-end suite against an e2e build
 make help         # print the targets
 ```
 
-`make check` is the minimum for a commit. The CI-less project relies on it,
-plus the on-device acceptance cases in the functional spec.
+`make check` is the minimum for a commit, and it is exactly what CI runs
+(`.github/workflows/ci.yml`) before a universal build; the on-device acceptance
+cases in the functional spec are still a person's job.
 
 ### Build facts
 
@@ -163,19 +170,27 @@ The break voice uses two OFL families, committed under
 | `lxgw-wenkai-light.ttf` | LXGW WenKai (subsets) | 300 |
 | `lxgw-wenkai-regular.ttf` | LXGW WenKai (subsets) | 400 |
 
-The Noto files are cut down to the characters the catalogs and suggestions can
+Both families are cut down to the characters the catalogs and suggestions can
 draw. Rebuild them after changing either:
 
 ```sh
 python3 tools/fonts/subset.py \
   --spectral-light /path/to/Spectral-Light.ttf \
   --spectral-regular /path/to/Spectral-Regular.ttf \
-  --noto-serif /path/to/NotoSerifCJK.ttc
+  --wenkai-light ~/Library/Fonts/LXGWWenKai-Light.ttf \
+  --wenkai-regular ~/Library/Fonts/LXGWWenKai-Regular.ttf
 ```
+
+The `--noto-serif` collection path still works but the app no longer bundles
+Noto. Add `--landing` to write the smaller woff2 pair the site uses; its
+character set comes from `docs/landing/copy.json`, so a new sentence with a new
+character needs a rebuild, and `verify.mjs` fails when the subset is missing
+rather than letting the page fall back silently.
 
 `internal/fonts` tests that every character in the catalogs and suggestions is
 covered by the shipped fonts; a missing glyph fails the build instead of
-silently falling back.
+silently falling back. [tools/fonts/README.md](../tools/fonts/README.md) has
+the longer note, including why a Kai hand replaced Noto Serif SC.
 
 ## Icons
 
@@ -221,8 +236,9 @@ README shows its own language.
 |---|---|
 | `break-mini.png`, `break-long.png` | The break window, short and long |
 | `settings-general.png`, `settings-schedule.png`, `settings-appearance.png`, `settings-about.png` | The four settings pages |
+| `settings-schedule-time-picker.png` | The Schedule page with the skip-period time picker open |
 | `welcome.png` | First run |
-| `popover.png` | The status popover |
+| `popover.png`, `popover-dark.png` | The status popover, light and dark; the landing page uses the pair to match the page theme |
 
 Each file above exists in both folders. The tests draw fixed suggestions, so a
 re-run only changes an image when a surface changes. These are real renders of
@@ -276,6 +292,52 @@ rising and ends on the field.
 animation` needs it; `make screenshots` and `make check` are unchanged. The
 encode is pinned to one thread and bit-exact output, so an unchanged view gives
 byte-identical files on a re-run.
+
+## Landing page
+
+The project site at <https://gythialy.github.io/fermata/> is served by GitHub
+Pages from `docs/`, and it is generated from one file:
+
+```text
+docs/landing/copy.json              every word, one tree per language
+tools/landing/build.mjs             the only markup; writes the two pages
+tools/landing/lint-copy.mjs         the copy rules, checked
+tools/landing/verify.mjs            L0/L1 and the contract's steps, in Chromium
+docs/design/contract.landing.json   tokens, geometry, roles, 4 stories, 4 flows
+docs/landing-tokens.css             emitted from that contract — never edited
+docs/landing/usage.json             emitted: which copy fields the render read
+```
+
+Rules the tooling enforces, so they are not a matter of memory:
+
+- **One markup, two pages.** `docs/index.html` and `docs/zh/index.html` are
+  output. Hand-editing either one leaves it stale, and `--check` says so.
+- **No hex in the page.** Colours come from `docs/landing-tokens.css`, emitted
+  from the landing contract; `styles.css` names roles only.
+- **One claim, one place.** `lint-copy.mjs` fails on a phrase repeated within a
+  page (8 Han characters, 6 English words), on the Chinese translationese word
+  list, on a number the default rhythm does not produce, and on a copy field
+  that neither language renders.
+- **Paired captures.** The English page reads `docs/images/`, the Chinese page
+  `docs/images/zh-Hans/`; borrowing the other language's screenshot fails.
+
+```sh
+make landing           # node tools/landing/build.mjs
+make landing-check     # --check, lint-copy, then the browser gate
+```
+
+`verify.mjs` serves `docs/` over HTTP and drives both pages, because `file://`
+breaks font loading and the clipboard API. It needs Playwright: install it where
+Node resolves it, or point `PLAYWRIGHT_DIR` at a scratch install — the
+repository has no `node_modules` and should not grow one. `--base URL` re-checks
+an already served copy; `--shots DIR` also writes full-page frames, which
+`docs/design/evidence/` holds locally and git ignores.
+
+The copy and the captures are tied together: `make screenshots` renders the
+images the pages show. A copy change that names a new screen needs both targets,
+and a string changed in the app makes the shots stale. The slice's ledger —
+stories, stages, and the commands already run — is
+[product/landing.md](product/landing.md).
 
 ## GitHub assets
 

@@ -1,0 +1,49 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-05T15:55:00Z" },
+  "title": "Fermata Landing · 2026-12 重设计",
+  "launch": { "view": "canvas", "page": "desktop" },
+  "pages": [
+    { "id": "desktop", "name": "01 Desktop" },
+    { "id": "flow", "name": "02 Flow" }
+  ],
+  "boards": {
+    "Cover.dc.html": {
+      "x": 0, "y": 0, "w": 1140, "h": 880,
+      "title": "这份设计服务谁", "page": "desktop"
+    },
+    "Desktop-EN-Light.dc.html": {
+      "x": 0, "y": 940, "w": 1440, "h": 4200,
+      "title": "Desktop · EN · Light", "page": "desktop", "expand": "fill"
+    },
+    "Desktop-EN-Dark.dc.html": {
+      "x": 1560, "y": 940, "w": 1440, "h": 4200,
+      "title": "Desktop · EN · Dark", "page": "desktop", "expand": "fill"
+    },
+    "Desktop-ZH-Light.dc.html": {
+      "x": 0, "y": 5240, "w": 1440, "h": 4200,
+      "title": "Desktop · 中文 · Light", "page": "desktop", "expand": "fill"
+    },
+    "Desktop-ZH-Dark.dc.html": {
+      "x": 1560, "y": 5240, "w": 1440, "h": 4200,
+      "title": "Desktop · 中文 · Dark", "page": "desktop", "expand": "fill"
+    },
+    "Desktop-ZH-320.dc.html": {
+      "x": 3120, "y": 940, "w": 320, "h": 3600,
+      "title": "Mobile · 中文 · 320", "page": "desktop", "radius": 24
+    },
+    "Flow.dc.html": {
+      "x": 0, "y": 0, "w": 1440, "h": 1400,
+      "title": "4 条场景 / 8 步 / 断言", "page": "flow"
+    }
+  },
+  "order": [
+    "Cover.dc.html",
+    "Desktop-EN-Light.dc.html",
+    "Desktop-EN-Dark.dc.html",
+    "Desktop-ZH-Light.dc.html",
+    "Desktop-ZH-Dark.dc.html",
+    "Desktop-ZH-320.dc.html",
+    "Flow.dc.html"
+  ]
+}

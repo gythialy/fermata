@@ -1,92 +1,39 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <script>
       (function () {
-        var override = null;
         try {
           var stored = localStorage.getItem("color-scheme");
-          if (stored === "light" || stored === "dark") override = stored;
+          if (stored === "light" || stored === "dark") {
+            document.querySelector('meta[name="color-scheme"]').content = stored;
+          }
         } catch (error) {}
-        document.documentElement.dataset.theme =
-          override ||
-          (window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light");
-        var meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) meta.content = override || "light dark";
       })();
     </script>
     <title>Fermata — a break reminder for macOS, Windows and Linux</title>
-    <meta
-      name="description"
-      content="Fermata is a break reminder for macOS, Windows and Linux. Short breaks and long ones arrive on their own schedule, take the screen for a few minutes, and get out of the way. One process, no webview. Free and open source."
-    />
-    <link rel="canonical" href="https://gythialy.github.io/fermata/" />
-    <link
-      rel="alternate"
-      hreflang="en"
-      href="https://gythialy.github.io/fermata/"
-    />
-    <link
-      rel="alternate"
-      hreflang="zh-Hans"
-      href="https://gythialy.github.io/fermata/zh/"
-    />
-    <meta
-      name="theme-color"
-      content="#f6f4ed"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#121513"
-      media="(prefers-color-scheme: dark)"
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Fermata — a break, held" />
-    <meta
-      property="og:description"
-      content="A menu bar and tray break reminder: breaks on their own rhythm, one field per display, strict mode, and no webview, on macOS, Windows and Linux."
-    />
-    <meta property="og:url" content="https://gythialy.github.io/fermata/" />
-    <meta
-      property="og:image"
-      content="https://raw.githubusercontent.com/gythialy/fermata/main/.github/assets/social-preview.png"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <meta name="description" content="A break reminder for macOS, Windows and Linux: 25 minutes of work, 5 away, lengths you can change. No account, no telemetry.">
+    <link rel="canonical" href="https://gythialy.github.io/fermata/">
+    <link rel="alternate" hreflang="en" href="https://gythialy.github.io/fermata/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://gythialy.github.io/fermata/zh/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Fermata — a break reminder for macOS, Windows and Linux">
+    <meta property="og:description" content="A break reminder for macOS, Windows and Linux: 25 minutes of work, 5 away, lengths you can change. No account, no telemetry.">
+    <meta property="og:url" content="https://gythialy.github.io/fermata/">
+    <meta property="og:image" content="https://raw.githubusercontent.com/gythialy/fermata/main/.github/assets/social-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="landing-tokens.css">
+    <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Fermata",
-        "alternateName": "停琴",
-        "applicationCategory": "ProductivityApplication",
-        "operatingSystem": "macOS 13+, Windows 11, Linux",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "license": "https://opensource.org/licenses/MIT",
-        "url": "https://gythialy.github.io/fermata/",
-        "downloadUrl": "https://github.com/gythialy/fermata/releases/latest",
-        "author": { "@type": "Person", "name": "gythialy" }
-      }
-    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <svg
-      class="svg-sprite"
-      width="0"
-      height="0"
-      aria-hidden="true"
-      focusable="false"
-    >
+    <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
       <symbol id="moon" viewBox="0 0 32 32">
         <defs>
           <mask id="moon-cut">
@@ -95,561 +42,256 @@
             <circle cx="19.75" cy="12.8125" r="8.0625" fill="black"></circle>
           </mask>
         </defs>
-        <rect
-          width="32"
-          height="32"
-          fill="currentColor"
-          mask="url(#moon-cut)"
-        ></rect>
-        <circle
-          cx="22.8125"
-          cy="22.1875"
-          r="1.6875"
-          fill="var(--accent)"
-        ></circle>
+        <rect width="32" height="32" fill="currentColor" mask="url(#moon-cut)"></rect>
+        <circle cx="22.8125" cy="22.1875" r="1.6875" fill="var(--accent)"></circle>
       </symbol>
-      <symbol
-        id="sun"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
+      <symbol id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="12" cy="12" r="4"></circle>
-        <path
-          d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"
-        ></path>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
       </symbol>
-      <symbol
-        id="arrow"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-      >
+      <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <path d="M5 12h14M13 6l6 6-6 6"></path>
       </symbol>
-      <symbol
-        id="clock"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
+      <symbol id="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M12 7v5l3 2"></path>
       </symbol>
-      <symbol
-        id="pause"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
+      <symbol id="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M8 5v14M16 5v14"></path>
       </symbol>
-      <symbol
-        id="lock"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
+      <symbol id="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <rect x="5" y="10" width="14" height="10" rx="2"></rect>
         <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
       </symbol>
-      <symbol
-        id="copy"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
+      <symbol id="copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <rect x="8" y="8" width="11" height="11" rx="2"></rect>
-        <path
-          d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
-        ></path>
+        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
       </symbol>
-      <symbol
-        id="check"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-      >
+      <symbol id="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <path d="m5 12 4 4L19 6"></path>
       </symbol>
     </svg>
 
     <header class="site-header">
       <div class="container nav">
-        <a class="brand" href="./" aria-label="Fermata home">
-          <svg
-            class="brand-mark"
-            viewBox="0 0 32 32"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <use href="#moon"></use>
-          </svg>
-          <span class="brand-name">Fermata</span
-          ><span class="brand-cn">停琴</span>
+        <a class="brand" href="./" aria-label="Fermata">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#moon"></use></svg>
+          <span class="brand-name">Fermata</span><span class="brand-cn">停琴</span>
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a class="nav-link" href="#rhythm">How it works</a>
           <a class="nav-link" href="#screens">Screens</a>
           <a class="nav-link" href="#install">Install</a>
-          <a class="nav-language" href="zh/" hreflang="zh-Hans" lang="zh-Hans"
-            >中文</a
-          >
+          <a class="nav-language" href="zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
         </nav>
         <div class="nav-actions">
-          <button
-            type="button"
-            class="icon-button theme"
-            data-theme-toggle
-            data-label-dark="Switch to the dark theme"
-            data-label-light="Switch to the light theme"
-            aria-label="Switch to the dark theme"
-            aria-pressed="false"
-          >
-            <svg
-              class="sun"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <use href="#sun"></use>
-            </svg>
-            <svg
-              class="moon"
-              width="18"
-              height="18"
-              viewBox="0 0 32 32"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <use href="#moon"></use>
-            </svg>
+          <button type="button" class="icon-button theme" id="theme-toggle"
+            data-label-dark="Switch to the dark theme" data-label-light="Switch to the light theme"
+            aria-label="Switch to the dark theme" aria-pressed="false">
+            <svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sun"></use></svg>
+            <svg class="moon" width="18" height="18" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#moon"></use></svg>
           </button>
         </div>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="container hero" aria-labelledby="hero-title">
+      <section class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">A break reminder for desktop</p>
-          <h1 class="display" id="hero-title">
-            A break,<br />held<span class="dot">.</span>
-          </h1>
-          <p class="lede">
-            Fermata keeps your rhythm, takes the screen when it is time to
-            pause, and gets out of the way when the break is done.
-          </p>
+          <p class="eyebrow">Break reminder for the desktop</p>
+          <h1 class="display" id="hero-title">A break,<br>held.</h1>
+          <p class="lede">Fermata counts the minutes, covers the display when the break is due, and hands back the time you were going to skip.</p>
           <div class="hero-actions">
-            <a
-              class="button-primary"
-              href="https://github.com/gythialy/fermata/releases/latest"
-              >Download Fermata
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <use href="#arrow"></use></svg
-            ></a>
-            <a class="button-text" href="#rhythm">See how it works</a>
+            <a class="button-primary" href="https://github.com/gythialy/fermata/releases/latest">Download for macOS
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow"></use></svg>
+            </a>
+            <a class="button-text" href="#rhythm">Read the timing rules</a>
           </div>
-          <ul class="hero-meta" aria-label="Platforms and license">
-            <li>macOS 13+</li>
-            <li>Windows 11</li>
-            <li>Linux</li>
-            <li>Free and open source</li>
-          </ul>
+          <ul class="hero-meta" aria-label="Platforms and licence"><li>macOS 13+</li><li>Windows 11</li><li>Linux</li><li>MIT licence</li></ul>
         </div>
         <figure class="hero-figure">
           <div class="hero-frame">
-            <img
-              src="images/break-mini.png"
-              width="2400"
-              height="1600"
-              loading="eager"
-              fetchpriority="high"
-              alt="Fermata mini break window with a crescent moon, a short suggestion, progress line and countdown"
-            />
+            <img id="hero-shot" src="images/break-mini.png" data-shot="break-mini"
+              width="2400" height="1600" loading="eager" fetchpriority="high" decoding="async"
+              alt="The mini break window: a deep pine field, a crescent moon, one line of text, a hairline and the countdown">
           </div>
-          <figcaption class="hero-caption">
-            <span>The break window, drawn by Fermata.</span
-            ><span>One field. One suggestion. One exit.</span>
-          </figcaption>
+          <figcaption>A mini break, five minutes before it ends.</figcaption>
         </figure>
       </section>
 
       <section class="rhythm" id="rhythm" aria-labelledby="rhythm-title">
-        <div class="container">
-          <div>
-            <p class="section-label">The rhythm</p>
-            <h2 class="headline" id="rhythm-title">
-              Work. Pause.<br />Come back clearer.
-            </h2>
-            <p class="section-copy">
-              A familiar Pomodoro rhythm, ready from the first launch: four
-              cycles of 25 minutes of work and a 5-minute break, followed by a
-              15-minute long break.
-            </p>
+        <div class="container rhythm-grid">
+          <div class="rhythm-copy">
+            <p class="section-label">The default rhythm</p>
+            <h2 class="headline" id="rhythm-title">Twenty-five on,<br>five off.</h2>
+            <p class="section-copy">Pomodoro's default, and the one Fermata opens with. Every number is editable in Schedule: how long a break runs, how many short breaks come before a long one, and how long that long one runs.</p>
           </div>
-          <div
-            class="timeline"
-            role="img"
-            aria-label="Four cycles of 25 minutes work and 5 minutes break, followed by a 15 minute long break"
-          >
-            <div class="timeline-grid">
-              <div class="cycle">
-                <div class="cycle-bar">
-                  <div class="work-block">
-                    <strong>25</strong><span>Work</span>
-                  </div>
-                  <div class="break-block">
-                    <strong>5</strong><span>Break</span>
-                  </div>
-                </div>
-              </div>
-              <div class="cycle">
-                <div class="cycle-bar">
-                  <div class="work-block">
-                    <strong>25</strong><span>Work</span>
-                  </div>
-                  <div class="break-block">
-                    <strong>5</strong><span>Break</span>
-                  </div>
-                </div>
-              </div>
-              <div class="cycle">
-                <div class="cycle-bar">
-                  <div class="work-block">
-                    <strong>25</strong><span>Work</span>
-                  </div>
-                  <div class="break-block">
-                    <strong>5</strong><span>Break</span>
-                  </div>
-                </div>
-              </div>
-              <div class="cycle">
-                <div class="cycle-bar">
-                  <div class="work-block">
-                    <strong>25</strong><span>Work</span>
-                  </div>
-                  <div class="break-block">
-                    <strong>5</strong><span>Break</span>
-                  </div>
-                </div>
-              </div>
+          <div class="timeline" id="rhythm-timeline" role="img" aria-label="Five 25-minute work blocks, each of the first four followed by a 5-minute break, and a 15-minute long break after the last one">
+            <p class="rhythm-legend">25 min work ×5 · 5 min break ×4 · 15 min long break = 160 minutes</p>
+            <div class="rhythm-bar" aria-hidden="true">
+              <span class="rhythm-seg rhythm-work" style="--min: 25"></span>
+              <span class="rhythm-seg rhythm-break" style="--min: 5"></span>
+              <span class="rhythm-seg rhythm-work" style="--min: 25"></span>
+              <span class="rhythm-seg rhythm-break" style="--min: 5"></span>
+              <span class="rhythm-seg rhythm-work" style="--min: 25"></span>
+              <span class="rhythm-seg rhythm-break" style="--min: 5"></span>
+              <span class="rhythm-seg rhythm-work" style="--min: 25"></span>
+              <span class="rhythm-seg rhythm-break" style="--min: 5"></span>
+              <span class="rhythm-seg rhythm-work" style="--min: 25"></span>
+              <span class="rhythm-seg rhythm-long" style="--min: 15"></span>
             </div>
-            <div class="long-bar">
-              <strong>15 min</strong
-              ><span>Long break after every four mini breaks</span>
-            </div>
-            <p class="timeline-note">
-              The default rhythm, ready from the first launch.
-            </p>
+            <p class="timeline-total">One cycle, from the first work block to the end of the long break.</p>
           </div>
         </div>
       </section>
 
-      <section
-        class="section section-rule"
-        id="behaviour"
-        aria-labelledby="behaviour-title"
-      >
-        <div class="container behaviour">
-          <div>
-            <p class="section-label">Built around your attention</p>
-            <h2 class="headline" id="behaviour-title">
-              Quiet when it can.<br />Firm when it should.
-            </h2>
-            <p class="section-copy">
-              Fermata does not interrupt blindly. It waits for a natural
-              opening, pauses when you are away, and can lock the break when you
-              ask it to.
-            </p>
+      <section class="section behaviour" id="behaviour" aria-labelledby="behaviour-title">
+        <div class="container behaviour-grid">
+          <div class="behaviour-copy">
+            <p class="section-label">When a break is due</p>
+            <h2 class="headline" id="behaviour-title">It waits for a gap.<br>It does not ask twice.</h2>
+            <p class="section-copy">A break that interrupts a sentence gets skipped. Fermata holds the break while you are typing or in a fullscreen app, and only then takes the screen.</p>
             <figure class="popover-figure">
-              <div class="popover-frame">
-                <img
-                  src="images/popover.png"
-                  width="640"
-                  height="720"
-                  loading="lazy"
-                  alt="Fermata status popover showing the next break countdown and quick actions"
-                />
+              <div class="popover-frame theme-pair">
+                <img class="only-light" src="images/popover.png" data-shot="popover" width="640" height="720"
+                  loading="lazy" decoding="async" alt="The menu bar popover: next break countdown, the ruler, Take a break now, Pause 30 minutes and Settings">
+                <img class="only-dark" src="images/popover-dark.png" data-shot="popover-dark" width="640" height="720"
+                  loading="lazy" decoding="async" alt="The same popover in the dark theme">
               </div>
-              <figcaption class="popover-caption">
-                <strong>One click away.</strong
-                ><span
-                  >The next break and quick actions, without opening
-                  Settings.</span
-                >
-              </figcaption>
+              <figcaption>The popover, from the menu bar.</figcaption>
             </figure>
           </div>
-          <div>
-            <div class="behaviour-list">
-              <article class="behaviour-row">
-                <div class="behaviour-icon">
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <use href="#clock"></use>
-                  </svg>
+          <div class="behaviour-list">
+                <div class="behaviour-row">
+                  <div class="behaviour-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#clock"></use></svg>
+                  </div>
+                  <div>
+                    <h3>Holds the break, within limits.</h3>
+                    <p>Typing holds it for up to 30 seconds. A fullscreen app holds it for up to an hour. The break itself is never shortened: when it starts, you get all five minutes.</p>
+                  </div>
                 </div>
-                <div>
-                  <h3>It waits for the right moment.</h3>
-                  <p>
-                    A fullscreen app can hold a break for up to an hour. Typing
-                    can hold it for 30 seconds. When it starts, you still get
-                    the full break.
-                  </p>
+                <div class="behaviour-row">
+                  <div class="behaviour-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pause"></use></svg>
+                  </div>
+                  <div>
+                    <h3>Pauses when you are not there.</h3>
+                    <p>Leaving the keyboard, locking the screen, turning on Focus, or opening an excluded app all pause the countdown. The menu shows which one is holding it.</p>
+                  </div>
                 </div>
-              </article>
-              <article class="behaviour-row">
-                <div class="behaviour-icon">
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <use href="#pause"></use>
-                  </svg>
+                <div class="behaviour-row">
+                  <div class="behaviour-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#lock"></use></svg>
+                  </div>
+                  <div>
+                    <h3>Strict mode has no exit.</h3>
+                    <p>No postpone, no skip, no closing the window. Useful once, on a day you keep negotiating with yourself; leave it off otherwise.</p>
+                  </div>
                 </div>
-                <div>
-                  <h3>Pause without leaving your flow.</h3>
-                  <p>
-                    Pause for 30 minutes, until morning, or indefinitely.
-                    Fermata also pauses when you are away, in Focus, on a locked
-                    screen, or using an excluded app.
-                  </p>
-                </div>
-              </article>
-              <article class="behaviour-row">
-                <div class="behaviour-icon">
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <use href="#lock"></use>
-                  </svg>
-                </div>
-                <div>
-                  <h3>Strict mode, when you mean it.</h3>
-                  <p>
-                    No postponing, skipping, closing, or quitting until the
-                    break ends. A locked screen still lets the break finish.
-                  </p>
-                </div>
-              </article>
-            </div>
           </div>
         </div>
       </section>
 
-      <section
-        class="section section-rule screens"
-        id="screens"
-        aria-labelledby="screens-title"
-      >
+      <section class="section screens" id="screens" aria-labelledby="screens-title">
         <div class="container">
           <div class="screens-head">
             <div>
-              <p class="section-label">Around the app</p>
-              <h2 class="headline" id="screens-title">
-                The same calm,<br />from menu bar to settings.
-              </h2>
+              <p class="section-label">Inside the app</p>
+              <h2 class="headline" id="screens-title">Everything else is<br>one settings window.</h2>
             </div>
-            <p class="section-copy">
-              A small status popover for the moment. Full settings for
-              everything else. No dashboard to babysit.
-            </p>
+            <p class="section-copy">Four pages are enough. Timing and exceptions on one, the field's colour on another.</p>
           </div>
-          <div class="gallery">
+          <div class="gallery" id="gallery-shots">
             <figure class="shot">
               <div class="shot-frame">
-                <img
-                  src="images/settings-schedule.png"
-                  width="1600"
-                  height="2400"
-                  loading="lazy"
-                  alt="Schedule settings with mini and long break controls, strict mode, break health and exceptions"
-                />
+                <img src="images/settings-schedule.png" data-shot="settings-schedule"
+                  width="1600" height="2400" loading="lazy" decoding="async"
+                  alt="Schedule settings: break lengths, strict mode, break health, skip periods and app exclusions">
               </div>
-              <figcaption>
-                <span>Schedule: timing, strict mode and exceptions.</span
-                ><span>01</span>
-              </figcaption>
+              <figcaption><span>Schedule</span><span class="shot-index">01</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
-                <img
-                  src="images/settings-appearance.png"
-                  width="1600"
-                  height="1440"
-                  loading="lazy"
-                  alt="Appearance settings with theme, break window opacity and field colours"
-                />
+                <img src="images/settings-appearance.png" data-shot="settings-appearance"
+                  width="1600" height="1440" loading="lazy" decoding="async"
+                  alt="Appearance settings: theme, break field colour and opacity, sounds">
               </div>
-              <figcaption>
-                <span>Appearance: make the field yours.</span><span>02</span>
-              </figcaption>
+              <figcaption><span>Appearance</span><span class="shot-index">02</span></figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="images/settings-general.png" data-shot="settings-general"
+                  width="1600" height="1440" loading="lazy" decoding="async"
+                  alt="General settings: start at login, language, menu bar style and the presence pauses">
+              </div>
+              <figcaption><span>General</span><span class="shot-index">03</span></figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="images/break-long.png" data-shot="break-long"
+                  width="2400" height="1600" loading="lazy" decoding="async"
+                  alt="The long break window: a title, a sentence, a longer hairline and fifteen minutes">
+              </div>
+              <figcaption><span>A long break</span><span class="shot-index">04</span></figcaption>
             </figure>
           </div>
         </div>
       </section>
 
-      <section
-        class="section install"
-        id="install"
-        aria-labelledby="install-title"
-      >
+      <section class="section install" id="install" aria-labelledby="install-title">
         <div class="container install-grid">
           <div>
             <p class="section-label">Install</p>
-            <h2 class="headline" id="install-title">
-              One small app.<br />Three desktops.
-            </h2>
-            <p class="section-copy">
-              Homebrew or a disk image on macOS, an installer or portable zip on
-              Windows, and familiar packages on Linux.
-            </p>
+            <h2 class="headline" id="install-title">One command,<br>or one disk image.</h2>
+            <p class="section-copy">The app is a single binary per platform. Nothing else is installed, and no account is created.</p>
             <div class="platform-list">
-              <div class="platform-row">
-                <strong>macOS</strong
-                ><span>Universal binary · Homebrew or .dmg</span
-                ><a
-                  href="https://github.com/gythialy/fermata/releases/latest"
-                  aria-label="Download Fermata for macOS"
-                  >Download</a
-                >
-              </div>
-              <div class="platform-row">
-                <strong>Windows</strong
-                ><span>x64 or ARM64 · Installer or portable zip</span
-                ><a
-                  href="https://github.com/gythialy/fermata/releases/latest"
-                  aria-label="Download Fermata for Windows"
-                  >Download</a
-                >
-              </div>
-              <div class="platform-row">
-                <strong>Linux</strong
-                ><span>.deb · .rpm · tarball · PKGBUILD</span
-                ><a
-                  href="https://github.com/gythialy/fermata/releases/latest"
-                  aria-label="Download Fermata for Linux"
-                  >Download</a
-                >
-              </div>
+              <a class="platform-row" id="platform-macos" href="https://github.com/gythialy/fermata/releases/latest">
+                <span class="platform-name">macOS</span>
+                <span class="platform-detail">Universal binary · macOS 13 and later</span>
+                <span class="platform-action">Download .dmg</span>
+              </a>
+              <a class="platform-row" id="platform-windows" href="https://github.com/gythialy/fermata/releases/latest">
+                <span class="platform-name">Windows</span>
+                <span class="platform-detail">x64 or ARM64 · installer or portable zip</span>
+                <span class="platform-action">Download .exe</span>
+              </a>
+              <a class="platform-row" id="platform-linux" href="https://github.com/gythialy/fermata/releases/latest">
+                <span class="platform-name">Linux</span>
+                <span class="platform-detail">.deb · .rpm · tarball</span>
+                <span class="platform-action">Download .deb</span>
+              </a>
             </div>
           </div>
           <div class="install-panel">
-            <p class="install-platform">macOS · Homebrew</p>
+            <p class="install-platform">Homebrew</p>
             <div class="install-command">
-              <pre
-                id="brew-command"
-                tabindex="0"
-                role="region"
-                aria-label="macOS Homebrew installation command"
-              ><code>brew tap gythialy/tap &amp;&amp; brew trust gythialy/tap &amp;&amp; brew install --cask fermata</code></pre>
-              <div class="copy-control">
-                <button
-                  type="button"
-                  class="copy-button"
-                  command="--copy"
-                  commandfor="brew-command"
-                  data-copied-label="Copied"
-                  data-copy-failed-label="Copy failed"
-                  aria-label="Copy the install command"
-                >
-                  <svg
-                    class="copy-icon"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <use href="#copy"></use>
-                  </svg>
-                  <svg
-                    class="check-icon"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <use href="#check"></use>
-                  </svg>
-                </button>
-                <span
-                  class="copy-status"
-                  role="status"
-                  aria-atomic="true"
-                ></span>
-              </div>
+              <pre id="brew-command" tabindex="0" role="region" aria-label="Homebrew"><code>brew tap gythialy/tap &amp;&amp; brew trust gythialy/tap &amp;&amp; brew install --cask fermata</code></pre>
+              <button type="button" class="copy-button" id="copy-button"
+                data-copied-label="Copied" data-copy-failed-label="Copy failed"
+                aria-label="Copy the install command">
+                <svg class="copy-icon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#copy"></use></svg>
+                <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#check"></use></svg>
+              </button>
+              <span class="copy-status" id="copy-status" role="status" aria-atomic="true"></span>
             </div>
-            <div class="install-links">
-              <a href="https://github.com/gythialy/fermata/releases/latest"
-                >Download the .dmg</a
-              ><a href="https://github.com/gythialy/fermata/releases"
-                >All releases</a
-              >
-            </div>
-            <p class="install-note">
-              macOS builds are ad-hoc signed and not notarized. Windows builds
-              are not signed yet, so SmartScreen may ask once. Linux needs GTK 3
-              and AppIndicator.
-            </p>
+            <ul class="install-notes"><li>macOS builds are ad-hoc signed and not notarized. The Homebrew cask clears the download quarantine; if macOS still blocks the first launch, right-click the app and choose Open.</li><li>Windows builds are not code signed, so SmartScreen asks once: More info → Run anyway.</li><li>Linux needs GTK 3, and AppIndicator (libayatana-appindicator3) for the tray icon.</li></ul>
+            <p class="install-note">Then update with brew upgrade --cask fermata.</p>
+            <p class="install-links"><a href="https://github.com/gythialy/fermata/releases">All releases</a></p>
           </div>
         </div>
       </section>
 
-      <section
-        class="story section-rule"
-        id="story"
-        aria-labelledby="story-title"
-      >
+      <section class="story" aria-labelledby="story-title">
         <div class="container story-grid">
-          <svg
-            class="story-mark"
-            viewBox="0 0 32 32"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <use href="#moon"></use>
-          </svg>
+          <svg class="story-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#moon"></use></svg>
           <div>
-            <h2 id="story-title">A note held longer.</h2>
-            <p>
-              Fermata is the musical sign that holds a note past its written
-              value. The Chinese name 停琴 comes from a line by Xie Tiao: the
-              qin is set down, and a person stands in the cool moonlight.
-            </p>
+            <h2 id="story-title">Why the name</h2>
+            <p>A fermata is the sign in a score that holds a note past its written length. The Chinese name 停琴 comes from a line by Xie Tiao: the qin is set down, and a person stands in the cool moonlight for a while.</p>
           </div>
           <blockquote>
             <p>「停琴伫凉月，灭烛听归鸿」</p>
-            <span>Xie Tiao · 谢朓 《移病还园示亲属诗》</span>
+            <cite>Xie Tiao · 谢朓 · 《移病还园示亲属诗》</cite>
           </blockquote>
         </div>
       </section>
@@ -657,23 +299,8 @@
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <nav class="footer-links" aria-label="Footer">
-          <a href="https://github.com/gythialy/fermata">GitHub</a
-          ><a href="https://github.com/gythialy/fermata/releases">Releases</a
-          ><a
-            href="https://github.com/gythialy/fermata/blob/main/docs/README.md"
-            >Documentation</a
-          ><a href="https://github.com/gythialy/fermata/blob/main/LICENSE"
-            >License</a
-          >
-        </nav>
-        <p class="footer-copyright">
-          MIT © 2026 gythialy · Made with
-          <a class="footer-credit" href="https://go.dev/">Go</a> and
-          <a class="footer-credit" href="https://github.com/egoist/mygo"
-            >MyGo</a
-          >
-        </p>
+        <nav class="footer-links" aria-label="Footer"><a href="https://github.com/gythialy/fermata">GitHub</a><a href="https://github.com/gythialy/fermata/releases">Releases</a><a href="https://github.com/gythialy/fermata/blob/main/docs/README.md">Documentation</a><a href="https://github.com/gythialy/fermata/blob/main/LICENSE">Licence</a></nav>
+        <p class="footer-copyright">MIT © 2026 gythialy</p>
       </div>
     </footer>
   </body>

@@ -11,6 +11,8 @@
 #   make run      run from source
 #   make icons    redraw the app and menu bar icons (needs Xcode)
 #   make screenshots  render the README screenshots into docs/images
+#   make landing      render the landing pages from docs/landing/copy.json
+#   make landing-check  landing: stale pages, copy rules and the browser gate
 #   make animation  render the README's loop and the landing page's video (needs ffmpeg)
 #   make assets   redraw the GitHub banner and social preview (needs librsvg)
 
@@ -23,7 +25,7 @@ SIGN    ?= -
 VERSION := $(shell python3 -c 'import json;print(json.load(open("mygo.json"))["version"])' 2>/dev/null || echo 0.0.0)
 WINDOWS_ARCHES := amd64 arm64
 
-.PHONY: all build app dmg build-linux build-windows build-all e2e run test test-race vet fmt fmt-check check icons screenshots animation assets clean help
+.PHONY: all build app dmg build-linux build-windows build-all e2e run test test-race vet fmt fmt-check check icons screenshots animation assets landing landing-check clean help
 
 all: check build
 
@@ -79,6 +81,14 @@ icons:
 
 screenshots:
 	$(GO) test -tags screenshots -run TestScreenshots ./internal/breakwin ./internal/prefs ./internal/welcome ./internal/popover
+
+landing:
+	node tools/landing/build.mjs
+
+landing-check:
+	node tools/landing/build.mjs --check
+	node tools/landing/lint-copy.mjs
+	node tools/landing/verify.mjs
 
 animation:
 	$(GO) test -tags screenshots -run TestAnimation ./internal/breakwin

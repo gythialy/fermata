@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "c_d5402c65ef",
+      "anchor": "{\"kind\":\"element\",\"page\":\"desktop\",\"board\":\"Desktop-EN-Dark.dc.html\",\"tid\":0,\"path\":[0],\"fx\":0.6970000000000001,\"fy\":0.009000000000000001,\"rect\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":4480},\"tag\":\"img\",\"text\":\"Fermata landing page, English, dark theme\"}",
+      "label": "Desktop · EN · Dark › img \"Fermata landing page, English…\"",
+      "location": {
+        "kind": "element",
+        "page": "desktop",
+        "artboard": "Desktop-EN-Dark.dc.html",
+        "element": "Desktop-EN-Dark.dc.html#0:0",
+        "pageName": "01 Desktop"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-05T16:15:23.977Z",
+      "updatedAt": "2026-12-05T16:22:03.502Z",
+      "messages": [
+        {
+          "id": "m_c10a8708f4",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "中文文案不要直接翻译",
+          "at": "2026-12-05T16:15:23.977Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_4682ce7aaf",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "整页中文重写了，不是逐句对着英文改。典型几处：hero 改成「它替你数着时间。到点就盖住整块屏幕，让你非停不可。那些本来会跳过的休息，就这样留了下来。」；install 改成「每个平台就一个可执行文件。不装别的，也不用注册账号。」；screens 改成「一共四页。时间安排和例外在一页，休息时的颜色在另一页。」段落顺序也按中文读法调了，不再跟英文一句对一句。另外在 lint-copy.mjs 里加了「英文句尾模板」检测（都能改 / 就够 / 不再…别 / 把…还给你 / 也算在内），以后这类句式会直接红。",
+          "at": "2026-12-05T16:22:03.502Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T16:15:23.995Z",
+        "deliveredAt": "2026-12-05T16:15:25.528Z",
+        "via": "hook",
+        "repliedAt": "2026-12-05T16:22:03.502Z"
+      },
+      "resolvedAt": "2026-12-05T16:22:03.502Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_282d7e8e6a",
+      "anchor": "{\"kind\":\"element\",\"page\":\"desktop\",\"board\":\"Desktop-EN-Dark.dc.html\",\"tid\":0,\"path\":[0],\"fx\":0.267,\"fy\":0.09,\"rect\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":4480},\"tag\":\"img\",\"text\":\"Fermata landing page, English, dark theme\"}",
+      "label": "Desktop · EN · Dark › img \"Fermata landing page, English…\"",
+      "location": {
+        "kind": "element",
+        "page": "desktop",
+        "artboard": "Desktop-EN-Dark.dc.html",
+        "element": "Desktop-EN-Dark.dc.html#0:0",
+        "pageName": "01 Desktop"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-05T16:15:59.470Z",
+      "updatedAt": "2026-12-05T16:22:10.482Z",
+      "messages": [
+        {
+          "id": "m_862a6486ec",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "这个文案，一点也不通顺",
+          "at": "2026-12-05T16:15:59.470Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_cf22dbf9c5",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "重写后逐条读过的句子：「做二十五分钟，歇五分钟。」「写到一半被打断，多半会被跳过。所以打字的时候、或者正用着全屏应用，它会先按着不动，等你停手。」「等归等，休息不缩水：一开始就是完整五分钟。」之前那版「四页就够」「不再装别的东西」确实是硬译。顺带查出一个真错误：节奏图例原本写「25 分钟工作 ×4」，但一轮里是五段工作、四次休息（4×(25+5)+25+15=160），现在图例和比例条都由 verify 断言对齐（段数与总分钟数不符即红，负例验过）。",
+          "at": "2026-12-05T16:22:10.482Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T16:15:59.482Z",
+        "deliveredAt": "2026-12-05T16:16:01.001Z",
+        "via": "hook",
+        "repliedAt": "2026-12-05T16:22:10.482Z"
+      },
+      "resolvedAt": "2026-12-05T16:22:10.482Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_edb2c746d0",
+      "anchor": "{\"kind\":\"element\",\"page\":\"desktop\",\"board\":\"Desktop-EN-Dark.dc.html\",\"tid\":0,\"path\":[0],\"fx\":0.701,\"fy\":0.008,\"rect\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":4464},\"tag\":\"img\",\"text\":\"Fermata landing page, English, dark theme\"}",
+      "label": "Desktop · EN · Dark › img \"Fermata landing page, English…\"",
+      "location": {
+        "kind": "element",
+        "page": "desktop",
+        "artboard": "Desktop-EN-Dark.dc.html",
+        "element": "Desktop-EN-Dark.dc.html#0:0",
+        "pageName": "01 Desktop"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-05T16:24:29.058Z",
+      "updatedAt": "2026-12-05T16:31:56.890Z",
+      "messages": [
+        {
+          "id": "m_b5216d1d4c",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "什么叫“怎么休息”，不是应该是“如何工作”？",
+          "at": "2026-12-05T16:24:29.058Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_46cbcdeec1",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "你说得对，「怎么休息」是读错了原文。英文 How it works 指的是这个应用怎么运转，不是叫人怎么休息，导航却指到了「休息」这件事上。现在改成「怎么用」，指向默认节奏那一段（工作 25 分钟、休息 5 分钟）。",
+          "at": "2026-12-05T16:31:56.890Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T16:24:29.075Z",
+        "deliveredAt": "2026-12-05T16:24:30.602Z",
+        "via": "hook",
+        "repliedAt": "2026-12-05T16:31:56.890Z"
+      },
+      "resolvedAt": "2026-12-05T16:31:56.890Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_f34c2f7f3a",
+      "anchor": "{\"kind\":\"element\",\"page\":\"desktop\",\"board\":\"Desktop-EN-Dark.dc.html\",\"tid\":0,\"path\":[0],\"fx\":0.258,\"fy\":0.09,\"rect\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":4464},\"tag\":\"img\",\"text\":\"Fermata landing page, English, dark theme\"}",
+      "label": "Desktop · EN · Dark › img \"Fermata landing page, English…\"",
+      "location": {
+        "kind": "element",
+        "page": "desktop",
+        "artboard": "Desktop-EN-Dark.dc.html",
+        "element": "Desktop-EN-Dark.dc.html#0:0",
+        "pageName": "01 Desktop"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-05T16:24:58.774Z",
+      "updatedAt": "2026-12-05T16:32:03.612Z",
+      "messages": [
+        {
+          "id": "m_2195550ba8",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "重新说人话",
+          "at": "2026-12-05T16:24:58.774Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_43d334354d",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "按照中文习惯，不要写这种英翻中的",
+          "at": "2026-12-05T16:26:29.467Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_fec0b63f79",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "上一版还是英文的骨架套中文词，这次按中文的说法重写了。几处对比：hero「到点提醒，不让你硬撑。」正文「停琴替你计时。工作够一段就把屏幕盖住，休息完自动退开。平时总被跳过的那些休息，这次躲不过去。」行为段「正打字、或者开着全屏，突然弹出个窗口很烦，多数人直接跳过。所以这种时候停琴先不动，等你停下来再说。」图例也不再写 ×5，改成「工作 25 分钟，做五段；中间各休 5 分钟，四次」。另外修了一个假通过：图例换措辞后，段数断言原本会静默跳过，现在读不到数字就报错，中英文数字都认，正反两个方向都验过。",
+          "at": "2026-12-05T16:32:03.612Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T16:26:29.483Z",
+        "deliveredAt": "2026-12-05T16:26:30.997Z",
+        "via": "hook",
+        "repliedAt": "2026-12-05T16:32:03.612Z"
+      },
+      "resolvedAt": "2026-12-05T16:32:03.612Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    }
+  ]
+}

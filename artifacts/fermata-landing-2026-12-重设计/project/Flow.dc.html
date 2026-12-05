@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>Landing · 每一条场景步骤与它的断言</title>
+<script src="./support.js"></script>
+<style>
+  body { margin: 0; background: #F6F4ED; color: #171A17; font: 14px/22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 56px 56px 72px; }
+  h1 { margin: 0; font: 400 34px/42px Georgia, "Songti SC", serif; letter-spacing: -.01em; }
+  .sub { margin: 12px 0 0; max-width: 76ch; color: #3F453E; }
+  h2 { margin: 44px 0 0; padding-top: 20px; border-top: 1px solid #D6D4CA; font-size: 17px; font-weight: 600; }
+  h2 span { margin-left: 10px; font-weight: 400; color: #5D635B; font-size: 13px; letter-spacing: .02em; }
+  table { width: 100%; margin-top: 14px; border-collapse: collapse; }
+  th { text-align: left; padding: 0 12px 8px 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5D635B; font-weight: 600; border-bottom: 1px solid #D6D4CA; }
+  td { padding: 12px 12px 12px 0; border-bottom: 1px solid #E4E2D8; vertical-align: top; }
+  td:first-child { width: 54px; color: #5D635B; font-variant-numeric: tabular-nums; }
+  code { font: 12px/19px ui-monospace, "SF Mono", monospace; }
+  .obs { display: block; margin-top: 3px; color: #3F453E; font-size: 12px; line-height: 19px; }
+  .state { color: #5D635B; font-size: 12px; }
+  .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: #D7E3D9; color: #3E5F4E; font-size: 11px; letter-spacing: .02em; }
+  .foot { margin: 40px 0 0; color: #5D635B; font-size: 12px; line-height: 20px; }
+</style>
+</head>
+<body>
+<x-dc>
+<div class="wrap">
+  <h1>Landing · 8 步，4 条场景</h1>
+  <p class="sub">
+    这张表由 <code>docs/design/contract.landing.json</code> 的 <code>flows</code> 生成，每一行都能被
+    <code>node tools/landing/verify.mjs</code> 跑出来。表里没有的步骤，就等于没实现。
+  </p>
+
+  <h2>S1 第一次来访，决定要不要下载 <span>US1</span></h2>
+  <table>
+    <tr><th>步</th><th>动作</th><th>状态</th><th>可观察结果</th><th>断言</th></tr>
+    <tr>
+      <td>S1.1</td><td>任一语言打开页面</td><td class="state">copy-idle → copy-idle</td>
+      <td>标题非空<span class="obs">#hero-title 的文字</span></td>
+      <td><code>landing.hero.statesWhatItIs</code></td>
+    </tr>
+    <tr>
+      <td>S1.2</td><td>看首屏截图</td><td class="state">copy-idle → copy-idle</td>
+      <td>截图来自本语言的目录<span class="obs">#hero-shot 的 src 以 ../images/zh-Hans/ 开头</span></td>
+      <td><code>landing.hero.screenshotMatchesTheLanguage</code></td>
+    </tr>
+  </table>
+
+  <h2>S2 找到这台机器能装的那个包 <span>US2</span></h2>
+  <table>
+    <tr><th>步</th><th>动作</th><th>状态</th><th>可观察结果</th><th>断言</th></tr>
+    <tr>
+      <td>S2.1</td><td>看平台行</td><td class="state">viewport-desktop → viewport-desktop</td>
+      <td>三行都指向 releases/latest<span class="obs">#platform-macos / -windows / -linux 的 href</span></td>
+      <td><code>landing.install.eachPlatformLinksToTheRelease</code></td>
+    </tr>
+    <tr>
+      <td>S2.2</td><td>点复制按钮</td><td class="state">copy-idle → copy-copied</td>
+      <td>状态词出现，剪贴板有那条命令<span class="obs">#copy-status 的文字 = 已复制；data-copied = true</span></td>
+      <td><code>landing.install.copyReportsSuccess</code></td>
+    </tr>
+  </table>
+
+  <h2>S3 装之前先看清一次休息长什么样 <span>US3</span></h2>
+  <table>
+    <tr><th>步</th><th>动作</th><th>状态</th><th>可观察结果</th><th>断言</th></tr>
+    <tr>
+      <td>S3.1</td><td>读节奏那一段</td><td class="state">copy-idle → copy-idle</td>
+      <td>25 / 5 / 15 都在，共 10 段<span class="obs">#rhythm-timeline 的文字与 .rhythm-seg 的段宽</span></td>
+      <td><code>landing.rhythm.statesTheDefaultSchedule</code></td>
+    </tr>
+    <tr>
+      <td>S3.2</td><td>扫界面图库</td><td class="state">copy-idle → copy-idle</td>
+      <td>四张，且都能解码<span class="obs">#gallery-shots .shot 计数</span></td>
+      <td><code>landing.gallery.showsFourRealScreens</code></td>
+    </tr>
+  </table>
+
+  <h2>S4 换语言或换主题，不丢当前位置 <span>US4</span></h2>
+  <table>
+    <tr><th>步</th><th>动作</th><th>状态</th><th>可观察结果</th><th>断言</th></tr>
+    <tr>
+      <td>S4.1</td><td>点语言切换</td><td class="state">lang-en → lang-zh</td>
+      <td>跳到另一语言的同一页并返回 200<span class="obs">.nav-language 的 href 与 hreflang</span></td>
+      <td><code>landing.chrome.languageSwitchKeepsTheSection</code></td>
+    </tr>
+    <tr>
+      <td>S4.2</td><td>点主题按钮</td><td class="state">theme-light → theme-dark</td>
+      <td>aria-pressed 翻转并撑过刷新<span class="obs">#theme-toggle 的 aria-pressed；重载后 html[data-theme]</span></td>
+      <td><code>landing.chrome.themeTogglePersists</code></td>
+    </tr>
+  </table>
+
+  <p class="foot">
+    <span class="badge">58/58</span> 2026-12-05 实测：<code>PLAYWRIGHT_DIR=… make landing-check</code> →
+    58 checks passed。截图与并排证据在 <code>docs/design/evidence/landing/</code>。
+  </p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

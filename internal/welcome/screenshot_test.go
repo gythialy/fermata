@@ -68,7 +68,7 @@ func TestScreenshots(t *testing.T) {
 // line: the Chinese suggestion is shorter than the break window's draw.
 var shotPreviewIdeas = map[string]ideas.Idea{
 	"en":      {Text: "Look out a window until your eyes relax."},
-	"zh-Hans": {Text: "慢慢地眨几次眼。"},
+	"zh-Hans": {Text: "停琴伫凉月，灭烛听归鸿。"},
 }
 
 // useLocale draws the views in locale until the test ends.

@@ -64,6 +64,40 @@ def catalog_text(path: Path) -> list[str]:
     return out
 
 
+LANDING = ROOT / "docs" / "landing" / "copy.json"
+LANDING_FONTS = ROOT / "docs" / "fonts"
+
+# Punctuation the page's own markup sets, on top of what the copy contains.
+LANDING_EXTRA = "「」『』（）《》…—·“”‘’，。、；：！？／"
+
+
+def landing_text() -> str:
+    """Every character the landing pages can draw.
+
+    The pages are generated from docs/landing/copy.json, so that file is the
+    whole character set — there is no second list to forget. A character the
+    subset misses falls back to the system serif silently, which is why
+    tools/landing/verify.mjs compares the rendered title against `serif`.
+    """
+    data = json.loads(LANDING.read_text(encoding="utf-8"))
+    chars: set[str] = set(LANDING_EXTRA)
+
+    def walk(value):
+        if isinstance(value, str):
+            chars.update(value)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if not key.startswith("_"):
+                    walk(item)
+
+    for lang in ("en", "zh-Hans"):
+        walk(data[lang])
+    return "".join(sorted(chars))
+
+
 def charset() -> str:
     text: list[str] = []
     for path in sorted((ROOT / "locales").glob("*.json")):
@@ -100,7 +134,7 @@ def write(font: TTFont, out: Path) -> None:
 
 def subset_font(source: Path, out: Path, text: str, index: int | None = None,
                 family: str | None = None, subfamily: str | None = None,
-                weight: int | None = None) -> None:
+                weight: int | None = None, woff2: bool = False) -> None:
     font = TTFont(source, fontNumber=index) if index is not None else TTFont(source)
     options = subset.Options()
     options.layout_features = ["*"]
@@ -120,6 +154,8 @@ def subset_font(source: Path, out: Path, text: str, index: int | None = None,
         rename(font, family, subfamily)
     if weight:
         font["OS/2"].usWeightClass = weight
+    if woff2:
+        font.flavor = "woff2"
     write(font, out)
 
 
@@ -135,6 +171,8 @@ def main() -> int:
                         help="legacy: NotoSerifCJK.ttc; indexes 6 and 10 are SC Light and SC Regular")
     parser.add_argument("--noto-light-index", type=int, default=6)
     parser.add_argument("--noto-regular-index", type=int, default=10)
+    parser.add_argument("--landing", action="store_true",
+                        help="also cut the landing page's own woff2 pair into docs/fonts")
     args = parser.parse_args()
 
     text = charset()
@@ -160,6 +198,21 @@ def main() -> int:
                     index=args.noto_regular_index, family="Noto Serif SC", subfamily="Regular", weight=400)
     else:
         parser.error("give either --wenkai-light/--wenkai-regular or --noto-serif")
+
+    if args.landing:
+        # The site ships its own smaller cut: same source faces, only the
+        # characters docs/landing/copy.json can set, as woff2.
+        if not (args.wenkai_light and args.wenkai_regular):
+            parser.error("--landing needs --wenkai-light and --wenkai-regular")
+        site = landing_text()
+        LANDING_FONTS.mkdir(parents=True, exist_ok=True)
+        for weight, source, name in (
+            ("light", args.wenkai_light, "wenkai-landing-light.woff2"),
+            ("regular", args.wenkai_regular, "wenkai-landing-regular.woff2"),
+        ):
+            subset_font(source, LANDING_FONTS / name, site,
+                        family="WenKai", subfamily=weight.title(),
+                        weight=300 if weight == "light" else 400, woff2=True)
     return 0
 
 
