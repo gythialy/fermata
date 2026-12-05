@@ -14,7 +14,6 @@ import (
 	"github.com/gythialy/fermata/internal/fonts"
 	"github.com/gythialy/fermata/internal/ideas"
 	"github.com/gythialy/fermata/internal/settings"
-	"github.com/gythialy/fermata/locales"
 )
 
 // shotLocales are the languages the README and the documentation show: English
@@ -86,12 +85,6 @@ func TestScreenshots(t *testing.T) {
 				tt.Frame()
 				writePNG(t, tt.Image(), filepath.Join(out, page.name))
 			}
-			w.section = SectionSchedule
-			tt.SetSize(800, 1200)
-			tt.Frame()
-			click(t, tt, locales.SettingsSkipStart())
-			tt.Frame()
-			writePNG(t, tt.Image(), filepath.Join(out, "settings-schedule-time-picker.png"))
 		})
 	}
 }

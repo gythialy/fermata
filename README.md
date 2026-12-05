@@ -40,10 +40,12 @@ English · [简体中文](README.zh-Hans.md)
   an hour), or — when enabled — while you are typing (up to 30 seconds), the
   break holds and then starts with its full duration. Fullscreen detection reads
   window bounds only: no screen-recording permission.
+- **Quiet hours, when you keep them.** Up to four local-time windows where
+  breaks pause and resume afterwards, each with its own days. Off by default.
 - **Settings that stay quiet.** General, Schedule, Appearance and About;
   English, 简体中文 or the system's language; start at login; menu bar style
   (mark, time or ring); break field colours and opacity; sounds and volume;
-  app exclusions; break health; restore defaults.
+  app exclusions; skip periods; break health; restore defaults.
 - **A status popover instead of a wall of menu items.** Left-click the icon
   (or a break notice) for the countdown and quick actions; right-click keeps
   the classic menu.
@@ -161,13 +163,19 @@ one small point of light.
 
 MIT — see [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE).
 Fermata is inspired by [Stretchly](https://github.com/hovancik/stretchly)
-(BSD-2-Clause) and shares no code with it. The break suggestions and sounds are
-original. Spectral and LXGW WenKai are distributed under the SIL Open Font
-License 1.1.
+(BSD-2-Clause) and shares no code with it. The sounds and the English break
+suggestions are original; the Chinese deck is public-domain classical verse,
+cited in the design system. Spectral and LXGW WenKai are distributed under the
+SIL Open Font License 1.1.
 
 ## Documentation
 
-The design, behaviour and implementation are written down. Start at the
+The design, behaviour and implementation are written down. The project page —
+[gythialy.github.io/fermata](https://gythialy.github.io/fermata/) — is served
+from `docs/` and generated from one copy file; how that works is in the
+[development guide](https://github.com/gythialy/fermata/blob/main/docs/development.md#landing-page).
+
+Start at the
 [documentation index](https://github.com/gythialy/fermata/blob/main/docs/README.md), or go straight to a document:
 
 | Document | Covers |
@@ -176,7 +184,9 @@ The design, behaviour and implementation are written down. Start at the
 | [Functional specification](https://github.com/gythialy/fermata/blob/main/docs/functional-spec.md) | The normative behaviour rules and acceptance cases |
 | [Architecture](https://github.com/gythialy/fermata/blob/main/docs/architecture.md) | Packages, state machine, data flow, tests and build |
 | [Design system](https://github.com/gythialy/fermata/blob/main/docs/design-system.md) | Held Note v2: the moon, tokens, components and surfaces |
-| [Development](https://github.com/gythialy/fermata/blob/main/docs/development.md) | Run, build, install, test, command line, i18n, assets |
+| [Development](https://github.com/gythialy/fermata/blob/main/docs/development.md) | Run, build, install, test, command line, i18n, assets, the landing page |
+| [Design records](https://github.com/gythialy/fermata/blob/main/docs/README.md#design-contracts-and-delivery-records) | Contracts, delivery ledgers, the feature map and the visual QA record |
+| [Platform acceptance](https://github.com/gythialy/fermata/blob/main/docs/platform-acceptance.md) | What was run on Windows and Linux, and what still needs a person |
 
 Requirements, building from source and the full command line live in the
 [development guide](https://github.com/gythialy/fermata/blob/main/docs/development.md).

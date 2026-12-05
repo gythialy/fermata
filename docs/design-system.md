@@ -805,6 +805,26 @@ Rules:
   ≤ 18 Han characters. The English deck keeps its own ≤ 60 character limit.
 - No "should", "must", health claims or research citations in either deck.
 
+### 8.4 Landing page
+
+The site speaks in the same voice, with one difference: it may describe the app,
+where the app itself only acts. Its words live in `docs/landing/copy.json` and
+are checked by `tools/landing/lint-copy.mjs`, so the rules are mechanical:
+
+- One claim per section. A phrase repeated on the same page fails the check
+  (8 Han characters or 6 English words); the hero caption, the timeline note and
+  the install paragraph were all removed for saying what a neighbour already said.
+- The Chinese is written from the intent, not from the English sentence. The
+  translationese list (`不只是`, `让你的`, `一种`, `同一种`, `仪表盘`, `恰到好处`)
+  fails the check.
+- Every number must be one the default rhythm produces: 25 / 5 / 15, four mini
+  breaks, 160 minutes a round. A number the app does not do is a copy bug.
+- The rhythm is drawn as one proportional bar — a segment is as wide as its
+  minutes — and the legend is asserted against the segments drawn, so the
+  picture cannot drift from the sentence.
+- Each language shows its own captures, and the theme pair is delivered as a
+  pair; a light screenshot on a dark page is not the same app.
+
 ## 9. Implementation mapping (MyGo 0.10.0 / desktop)
 
 MyGo 0.10.0 provides the same window, tray, menu, notification, power, login-item, multi-display and native-UI APIs on macOS, Windows and Linux; the table focuses on the v1 macOS acceptance, and §6 covers the platform differences.
@@ -909,7 +929,7 @@ opt-in, and the stepper steps once per click instead of repeating on hold.
 
 ## Appendix: visual canvas
 
-The canvas, its six pages and twenty-six boards, how to open it and the rules
+The canvas, its six pages and twenty-eight boards, how to open it and the rules
 for maintaining it are in [product.md §11](product.md#11-visual-canvas). It is a
 visual reference; this document is the specification, and when the two disagree
 the design system wins.

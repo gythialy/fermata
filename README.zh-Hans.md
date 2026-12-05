@@ -31,9 +31,11 @@
   或无限期。离开电脑、专注模式、锁屏、以及你排除的应用也会自动暂停。
 - **到点的休息会等一等。** 前台应用全屏（最多 1 小时），或启用后你正在输入
   （最多 30 秒）时，休息暂缓，条件解除后以完整时长开始。全屏检测只读窗口边界，不需要屏幕录制权限。
+- **需要时可以设静默时段。** 最多四段本地时间的窗口，期间休息暂停，之后自动恢复；
+  每段可选自己的星期几。默认关闭。
 - **安静而完整的设置。** 通用、日程、外观、关于；英文、简体中文或跟随系统；
   登录时启动；菜单栏样式（月牙／时间／圆环）；休息场颜色与不透明度；声音与
-  音量；应用排除；休息健康；恢复默认。
+  音量；应用排除；跳过时段；休息健康；恢复默认。
 - **状态弹窗代替一长串菜单项。** 左键点图标（或休息预告）看倒计时和快捷操作；
   右键保留经典菜单。
 - **等待中的倒计时会被记住。** 十分钟内重启应用，倒计时继续；休息进行中或
@@ -139,12 +141,17 @@ Windows 的托盘没有标题，所以图标只能显示记号或圆环，不显
 
 MIT，见 [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE)。Fermata
 灵感来自 [Stretchly](https://github.com/hovancik/stretchly)（BSD-2-Clause），
-未复用其代码；休息建议与声音是原创的。Spectral 与霞鹜文楷（LXGW WenKai）以
+未复用其代码；声音与英文休息建议是原创的，中文牌组是公有领域的古诗
+（出处见设计系统）。Spectral 与霞鹜文楷（LXGW WenKai）以
 SIL Open Font License 1.1 分发。
 
 ## 文档
 
-设计、行为与实现都写成了文档。从[文档索引](https://github.com/gythialy/fermata/blob/main/docs/README.md)开始，或直接进入：
+设计、行为与实现都写成了文档。项目页面
+[gythialy.github.io/fermata](https://gythialy.github.io/fermata/) 由 `docs/` 提供，
+内容从一个文案文件生成，做法见[开发指南](https://github.com/gythialy/fermata/blob/main/docs/development.md#landing-page)。
+
+从[文档索引](https://github.com/gythialy/fermata/blob/main/docs/README.md)开始，或直接进入：
 
 | 文档 | 内容 |
 |---|---|
@@ -152,6 +159,8 @@ SIL Open Font License 1.1 分发。
 | [功能规范](https://github.com/gythialy/fermata/blob/main/docs/functional-spec.md) | 规范性的行为规则与验收用例 |
 | [架构](https://github.com/gythialy/fermata/blob/main/docs/architecture.md) | 包结构、状态机、数据流、测试与构建 |
 | [设计系统](https://github.com/gythialy/fermata/blob/main/docs/design-system.md) | Held Note v2：月牙、令牌、组件与界面 |
-| [开发](https://github.com/gythialy/fermata/blob/main/docs/development.md) | 运行、构建、安装、测试、命令行、i18n、素材 |
+| [开发](https://github.com/gythialy/fermata/blob/main/docs/development.md) | 运行、构建、安装、测试、命令行、i18n、素材、landing 页 |
+| [设计记录](https://github.com/gythialy/fermata/blob/main/docs/README.md#design-contracts-and-delivery-records) | 契约、交付台账、功能映射与视觉验收记录 |
+| [平台验收](https://github.com/gythialy/fermata/blob/main/docs/platform-acceptance.md) | Windows 与 Linux 上跑过什么，还有什么需要人在真机上看 |
 
 环境要求、从源码构建和完整命令行见[开发指南](https://github.com/gythialy/fermata/blob/main/docs/development.md)。

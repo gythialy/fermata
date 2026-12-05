@@ -8,10 +8,12 @@ it does, why it is shaped this way, how it is built, how it looks — and it is
 the source of the project site, because GitHub Pages serves `docs/` at
 [gythialy.github.io/fermata](https://gythialy.github.io/fermata/).
 
-Most of the documentation is English. The delivery ledgers and the visual-QA
-record are in Chinese (`product/*.md`, `design/visual-qa.md`,
-`design/ui-interaction-checklist.md`, `verification/feature-map.md`). The
-user-facing README is bilingual:
+Most of the documentation is English. The delivery ledgers and the records that
+came out of a review round are in Chinese: `product/flow.md`,
+`product/landing.md`, `product/feature-breakdown.md`, `product/perf.md`,
+`verification/feature-map.md` and `design/visual-qa.md`; the rules that outlived
+that round (in `design/ui-interaction-checklist.md`) and each specification are
+English. The user-facing README is bilingual:
 [English](../README.md) · [简体中文](../README.zh-Hans.md).
 
 ## Start here
