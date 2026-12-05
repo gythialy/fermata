@@ -19,7 +19,7 @@ make screenshots # docs/images/*.png, rendered from the app's own views
 
 `make assets` runs [`tools/banner/render.sh`](../../tools/banner/render.sh),
 which points fontconfig at `internal/fonts/assets` so the wordmark is set in
-Spectral and 停琴 in Noto Serif SC — the same faces the break window uses. On
+Spectral and 停琴 in LXGW WenKai — the same faces the break window uses. On
 macOS, `brew install librsvg` provides `rsvg-convert`.
 
 The banner source is [`tools/banner/banner.svg`](../../tools/banner/banner.svg).

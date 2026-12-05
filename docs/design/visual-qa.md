@@ -101,8 +101,8 @@ tools/visualqa/compare.sh
 - 契约新增 `F4.7` 与 `S4.4`（`observable` → `SettingsRhythmSummary`，`test` → `TestContractS44RhythmSummaryStatesTheWhole`）。
 - 逐字比对：画布「25 分钟短休 5 分钟 · 第 5 次长休 15 分钟」/`短 5m ×4`/`长 15m`；
   实现「25 min mini breaks of 5 min · every 5th break runs long for 15 min」/`5m ×4`/`15m long`。
-- 连带问题：新中文键用到的「第」不在打包的 Noto Serif SC 子集里，`internal/fonts` 的覆盖测试直接报红。
-  已用 `tools/fonts/subset.py` 重建两个中文子集（拉丁字体未动）。
+- 连带问题：新中文键用到的「第」不在当时打包的中文子集里，`internal/fonts` 的覆盖测试直接报红。
+  已用 `tools/fonts/subset.py` 重建中文子集（拉丁字体未动）。
 
 ### 说明（不是缺陷）
 

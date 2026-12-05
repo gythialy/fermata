@@ -198,7 +198,7 @@ fermata/
     ├── theme/         Held Note theme, field colors, font stacks, text scale
     ├── mark/          the cool-moon crescent: one geometry for every surface
     ├── icons/         drawn glyphs on a 16-unit grid
-    ├── fonts/         embedded Spectral + Noto Serif SC subsets
+    ├── fonts/         embedded Spectral + LXGW WenKai subsets
     ├── units/         duration wording for steppers and summaries
     ├── update/        GitHub Releases check
     ├── shortcut/      the break shortcut's label per platform
@@ -1167,10 +1167,10 @@ by the app (for `fermata last`), so rebuilding a window never changes the sugges
 
 ### 15.5 Fonts, glyphs, the moon and the theme
 
-- **Fonts.** `internal/fonts` embeds four faces — Spectral Light/Regular and a Noto Serif SC
+- **Fonts.** `internal/fonts` embeds four faces — Spectral Light/Regular and an LXGW WenKai
   Light/Regular subset — and registers them with `ui.RegisterFont` once per process. The
   interface keeps the system sans; the break voice uses `theme.Serif`
-  (`Spectral, "Noto Serif SC", "Iowan Old Style", "Songti SC", "SimSun", serif`) and times use
+  (`Spectral, "LXGW WenKai", "Iowan Old Style", "Songti SC", "SimSun", serif`) and times use
   `theme.Mono`. `tools/fonts/subset.py` rebuilds the subsets from the OFL originals, and tests
   verify every character the suggestions and catalogs use is covered, in both languages.
 - **Text scale.** `theme.Scale` reads the system text scale clamped to 1–1.5, and
@@ -1432,7 +1432,7 @@ locally, and `go tool mygo build` is the packaging smoke test.
 | S6 | A sleeping Mac misses a break, then fires it late | 2 s grace, `Wake` with zero grace, rearm from wake time | Sleep ≥ 1 h, lid closed, then wake |
 | S7 | Quitting mid-strict-break | `OnBeforeQuit` refuses unless the session ends; the window also prevents close | `⌘Q`, menu Quit, logout, force quit |
 | S8 | Notification permission | One warning, silent degradation, no query | First `Show` on a clean install, allowed and denied |
-| S9 | Type in two scripts | Bundled Spectral and Noto Serif SC subset, cmap tests, scaled sizes | Mixed Chinese/English at 200% text scale |
+| S9 | Type in two scripts | Bundled Spectral and LXGW WenKai subset, cmap tests, scaled sizes | Mixed Chinese/English at 200% text scale |
 | S10 | Updating an open menu | Labels, subtitles and visibility change in place; never rebuilt | A menu held open across a state change |
 
 ### 22.1 Still to verify on device

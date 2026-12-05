@@ -139,7 +139,7 @@ Windows 的托盘没有标题，所以图标只能显示记号或圆环，不显
 
 MIT，见 [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE)。Fermata
 灵感来自 [Stretchly](https://github.com/hovancik/stretchly)（BSD-2-Clause），
-未复用其代码；休息建议与声音是原创的。Spectral 与 Noto Serif SC 以
+未复用其代码；休息建议与声音是原创的。Spectral 与霞鹜文楷（LXGW WenKai）以
 SIL Open Font License 1.1 分发。
 
 ## 文档

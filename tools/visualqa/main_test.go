@@ -20,6 +20,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 	"github.com/gythialy/fermata/internal/breakwin"
 	"github.com/gythialy/fermata/internal/fonts"
@@ -225,6 +226,46 @@ func TestTall(t *testing.T) {
 	}
 	tt := prefs.FrameForEvidence(prefsOptions(t, true), prefs.SectionSchedule, 800, 1400, false)
 	writePNG(t, tt, filepath.Join(out, "settings-schedule-tall.png"))
+}
+
+// TestPoemFrames renders the Chinese break window with the poem deck, so the
+// wording change can be looked at instead of only asserted.
+func TestPoemFrames(t *testing.T) {
+	if err := fonts.Load(); err != nil {
+		t.Fatal(err)
+	}
+	i18n.SetLocaleFunc(func() string { return "zh-Hans" })
+	defer i18n.SetLocaleFunc(nil)
+
+	deck := ideas.NewDeck("zh-Hans")
+	out := filepath.Join(evidenceDir, "poems")
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []struct {
+		name string
+		k    planner.Kind
+		file string
+	}{{"mini", planner.Mini, "poem-mini.png"}, {"long", planner.Long, "poem-long.png"}} {
+		idea := deck.Next(kind.k)
+		bw := settings.Default().BreakWindow
+		spec := planner.BreakSpec{
+			Kind: kind.k, Duration: 20 * time.Second,
+			Postpone: planner.PostponeConfig{Enabled: true, Limit: 1, Percent: 30, Time: 2 * time.Minute},
+		}
+		opts := breakwin.Options{
+			Settings:    func() settings.BreakWindow { return bw },
+			Idea:        func(planner.Kind) ideas.Idea { return idea },
+			Clock:       func(time.Time) string { return "22:50" },
+			Action:      func(breakwin.Action) {},
+			Label:       breakLabel,
+			ActionLabel: breakActionLabel,
+			Dark:        func() bool { return false },
+		}
+		tt := breakwin.FrameForEvidence(opts, spec, planner.Breaking, bw, 1440, 900, false)
+		writePNG(t, tt, filepath.Join(out, kind.file))
+		t.Logf("%s: %+v", kind.name, idea)
+	}
 }
 
 func breakFrame(t *testing.T, w, h int, dark, strict bool) *ui.Tester {

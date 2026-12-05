@@ -126,7 +126,7 @@ implementation choices (A1–A10) follow in §6.1.
 | D6 | Design direction *Held Note v2* | Paper and ink, one cool-moon crescent and one vermilion signal, Material 3 tokens as structure only, platform shells native |
 | D7 | One owner per document | Behaviour → functional spec; visuals → design system; structure → architecture; scope → this document |
 | D8 | One graphic asset across the product: the cool moon | Menu bar, break window, welcome, sidebar, About and desktop icon share one geometry (`internal/mark`); no separate desktop moon or in-app fermata arc |
-| D9 | Bundle the break serif | Spectral (Latin) + Noto Serif SC subset (Han), OFL; UI stays on the system sans; coverage is tested |
+| D9 | Bundle the break serif | Spectral (Latin) + LXGW WenKai subset (Han), OFL; UI stays on the system sans; coverage is tested |
 | D10 | Respect the system text scale | `theme.Px` applies it to UI text, capped at 1.5; the scale preview is exempt |
 | D11 | English name *Fermata*, Chinese 停琴 | Bundle `dev.gythialy.fermata`, module `github.com/gythialy/fermata` |
 

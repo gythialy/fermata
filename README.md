@@ -162,7 +162,7 @@ one small point of light.
 MIT — see [LICENSE](https://github.com/gythialy/fermata/blob/main/LICENSE).
 Fermata is inspired by [Stretchly](https://github.com/hovancik/stretchly)
 (BSD-2-Clause) and shares no code with it. The break suggestions and sounds are
-original. Spectral and Noto Serif SC are distributed under the SIL Open Font
+original. Spectral and LXGW WenKai are distributed under the SIL Open Font
 License 1.1.
 
 ## Documentation
