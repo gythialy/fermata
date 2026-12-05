@@ -14,7 +14,7 @@ import (
 // fieldRadius rounds the break field when it does not fill the screen. The
 // screenshot tests cut the same corners out of their images, so the stills and
 // the loop carry the window's shape instead of the renderer's white canvas.
-const fieldRadius float32 = 20
+const fieldRadius float32 = float32(theme.BreakFieldRadius)
 
 // hoverUnderline is how long the exit's underline fades in and out.
 const hoverUnderline = 120 * time.Millisecond
@@ -55,7 +55,7 @@ func (m *Manager) view(c *ui.Context, content bool) {
 		if m.bg != nil {
 			ui.Image(c, m.bg).Absolute().Top(0).Left(0).Right(0).Bottom(0).Fit(ui.Cover)
 			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).
-				Background(ui.RGBA(0, 0, 0, 0.6))
+				Background(theme.Scrim)
 		}
 		ui.Column(c).Fill().Padding(48, 48, 64, 48).Translate(0, raise).Children(func() {
 			m.header(c, now, fg)
@@ -103,7 +103,7 @@ func (m *Manager) header(c *ui.Context, now time.Time, fg ui.Color) {
 
 // mark draws the moon, at any field size.
 func (m *Manager) mark(c *ui.Context, mark, dot ui.Color) {
-	box := ui.Box(c).Size(48, 48)
+	box := ui.Box(c).Size(float32(theme.BreakMarkSize), float32(theme.BreakMarkSize))
 	box.Draw(func(p *ui.Painter, r ui.Rect) {
 		theme.PaintMark(p, r, mark, dot)
 	})

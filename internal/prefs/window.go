@@ -241,11 +241,11 @@ func (w *Window) topInset() float32 {
 // sidebar builds the source list: the mark, the name and four pages, without
 // icons.
 func (w *Window) sidebar(c *ui.Context, t *ui.Theme) {
-	bg := ui.Hex("#F0EEE6")
+	bg := theme.SidebarLight
 	if t.Dark {
-		bg = ui.Hex("#171B18")
+		bg = theme.SidebarDark
 	}
-	ui.Column(c).Width(208).FillHeight().Background(bg).
+	ui.Column(c).Width(float32(theme.SidebarWidth)).FillHeight().Background(bg).
 		BorderWidth(0, 1, 0, 0).BorderColor(t.Border).
 		Padding(44, 16, 16, 20).Children(func() {
 		ui.Row(c).Gap(7).AlignItems(ui.Center).Children(func() {
@@ -266,7 +266,7 @@ func (w *Window) navItem(c *ui.Context, t *ui.Theme, page string) {
 	selected := w.section == page
 	row := ui.ButtonBase(c).Height(32).MinHeight(32).Padding(0, 10).Radius(6).Gap(0).Justify(ui.Start)
 	if selected {
-		row.Background(t.Surface).Shadow(0, 1, 1, 0, ui.RGBA(0, 0, 0, 0.04))
+		row.Background(t.Surface).Shadow(0, 1, 1, 0, theme.ShadowSoft)
 	} else if row.Hovered() {
 		row.Background(t.Surface.Alpha(0.55))
 	}
@@ -298,9 +298,9 @@ func pageName(page string) string {
 
 // bannerView shows the one-line message.
 func (w *Window) bannerView(c *ui.Context, t *ui.Theme) {
-	bg, border, text := ui.Hex("#F7E8C8"), ui.Hex("#E6CF9F"), ui.Hex("#4A3600")
+	bg, border, text := theme.BannerSurfaceLight, theme.BannerOutlineLight, theme.OnBannerLight
 	if t.Dark {
-		bg, border, text = ui.Hex("#3A2E12"), ui.Hex("#5A4A22"), ui.Hex("#F0C36A")
+		bg, border, text = theme.BannerSurfaceDark, theme.BannerOutlineDark, theme.OnBannerDark
 	}
 	ui.Row(c).Radius(8).Padding(11, 12).Gap(12).Background(bg).Border(1, border).
 		AlignItems(ui.Center).Margin(0, 0, 16, 0).Children(func() {

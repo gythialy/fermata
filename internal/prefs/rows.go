@@ -81,7 +81,7 @@ func segmented(c *ui.Context, t *ui.Theme, selected *int, labels ...string) ui.E
 			fg := t.Text
 			switch {
 			case i == *selected:
-				s.Background(t.Selection).Shadow(0, 1, 2, 0, ui.RGBA(0, 0, 0, 0.12))
+				s.Background(t.Selection).Shadow(0, 1, 2, 0, theme.ShadowStrong)
 				fg = t.Accent
 			case s.Pressed():
 				s.Background(t.SurfacePressed)
@@ -137,8 +137,8 @@ func exceptionButton(c *ui.Context, t *ui.Theme, draw func(*ui.Painter, ui.Rect,
 }
 
 const (
-	minRow       = 44
-	subRowHeight = 44
+	minRow       = float32(theme.MinRowHeight)
+	subRowHeight = float32(theme.SubRowHeight)
 	controlWidth = 180
 )
 
