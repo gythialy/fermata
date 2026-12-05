@@ -28,6 +28,7 @@ func (w *Window) schedulePage(c *ui.Context, t *ui.Theme) {
 	w.strictSection(c, t, s)
 	w.healthRow(c, t, s)
 	w.exceptionsSection(c, t, s)
+	w.rhythmRow(c, t, s)
 
 	if w.error != "" {
 		ui.Text(c, w.error).FontSize(theme.Px(c, 12)).FixedLineHeight(theme.Px(c, 17)).TextColor(t.Danger).Margin(8, 0, 0, 0)

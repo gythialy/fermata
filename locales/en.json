@@ -769,5 +769,79 @@
   "settingsSkipNoTime": "--:--",
   "@settingsSkipNoTime": {
     "description": "Shown when skiptime has no boundary."
+  },
+  "settingsRhythmSummary": "{interval} min mini breaks of {duration} min · every {nth} break runs long for {long} min",
+  "@settingsRhythmSummary": {
+    "description": "The one-line rhythm summary under the Schedule page.",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "25"
+      },
+      "duration": {
+        "type": "int",
+        "example": "5"
+      },
+      "nth": {
+        "type": "String",
+        "example": "5th"
+      },
+      "long": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "settingsRhythmOnlyMini": "{interval} min mini breaks of {duration} min · long breaks are off",
+  "@settingsRhythmOnlyMini": {
+    "description": "Rhythm summary when long breaks are off.",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "25"
+      },
+      "duration": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "settingsRhythmOnlyLong": "Long breaks of {duration} min every {interval} min",
+  "@settingsRhythmOnlyLong": {
+    "description": "Rhythm summary when only long breaks are on.",
+    "placeholders": {
+      "duration": {
+        "type": "int",
+        "example": "15"
+      },
+      "interval": {
+        "type": "int",
+        "example": "100"
+      }
+    }
+  },
+  "settingsRhythmChipMini": "{duration}m ×{nth}",
+  "@settingsRhythmChipMini": {
+    "description": "The mini chip of the rhythm summary.",
+    "placeholders": {
+      "duration": {
+        "type": "int",
+        "example": "5"
+      },
+      "nth": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "settingsRhythmChipLong": "{duration}m long",
+  "@settingsRhythmChipLong": {
+    "description": "The long chip of the rhythm summary.",
+    "placeholders": {
+      "duration": {
+        "type": "int",
+        "example": "15"
+      }
+    }
   }
 }

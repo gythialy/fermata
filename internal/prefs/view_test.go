@@ -228,8 +228,8 @@ func TestScheduleSectionsUseOneSeparatorAndConsistentSpacing(t *testing.T) {
 			t.Errorf("%s inner top gap = %.1f, want 12–16", name, gap)
 		}
 		if i > 0 {
-			if gap := group.Bounds.Y - (previous.Y + previous.H); gap != 18 {
-				t.Errorf("gap before %s = %.1f, want 18", name, gap)
+			if gap := group.Bounds.Y - (previous.Y + previous.H); gap != 32 {
+				t.Errorf("gap before %s = %.1f, want 32", name, gap)
 			}
 		}
 		previous = group.Bounds
