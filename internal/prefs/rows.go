@@ -102,9 +102,13 @@ func divider(c *ui.Context, t *ui.Theme) {
 	ui.Box(c).Height(1).Background(t.Border).Margin(15, 0, 16, 0)
 }
 
-// section draws the shared 18px section gap and 12px inner rhythm.
+// sectionGap is the space between groups: the design system's settings
+// contract says "32 between groups" (§5.3, and §3.3's multiples of 8).
+const sectionGap = float32(32)
+
+// section draws the shared 32px section gap and 12px inner rhythm.
 func section(c *ui.Context, t *ui.Theme, label string, build func()) {
-	group := ui.Column(c).Role(ui.RoleGroup).Label(label).Margin(18, 0, 0, 0)
+	group := ui.Column(c).Role(ui.RoleGroup).Label(label).Margin(sectionGap, 0, 0, 0)
 	group.Children(func() {
 		ui.Divider(c).Role(ui.RoleSeparator).Label(label)
 		ui.Column(c).Padding(12, 0, 0, 0).Children(build)

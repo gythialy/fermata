@@ -347,5 +347,10 @@
   "settingsSkipStatusNextHint": "持续至 {time}",
   "@settingsSkipStatusNextHint": null,
   "settingsSkipNoTime": "--:--",
-  "@settingsSkipNoTime": null
+  "@settingsSkipNoTime": null,
+  "settingsRhythmSummary": "{interval} 分钟短休 {duration} 分钟 · 第 {nth} 次长休 {long} 分钟",
+  "settingsRhythmOnlyMini": "{interval} 分钟短休 {duration} 分钟 · 长休已关闭",
+  "settingsRhythmOnlyLong": "长休 {duration} 分钟，每 {interval} 分钟一次",
+  "settingsRhythmChipMini": "短 {duration}m ×{nth}",
+  "settingsRhythmChipLong": "长 {duration}m"
 }

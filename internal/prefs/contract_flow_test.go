@@ -81,3 +81,20 @@ func TestContractS43ActivePeriodSaysSo(t *testing.T) {
 		t.Fatalf("an active period does not say it is active: %v", tt.Texts())
 	}
 }
+
+// TestContractS44RhythmSummaryStatesTheWhole: the page states the rhythm as a
+// whole, so the user does not have to combine ten steppers in their head.
+func TestContractS44RhythmSummaryStatesTheWhole(t *testing.T) {
+	s := settings.Default()
+	s.FirstRun = false
+	w, _ := scheduleWindow(t, &s)
+	tt := ui.NewTester(w.view, 800, 1200)
+	tt.Frame()
+	line, _, _ := rhythmText(&s)
+	if !tt.HasText(line) {
+		t.Fatalf("the rhythm summary %q is not on the page: %v", line, tt.Texts())
+	}
+	if !containsText(tt, "5 min", "25", "15 min") {
+		t.Errorf("the summary does not carry the rhythm's numbers: %v", tt.Texts())
+	}
+}

@@ -168,3 +168,41 @@ A headless test proves text, geometry, focus and handler delivery. It does not p
 | Off disabled the only recovery control | State selector remains enabled test |
 | Selected app showed an empty process field | Pending/ready/failed visibility matrix |
 | E2E missed real interaction paths | Interaction-level e2e cases, not only page titles |
+
+## 8. Rhythm, not just uniform rows
+
+Equal row heights prove consistency; they do not prove rhythm. A design that
+separates "rows inside a group" from "one group to the next" with two different
+gaps cannot be checked by asserting that every row is `44` tall.
+
+- Rows inside a group share one step; groups get a visibly larger step. If every
+  gap on the page is the same number, the groups have collapsed into a list.
+- Verify rhythm by measuring separator positions, not by reading a constant.
+  `contract.json` carries `minRow`; the board carries its own `min-height`. When
+  they disagree (2026-12-05: board `42`, contract `44`), that is token drift and
+  belongs in `03`, not a rendering accident.
+- Count separators per group, not per page: the board draws one for Strict mode,
+  one for Break health, one under "Skip periods", and one per saved period. A
+  single 171 pt block where the board has four rules is a rhythm failure.
+- A page whose content is taller than its window is not a failure; confirm it
+  scrolls by rendering the page tall before reporting anything missing.
+
+## 9. When the canvas has no dark board
+
+- Missing dark boards are **design debt**, not an implementation defect. Log it
+  as debt with the boards that need one; do not "fix" the implementation to
+  match a light-only canvas, and do not claim light/dark parity.
+- The break window is intentionally theme-independent: its field comes from
+  `breakWindow.field`, and only the mark flips by the field's luminance. That is
+  a design decision, not a missing dark mode — say so instead of filing it as a
+  failure.
+- An acceptance report without a dark board must state that its dark frames show
+  the implementation only and do not constitute design parity.
+
+## Regression map additions
+
+| Problem found | Guard that prevents recurrence |
+|---|---|
+| Schedule page lost its rhythm summary (`25 min mini · 5th long 15 min`) | Board-to-frame comparison per step board (07), not only heading checks |
+| Fixture state differed from the board (1 period vs 2) | Evidence fixtures are configured to the board's state before comparing |
+| Board (1x) and frame (2x) spacings divided by the same factor | Each side scaled by its own factor before measuring |

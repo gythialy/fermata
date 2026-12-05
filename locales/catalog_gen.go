@@ -3013,3 +3013,83 @@ func SettingsSkipNoTime() string { return In(i18n.Locale()).SettingsSkipNoTime()
 func (msgs Messages) SettingsSkipNoTime() string {
 	return Catalog.Format(msgs.locale, "settingsSkipNoTime", nil)
 }
+
+// SettingsRhythmSummary says "{interval} min mini breaks of {duration} min · every {nth} break runs long for {long} min"
+// in the language the app shows.
+//
+// The one-line rhythm summary under the Schedule page.
+func SettingsRhythmSummary(interval int, duration int, nth string, long int) string {
+	return In(i18n.Locale()).SettingsRhythmSummary(interval, duration, nth, long)
+}
+
+// SettingsRhythmSummary says "{interval} min mini breaks of {duration} min · every {nth} break runs long for {long} min"
+// in the language of msgs.
+//
+// The one-line rhythm summary under the Schedule page.
+func (msgs Messages) SettingsRhythmSummary(interval int, duration int, nth string, long int) string {
+	return Catalog.Format(msgs.locale, "settingsRhythmSummary", map[string]any{"interval": interval, "duration": duration, "nth": nth, "long": long})
+}
+
+// SettingsRhythmOnlyMini says "{interval} min mini breaks of {duration} min · long breaks are off"
+// in the language the app shows.
+//
+// Rhythm summary when long breaks are off.
+func SettingsRhythmOnlyMini(interval int, duration int) string {
+	return In(i18n.Locale()).SettingsRhythmOnlyMini(interval, duration)
+}
+
+// SettingsRhythmOnlyMini says "{interval} min mini breaks of {duration} min · long breaks are off"
+// in the language of msgs.
+//
+// Rhythm summary when long breaks are off.
+func (msgs Messages) SettingsRhythmOnlyMini(interval int, duration int) string {
+	return Catalog.Format(msgs.locale, "settingsRhythmOnlyMini", map[string]any{"interval": interval, "duration": duration})
+}
+
+// SettingsRhythmOnlyLong says "Long breaks of {duration} min every {interval} min"
+// in the language the app shows.
+//
+// Rhythm summary when only long breaks are on.
+func SettingsRhythmOnlyLong(duration int, interval int) string {
+	return In(i18n.Locale()).SettingsRhythmOnlyLong(duration, interval)
+}
+
+// SettingsRhythmOnlyLong says "Long breaks of {duration} min every {interval} min"
+// in the language of msgs.
+//
+// Rhythm summary when only long breaks are on.
+func (msgs Messages) SettingsRhythmOnlyLong(duration int, interval int) string {
+	return Catalog.Format(msgs.locale, "settingsRhythmOnlyLong", map[string]any{"duration": duration, "interval": interval})
+}
+
+// SettingsRhythmChipMini says "{duration}m ×{nth}"
+// in the language the app shows.
+//
+// The mini chip of the rhythm summary.
+func SettingsRhythmChipMini(duration int, nth int) string {
+	return In(i18n.Locale()).SettingsRhythmChipMini(duration, nth)
+}
+
+// SettingsRhythmChipMini says "{duration}m ×{nth}"
+// in the language of msgs.
+//
+// The mini chip of the rhythm summary.
+func (msgs Messages) SettingsRhythmChipMini(duration int, nth int) string {
+	return Catalog.Format(msgs.locale, "settingsRhythmChipMini", map[string]any{"duration": duration, "nth": nth})
+}
+
+// SettingsRhythmChipLong says "{duration}m long"
+// in the language the app shows.
+//
+// The long chip of the rhythm summary.
+func SettingsRhythmChipLong(duration int) string {
+	return In(i18n.Locale()).SettingsRhythmChipLong(duration)
+}
+
+// SettingsRhythmChipLong says "{duration}m long"
+// in the language of msgs.
+//
+// The long chip of the rhythm summary.
+func (msgs Messages) SettingsRhythmChipLong(duration int) string {
+	return Catalog.Format(msgs.locale, "settingsRhythmChipLong", map[string]any{"duration": duration})
+}
