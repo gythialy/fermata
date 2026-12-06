@@ -32,6 +32,15 @@ const (
 	holdPoll = 2 * time.Second
 )
 
+// The two hold limits, as the site states them. The landing page promises
+// "up to an hour" for a fullscreen app and "up to 30 seconds" for typing, so
+// the numbers are exported and a test compares them with the copy rather than
+// letting the prose drift from the behaviour again.
+const (
+	TypingHoldLimit     = typingHoldLast
+	FullscreenHoldLimit = fullscreenHoldLast
+)
+
 // holdNeeded reports why a due break should wait, if it should.
 func (a *App) holdNeeded(now time.Time) string {
 	if a.pl == nil {

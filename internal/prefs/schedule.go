@@ -15,6 +15,19 @@ import (
 	"github.com/gythialy/fermata/locales"
 )
 
+// The lengths Schedule will accept, in minutes. They are exported so a
+// screenshot can be checked against the same numbers the steppers use: a still
+// that shows a break no setting can produce is a still of an app that does not
+// exist. Two of those shipped (a 20-second mini break, a five-minute long one)
+// before the shots were compared with these bounds.
+const (
+	MiniDurationMin, MiniDurationMax = 1, 10
+	MiniIntervalMin, MiniIntervalMax = 5, 65
+	LongDurationMin, LongDurationMax = 1, 60
+	LongIntervalMin, LongIntervalMax = 10, 120
+	LongEveryMin, LongEveryMax       = 1, 30
+)
+
 // schedulePage draws the rhythms and their exceptions.
 func (w *Window) schedulePage(c *ui.Context, t *ui.Theme) {
 	s := w.opts.Settings()
@@ -88,7 +101,8 @@ func (w *Window) setBreakEnabled(s *settings.Settings, mini, on bool) {
 
 func (w *Window) durationRow(c *ui.Context, t *ui.Theme, s *settings.Settings, enabled bool) {
 	columnRow(c, t, enabled, locales.SettingsBreakFor(), "", func() {
-		w.editableMinutes(c, t, "mini-duration", float64(s.Schedule.Mini.DurationMs)/60_000, 1, 10, 1,
+		w.editableMinutes(c, t, "mini-duration", float64(s.Schedule.Mini.DurationMs)/60_000,
+			MiniDurationMin, MiniDurationMax, 1,
 			!enabled, func(v float64) {
 				s.Schedule.Mini.DurationMs = int(v) * 60_000
 				w.opts.Touched()
@@ -98,7 +112,8 @@ func (w *Window) durationRow(c *ui.Context, t *ui.Theme, s *settings.Settings, e
 
 func (w *Window) intervalRow(c *ui.Context, t *ui.Theme, s *settings.Settings, enabled bool) {
 	columnRow(c, t, enabled, locales.SettingsEvery(), "", func() {
-		w.editableMinutes(c, t, "mini-interval", float64(s.Schedule.Mini.IntervalMs)/60_000, 5, 65, 5,
+		w.editableMinutes(c, t, "mini-interval", float64(s.Schedule.Mini.IntervalMs)/60_000,
+			MiniIntervalMin, MiniIntervalMax, 5,
 			!enabled, func(v float64) {
 				s.Schedule.Mini.IntervalMs = int(v) * 60_000
 				w.opts.Touched()
@@ -108,7 +123,8 @@ func (w *Window) intervalRow(c *ui.Context, t *ui.Theme, s *settings.Settings, e
 
 func (w *Window) longDurationRow(c *ui.Context, t *ui.Theme, s *settings.Settings, enabled bool) {
 	columnRow(c, t, enabled, locales.SettingsBreakFor(), "", func() {
-		w.editableMinutes(c, t, "long-duration", float64(s.Schedule.Long.DurationMs)/60_000, 1, 60, 1,
+		w.editableMinutes(c, t, "long-duration", float64(s.Schedule.Long.DurationMs)/60_000,
+			LongDurationMin, LongDurationMax, 1,
 			!enabled, func(v float64) {
 				s.Schedule.Long.DurationMs = int(v) * 60_000
 				w.opts.Touched()
@@ -120,7 +136,8 @@ func (w *Window) longEveryRow(c *ui.Context, t *ui.Theme, s *settings.Settings, 
 	if !s.Schedule.Mini.Enabled {
 		// With short breaks off, the long break has its own wait.
 		columnRow(c, t, enabled, locales.SettingsEvery(), "", func() {
-			w.editableMinutes(c, t, "long-interval", float64(s.Schedule.Long.IntervalMs)/60_000, 10, 120, 10,
+			w.editableMinutes(c, t, "long-interval", float64(s.Schedule.Long.IntervalMs)/60_000,
+				LongIntervalMin, LongIntervalMax, 10,
 				!enabled, func(v float64) {
 					s.Schedule.Long.IntervalMs = int(v) * 60_000
 					w.opts.Touched()
@@ -132,7 +149,7 @@ func (w *Window) longEveryRow(c *ui.Context, t *ui.Theme, s *settings.Settings, 
 	// "mini breaks" is the row's second line, not a suffix after the stepper:
 	// a suffix would push the stepper left and break the column's right edge.
 	columnRow(c, t, enabled, locales.SettingsEvery(), locales.SettingsEveryMiniBreaks(), func() {
-		out, changed := stepper(c, t, every, 1, 30, 1, func(v float64) string {
+		out, changed := stepper(c, t, every, LongEveryMin, LongEveryMax, 1, func(v float64) string {
 			return locales.UnitCount(int(v))
 		}, !enabled)
 		if changed {
