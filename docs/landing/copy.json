@@ -17,9 +17,8 @@
       "themeLight": "Switch to the light theme"
     },
     "hero": {
-      "eyebrow": "Break reminder for the desktop",
       "title": "A break,<br>held.",
-      "lede": "Fermata counts the minutes, covers the display when the break is due, and hands back the time you were going to skip.",
+      "lede": "Fermata counts down to each break, puts a window over your desktop when it's due, and keeps the break from being quietly skipped.",
       "download": "Download for macOS",
       "secondary": "Read the timing rules",
       "meta": [
@@ -29,12 +28,12 @@
         "MIT licence"
       ],
       "shotAlt": "The mini break window: a deep pine field, a crescent moon, one line of text, a hairline and the countdown",
-      "caption": "A mini break, five minutes before it ends."
+      "caption": "A mini break, one minute in."
     },
     "rhythm": {
       "label": "The default rhythm",
       "title": "Twenty-five on,<br>five off.",
-      "copy": "Pomodoro's default, and the one Fermata opens with. Every number is editable in Schedule: how long a break runs, how many short breaks come before a long one, and how long that long one runs.",
+      "copy": "Pomodoro's default, and the one Fermata opens with. Schedule lets you change a break's length, how many short breaks come before a long one, and how long that long one runs.",
       "total": "One cycle, from the first work block to the end of the long break.",
       "aria": "Five 25-minute work blocks, each of the first four followed by a 5-minute break, and a 15-minute long break after the last one",
       "legend": "25 min work ×5 · 5 min break ×4 · 15 min long break = 160 minutes"
@@ -42,9 +41,9 @@
     "behaviour": {
       "label": "When a break is due",
       "title": "It waits for a gap.<br>It does not ask twice.",
-      "copy": "A break that interrupts a sentence gets skipped. Fermata holds the break while you are typing or in a fullscreen app, and only then takes the screen.",
+      "copy": "A break that interrupts a sentence gets skipped. Fermata waits out a fullscreen app by default, and can be told to wait for typing to stop too.",
       "waitTitle": "Holds the break, within limits.",
-      "waitBody": "Typing holds it for up to 30 seconds. A fullscreen app holds it for up to an hour. The break itself is never shortened: when it starts, you get all five minutes.",
+      "waitBody": "A fullscreen app holds it for up to 1 hour; typing, if you turn that wait on, for up to 30 seconds. The break itself is never shortened: when it starts, you get the whole thing.",
       "pauseTitle": "Pauses when you are not there.",
       "pauseBody": "Leaving the keyboard, locking the screen, turning on Focus, or opening an excluded app all pause the countdown. The menu shows which one is holding it.",
       "strictTitle": "Strict mode has no exit.",
@@ -77,7 +76,7 @@
         },
         {
           "file": "break-long",
-          "alt": "The long break window: a title, a sentence, a longer hairline and fifteen minutes",
+          "alt": "The long break window: a title, a sentence, a longer hairline and fourteen minutes left",
           "caption": "A long break"
         }
       ]
@@ -85,7 +84,7 @@
     "install": {
       "label": "Install",
       "title": "One command,<br>or one disk image.",
-      "copy": "The app is a single binary per platform. Nothing else is installed, and no account is created.",
+      "copy": "One binary per platform, and no account. macOS and Windows need nothing else; Linux needs the two libraries listed below.",
       "platforms": [
         {
           "id": "macos",
@@ -121,9 +120,7 @@
     },
     "story": {
       "title": "Why the name",
-      "body": "A fermata is the sign in a score that holds a note past its written length. The Chinese name 停琴 comes from a line by Xie Tiao: the qin is set down, and a person stands in the cool moonlight for a while.",
-      "quote": "停琴伫凉月，灭烛听归鸿",
-      "source": "Xie Tiao · 谢朓 · 《移病还园示亲属诗》"
+      "body": "A fermata is the sign in a score that holds a note past its written length. The Chinese name 停琴 comes from a line by Xie Tiao (*停琴伫凉月，灭烛听归鸿*) — the qin is set down, and a person stands in the cool moonlight for a while."
     },
     "footer": {
       "label": "Footer",
@@ -166,9 +163,8 @@
       "themeLight": "切换到亮色外观"
     },
     "hero": {
-      "eyebrow": "桌面休息提醒",
       "title": "到点提醒，<br>不让你硬撑。",
-      "lede": "停琴替你计时。工作够一段就把屏幕盖住，休息完自动退开。平时总被跳过的那些休息，这次躲不过去。",
+      "lede": "停琴替你计时。到点了，屏幕上会浮起休息窗；不想被跳过的那些休息，它替你守住。",
       "download": "下载 Fermata",
       "secondary": "看默认节奏",
       "meta": [
@@ -178,12 +174,12 @@
         "MIT 许可"
       ],
       "shotAlt": "短休息窗：深松绿的底色，一枚月牙，一行字，一条细线和倒计时",
-      "caption": "短休息，还差十秒结束。"
+      "caption": "短休息，开始一分钟。"
     },
     "rhythm": {
       "label": "默认节奏",
       "title": "工作 25 分钟，<br>休息 5 分钟。",
-      "copy": "装好就是这个节奏，不用设。休息多长、隔几次接一次长休息，在「日程」里改。",
+      "copy": "装好就是这个节奏。休息多长、隔几次接一次长休息，在「日程」里可以改。",
       "total": "从开始工作到最后一次长休息结束，一共 160 分钟。",
       "aria": "五段 25 分钟工作，前四段后面各接 5 分钟休息，最后一段之后是 15 分钟长休息",
       "legend": "工作 25 分钟，做五段；中间各休 5 分钟，四次；最后长休息 15 分钟，一共 160 分钟"
@@ -191,9 +187,9 @@
     "behaviour": {
       "label": "该休息的时候",
       "title": "等你忙完，<br>再叫你去休息。",
-      "copy": "正打字、或者开着全屏，突然弹出个窗口很烦，多数人直接跳过。所以这种时候停琴先不动，等你停下来再说。",
+      "copy": "打字打到一半、或者开着全屏，突然弹出窗口打断你，多数人会直接跳过。开着全屏时停琴默认先等；打字也可以设成等。",
       "waitTitle": "会等，但有上限。",
-      "waitBody": "打字时最多等 30 秒，全屏最多等一小时。等完再出来，休息还是完整的五分钟。",
+      "waitBody": "全屏最多等一小时；打字那个等待打开的话，最多等 30 秒。等完再出来，休息还是完整的那么长。",
       "pauseTitle": "人离开，它就暂停。",
       "pauseBody": "离开键盘、锁屏、开专注模式，或者用着排除名单里的应用，倒计时都会暂停。菜单栏里会写明是哪一个。",
       "strictTitle": "严格模式：中间没有退路。",
@@ -226,7 +222,7 @@
         },
         {
           "file": "break-long",
-          "alt": "长休息窗：一个标题、一句话、更长的细线和十五分钟",
+          "alt": "长休息窗：一个标题、一句话、更长的细线，还剩十四分钟",
           "caption": "长休息"
         }
       ]
@@ -234,7 +230,7 @@
     "install": {
       "label": "安装",
       "title": "一条命令，<br>或者一个安装包。",
-      "copy": "每个平台只有一个可执行文件，不装别的，也不用注册账号。",
+      "copy": "每个平台只有一个可执行文件，不用注册账号。macOS 和 Windows 装它一个就够；Linux 还要下面列的两个库。",
       "platforms": [
         {
           "id": "macos",
@@ -270,9 +266,7 @@
     },
     "story": {
       "title": "名字的来处",
-      "body": "Fermata 是乐谱上的延长记号，一个音停多久，由它说了算。中文名「停琴」出自谢朓的诗：琴放下了，人在凉月里站一会儿。",
-      "quote": "停琴伫凉月，灭烛听归鸿",
-      "source": "谢朓 ·《移病还园示亲属诗》"
+      "body": "Fermata 是乐谱上的延长记号，一个音停多久，由它说了算。中文名「停琴」出自谢朓《移病还园示亲属诗》（*停琴伫凉月，灭烛听归鸿*）。"
     },
     "footer": {
       "label": "页脚",

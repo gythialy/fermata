@@ -48,6 +48,15 @@ const RELEASES_ALL = 'https://github.com/gythialy/fermata/releases';
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// verse renders a paragraph whose *…* spans are set in the serif face. The line
+// the product is named after is the one place a poem appears on the page, and
+// it was in a separate blockquote before: that block repeated what the
+// paragraph already said, so the quote moved inside it. It still needs to read
+// as a quotation rather than as the sentence around it, which the serif and
+// the Han face give it.
+const verse = (s) =>
+  esc(s).replace(/\*([^*]+)\*/g, '<span class="verse">$1</span>');
+
 // Section ids double as the in-page anchors. They are the same in both
 // languages so a link to #install survives a language switch.
 const SECTIONS = ['rhythm', 'behaviour', 'screens', 'install'];
@@ -75,6 +84,12 @@ function rhythmBar(c) {
 // Intrinsic pixel sizes of the shots, so width/height reserve the right box and
 // nothing shifts while the images load. A wrong pair here is a real layout bug:
 // the browser believes them and reserves the wrong aspect ratio.
+//
+// Every shot a page draws must be listed. The table used to fall back to
+// [1600, 1440] for anything missing, which is how a settings page came to be
+// reserved at 4:3 while it was really a different shape — the placeholder was
+// silently right by luck, not by check. shotSize() below reads the real file
+// instead of guessing.
 const SHOT_SIZES = {
   'break-mini': [2400, 1600],
   'break-long': [2400, 1600],
@@ -82,7 +97,35 @@ const SHOT_SIZES = {
   'popover-dark': [640, 720],
   'settings-schedule': [1600, 2400],
   'settings-appearance': [1600, 1440],
+  'settings-general': [1600, 1440],
 };
+
+// shotSize returns the width/height a page should reserve for a shot, and fails
+// the build when the table and the file disagree. A missing entry is a real
+// defect, not something to paper over with a guessed ratio.
+function shotSize(file) {
+  const declared = SHOT_SIZES[file];
+  const onDisk = path.join(root, 'docs/images', `${file}.png`);
+  if (!declared) {
+    throw new Error(
+      `no size for screenshot "${file}" — add it to SHOT_SIZES so the page reserves the right box`,
+    );
+  }
+  if (fs.existsSync(onDisk)) {
+    const buf = fs.readFileSync(onDisk);
+    // PNG: width and height are big-endian uint32 at bytes 16 and 20.
+    const isPng = buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    if (isPng && buf.length >= 24) {
+      const [w, h] = [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+      if (w !== declared[0] || h !== declared[1]) {
+        throw new Error(
+          `screenshot "${file}" is ${w}×${h} on disk but SHOT_SIZES says ${declared[0]}×${declared[1]}`,
+        );
+      }
+    }
+  }
+  return declared;
+}
 
 // The four feature rows of the behaviour section, keyed in copy order.
 const BEHAVIOUR = [
@@ -105,15 +148,15 @@ function page(lang, c) {
   ].join('\n          ');
 
   const shots = c.screens.shots
-    .map((s, i) => {
-      const [w, h] = SHOT_SIZES[s.file] || [1600, 1440];
+    .map((s) => {
+      const [w, h] = shotSize(s.file);
       return `            <figure class="shot${s.narrow ? ' shot-narrow' : ''}">
               <div class="shot-frame">
                 <img src="${shot(s.file)}" data-shot="${s.file}"
                   width="${w}" height="${h}" loading="lazy" decoding="async"
                   alt="${esc(s.alt)}">
               </div>
-              <figcaption><span>${esc(s.caption)}</span><span class="shot-index">${String(i + 1).padStart(2, '0')}</span></figcaption>
+              <figcaption><span>${esc(s.caption)}</span></figcaption>
             </figure>`;
     })
     .join('\n');
@@ -152,11 +195,15 @@ function page(lang, c) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <script>
+      // Runs before the first paint. It has to set data-theme, not only
+      // <meta>: the meta tag alone left the CSS on the system preference, so a
+      // page pinned to light flickered dark for the length of app.js's defer.
       (function () {
         try {
           var stored = localStorage.getItem("color-scheme");
           if (stored === "light" || stored === "dark") {
             document.querySelector('meta[name="color-scheme"]').content = stored;
+            document.documentElement.setAttribute("data-theme", stored);
           }
         } catch (error) {}
       })();
@@ -242,7 +289,6 @@ function page(lang, c) {
     <main id="main" tabindex="-1">
       <section class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">${esc(c.hero.eyebrow)}</p>
           <h1 class="display" id="hero-title">${c.hero.title}</h1>
           <p class="lede">${esc(c.hero.lede)}</p>
           <div class="hero-actions">
@@ -349,12 +395,8 @@ ${platforms}
           <svg class="story-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#moon"></use></svg>
           <div>
             <h2 id="story-title">${esc(c.story.title)}</h2>
-            <p>${esc(c.story.body)}</p>
+            <p>${verse(c.story.body)}</p>
           </div>
-          <blockquote>
-            <p>「${esc(c.story.quote)}」</p>
-            <cite>${esc(c.story.source)}</cite>
-          </blockquote>
         </div>
       </section>
     </main>

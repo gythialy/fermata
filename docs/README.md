@@ -8,6 +8,12 @@ it does, why it is shaped this way, how it is built, how it looks — and it is
 the source of the project site, because GitHub Pages serves `docs/` at
 [gythialy.github.io/fermata](https://gythialy.github.io/fermata/).
 
+Because the whole directory is published, everything in it is served to every
+visitor, whether or not a page links it. The page's own screenshots are in
+`images/`; stills and animation kept for the record, which no page embeds, are
+in `media/`. `tools/landing/lint-copy.mjs` fails when a file appears under
+`images/` that the landing page does not draw.
+
 Most of the documentation is English. The delivery ledgers and the records that
 came out of a review round are in Chinese: `product/flow.md`,
 `product/landing.md`, `product/feature-breakdown.md`, `product/perf.md`,

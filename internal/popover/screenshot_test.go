@@ -8,12 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 	"github.com/gythialy/fermata/internal/fonts"
-	"github.com/gythialy/fermata/internal/status"
 	"github.com/gythialy/fermata/locales"
 )
 
@@ -61,12 +59,20 @@ func TestScreenshots(t *testing.T) {
 
 // waitingLocalized is the waiting flyout in the current language, built the way
 // internal/app builds it.
+//
+// waitingLocalized draws a flyout nobody would ever see. internal/app's
+// remainingLabel writes a waiting break as minutes ("21m"); status.Duration is
+// the breaking state's mm:ss form, so 21*time.Minute drew "21:00" here while
+// every other waiting surface, including this package's own test, said "21m".
+// The share was copied from that same test: 0.34 of a 25-minute gap leaves 16.5
+// minutes, not the 21 the flyout claimed. Both are now the default rhythm four
+// minutes in: 25-minute gap, 21 left, 0.16 through.
 func waitingLocalized() Options {
 	return Options{
 		State:     locales.PopoverNextMini(),
-		Remaining: status.Duration(21 * time.Minute),
+		Remaining: "21m",
 		Detail:    locales.MenuAfterMini(4),
-		Share:     0.34,
+		Share:     0.16,
 		Actions: []Action{
 			{Label: locales.PopoverTakeBreak(), Primary: true},
 			{Label: locales.PopoverPause()},

@@ -61,12 +61,16 @@ func TestScreenshots(t *testing.T) {
 				t.Fatal(err)
 			}
 
+			// The shot has to show a break the app can actually schedule: the
+			// default five-minute mini break, four minutes in, so the countdown
+			// and the hairline agree with each other and with the site's copy.
+			// A 20-second fixture drew 0:16, a length Schedule cannot be set to.
 			t.Run("mini", func(t *testing.T) {
 				f, tt := newFixture(t)
 				now := tt.Now()
-				f.m.spec.StartAt = now.Add(-4 * time.Second)
-				f.m.spec.EndAt = now.Add(16 * time.Second)
-				f.m.spec.Duration = 20 * time.Second
+				f.m.spec.StartAt = now.Add(-time.Minute)
+				f.m.spec.EndAt = now.Add(4 * time.Minute)
+				f.m.spec.Duration = 5 * time.Minute
 				f.m.phase = planner.Breaking
 				f.m.opts.Label = breakLabel
 				f.m.opts.ActionLabel = actionLabel
@@ -74,6 +78,8 @@ func TestScreenshots(t *testing.T) {
 				writePNG(t, tt, filepath.Join(out, "break-mini.png"))
 			})
 
+			// Same rule as the mini break: the long break defaults to fifteen
+			// minutes, so the shot shows fourteen left, not a made-up five.
 			t.Run("long", func(t *testing.T) {
 				f, tt := newFixture(t)
 				now := tt.Now()
@@ -82,8 +88,8 @@ func TestScreenshots(t *testing.T) {
 				f.m.spec = planner.BreakSpec{
 					Kind:     planner.Long,
 					StartAt:  now.Add(-time.Minute),
-					EndAt:    now.Add(4 * time.Minute),
-					Duration: 5 * time.Minute,
+					EndAt:    now.Add(14 * time.Minute),
+					Duration: 15 * time.Minute,
 					Postpone: planner.PostponeConfig{Enabled: true, Limit: 1, Percent: 30, Time: 5 * time.Minute},
 				}
 				f.m.idea = shotIdeas[shot.locale].long

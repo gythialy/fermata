@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <script>
+      // Runs before the first paint. It has to set data-theme, not only
+      // <meta>: the meta tag alone left the CSS on the system preference, so a
+      // page pinned to light flickered dark for the length of app.js's defer.
       (function () {
         try {
           var stored = localStorage.getItem("color-scheme");
           if (stored === "light" || stored === "dark") {
             document.querySelector('meta[name="color-scheme"]').content = stored;
+            document.documentElement.setAttribute("data-theme", stored);
           }
         } catch (error) {}
       })();
@@ -98,9 +102,8 @@
     <main id="main" tabindex="-1">
       <section class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">Break reminder for the desktop</p>
           <h1 class="display" id="hero-title">A break,<br>held.</h1>
-          <p class="lede">Fermata counts the minutes, covers the display when the break is due, and hands back the time you were going to skip.</p>
+          <p class="lede">Fermata counts down to each break, puts a window over your desktop when it's due, and keeps the break from being quietly skipped.</p>
           <div class="hero-actions">
             <a class="button-primary" href="https://github.com/gythialy/fermata/releases/latest">Download for macOS
               <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow"></use></svg>
@@ -115,7 +118,7 @@
               width="2400" height="1600" loading="eager" fetchpriority="high" decoding="async"
               alt="The mini break window: a deep pine field, a crescent moon, one line of text, a hairline and the countdown">
           </div>
-          <figcaption>A mini break, five minutes before it ends.</figcaption>
+          <figcaption>A mini break, one minute in.</figcaption>
         </figure>
       </section>
 
@@ -124,7 +127,7 @@
           <div class="rhythm-copy">
             <p class="section-label">The default rhythm</p>
             <h2 class="headline" id="rhythm-title">Twenty-five on,<br>five off.</h2>
-            <p class="section-copy">Pomodoro's default, and the one Fermata opens with. Every number is editable in Schedule: how long a break runs, how many short breaks come before a long one, and how long that long one runs.</p>
+            <p class="section-copy">Pomodoro's default, and the one Fermata opens with. Schedule lets you change a break's length, how many short breaks come before a long one, and how long that long one runs.</p>
           </div>
           <div class="timeline" id="rhythm-timeline" role="img" aria-label="Five 25-minute work blocks, each of the first four followed by a 5-minute break, and a 15-minute long break after the last one">
             <p class="rhythm-legend">25 min work ×5 · 5 min break ×4 · 15 min long break = 160 minutes</p>
@@ -150,7 +153,7 @@
           <div class="behaviour-copy">
             <p class="section-label">When a break is due</p>
             <h2 class="headline" id="behaviour-title">It waits for a gap.<br>It does not ask twice.</h2>
-            <p class="section-copy">A break that interrupts a sentence gets skipped. Fermata holds the break while you are typing or in a fullscreen app, and only then takes the screen.</p>
+            <p class="section-copy">A break that interrupts a sentence gets skipped. Fermata waits out a fullscreen app by default, and can be told to wait for typing to stop too.</p>
             <figure class="popover-figure">
               <div class="popover-frame theme-pair">
                 <img class="only-light" src="images/popover.png" data-shot="popover" width="640" height="720"
@@ -168,7 +171,7 @@
                   </div>
                   <div>
                     <h3>Holds the break, within limits.</h3>
-                    <p>Typing holds it for up to 30 seconds. A fullscreen app holds it for up to an hour. The break itself is never shortened: when it starts, you get all five minutes.</p>
+                    <p>A fullscreen app holds it for up to 1 hour; typing, if you turn that wait on, for up to 30 seconds. The break itself is never shortened: when it starts, you get the whole thing.</p>
                   </div>
                 </div>
                 <div class="behaviour-row">
@@ -209,7 +212,7 @@
                   width="1600" height="2400" loading="lazy" decoding="async"
                   alt="Schedule settings: break lengths, strict mode, break health, skip periods and app exclusions">
               </div>
-              <figcaption><span>Schedule</span><span class="shot-index">01</span></figcaption>
+              <figcaption><span>Schedule</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
@@ -217,7 +220,7 @@
                   width="1600" height="1440" loading="lazy" decoding="async"
                   alt="Appearance settings: theme, break field colour and opacity, sounds">
               </div>
-              <figcaption><span>Appearance</span><span class="shot-index">02</span></figcaption>
+              <figcaption><span>Appearance</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
@@ -225,15 +228,15 @@
                   width="1600" height="1440" loading="lazy" decoding="async"
                   alt="General settings: start at login, language, menu bar style and the presence pauses">
               </div>
-              <figcaption><span>General</span><span class="shot-index">03</span></figcaption>
+              <figcaption><span>General</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
                 <img src="images/break-long.png" data-shot="break-long"
                   width="2400" height="1600" loading="lazy" decoding="async"
-                  alt="The long break window: a title, a sentence, a longer hairline and fifteen minutes">
+                  alt="The long break window: a title, a sentence, a longer hairline and fourteen minutes left">
               </div>
-              <figcaption><span>A long break</span><span class="shot-index">04</span></figcaption>
+              <figcaption><span>A long break</span></figcaption>
             </figure>
           </div>
         </div>
@@ -244,7 +247,7 @@
           <div>
             <p class="section-label">Install</p>
             <h2 class="headline" id="install-title">One command,<br>or one disk image.</h2>
-            <p class="section-copy">The app is a single binary per platform. Nothing else is installed, and no account is created.</p>
+            <p class="section-copy">One binary per platform, and no account. macOS and Windows need nothing else; Linux needs the two libraries listed below.</p>
             <div class="platform-list">
               <a class="platform-row" id="platform-macos" href="https://github.com/gythialy/fermata/releases/latest">
                 <span class="platform-name">macOS</span>
@@ -287,12 +290,8 @@
           <svg class="story-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#moon"></use></svg>
           <div>
             <h2 id="story-title">Why the name</h2>
-            <p>A fermata is the sign in a score that holds a note past its written length. The Chinese name 停琴 comes from a line by Xie Tiao: the qin is set down, and a person stands in the cool moonlight for a while.</p>
+            <p>A fermata is the sign in a score that holds a note past its written length. The Chinese name 停琴 comes from a line by Xie Tiao (<span class="verse">停琴伫凉月，灭烛听归鸿</span>) — the qin is set down, and a person stands in the cool moonlight for a while.</p>
           </div>
-          <blockquote>
-            <p>「停琴伫凉月，灭烛听归鸿」</p>
-            <cite>Xie Tiao · 谢朓 · 《移病还园示亲属诗》</cite>
-          </blockquote>
         </div>
       </section>
     </main>

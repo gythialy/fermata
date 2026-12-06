@@ -9,13 +9,14 @@ import (
 )
 
 // waiting is the flyout of the default rhythm: a mini break in 21 minutes,
-// with the two actions the waiting state offers.
+// with the two actions the waiting state offers. Four minutes into a 25-minute
+// gap is 0.16 through, which is what app.progressShare reports for it.
 func waiting() Options {
 	return Options{
 		State:     "Next mini break",
 		Remaining: "21m",
 		Detail:    "Long break after 4 more mini breaks",
-		Share:     0.34,
+		Share:     0.16,
 		Actions: []Action{
 			{Label: "Take a break now", Primary: true},
 			{Label: "Pause 30 minutes"},
@@ -167,7 +168,7 @@ func TestStrictShowsNoActionsAndNoFooter(t *testing.T) {
 func TestTheRulerReportsHowMuchPassed(t *testing.T) {
 	opts := waiting()
 	tt := draw(t, &opts)
-	if _, ok := tt.Access("34%"); !ok {
+	if _, ok := tt.Access("16%"); !ok {
 		t.Errorf("the ruler is not labelled with its share: %v", tt.AccessAll())
 	}
 }

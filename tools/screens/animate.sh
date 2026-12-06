@@ -29,7 +29,10 @@ video_filters="split=2[fg][px];[px]${matte},format=rgba[bg];[fg]scale=${width}:-
 
 for locale in en zh-Hans; do
 	dir="$frames/$locale"
-	out=docs/images
+	# media/, not images/: the site publishes docs/ verbatim, and nothing on the
+	# page embeds the loop, so keeping it under images/ shipped 350 KB per
+	# language that no reader could reach.
+	out=docs/media
 	if [ "$locale" != "en" ]; then
 		out="$out/$locale"
 	fi
@@ -61,7 +64,7 @@ for locale in en zh-Hans; do
 		"$out/break-loop.mp4"
 done
 
-for file in docs/images/break-loop.png docs/images/break-loop.webm docs/images/break-loop.mp4 \
-	docs/images/zh-Hans/break-loop.png docs/images/zh-Hans/break-loop.webm docs/images/zh-Hans/break-loop.mp4; do
+for file in docs/media/break-loop.png docs/media/break-loop.webm docs/media/break-loop.mp4 \
+	docs/media/zh-Hans/break-loop.png docs/media/zh-Hans/break-loop.webm docs/media/zh-Hans/break-loop.mp4; do
 	printf '%8s  %s\n' "$(du -h "$file" | cut -f1)" "$file"
 done
