@@ -150,6 +150,66 @@ if (fs.existsSync(usagePath)) {
   }
 }
 
+// --- 6. type sizes come from the contract's five roles --------------------
+// styles.css declared five roles and then set sixteen sizes outside them
+// (12/14/15/19/20/26px), so "the contract is the only source" was not true of
+// type. Every size now resolves to a role variable; a literal `font-size: Npx`
+// is a new role that was not decided, and it fails here first.
+{
+  const css = fs.readFileSync(path.join(root, 'docs/styles.css'), 'utf8');
+  const literals = [...css.matchAll(/^\s*font-size:\s*(\d+)px\s*;/gm)].map((m) => m[1]);
+  if (literals.length) {
+    fail('docs/styles.css', `font-size is written as a literal (${[...new Set(literals)].join(', ')}px); use a role variable from the contract`);
+  }
+}
+
+// --- 7. the page ships subsets, not whole families ------------------------
+// Both faces are cut to the characters copy.json can set. The Latin side used
+// to ship as full 52 KiB TTFs next to a 99 KiB Han subset: 64 KiB a visitor
+// paid for that the page never drew. Anything over 40 KiB is a file that was
+// not cut, so it is a build mistake rather than a size preference.
+{
+  const dir = path.join(root, 'docs/fonts');
+  if (fs.existsSync(dir)) {
+    for (const name of fs.readdirSync(dir)) {
+      const abs = path.join(dir, name);
+      const kb = fs.statSync(abs).size / 1024;
+      if (!name.endsWith('.woff2')) {
+        fail('docs/fonts', `${name} is not a subset; run subset.py --landing`);
+      } else if (kb > 40 && !name.startsWith('wenkai')) {
+        fail('docs/fonts', `${name} is ${kb.toFixed(0)} KiB, too large for a cut Latin face`);
+      }
+    }
+  }
+}
+
+// --- 7. docs/images holds only what the page draws ------------------------
+// GitHub Pages serves docs/ verbatim, so every file in it is published and
+// shipped to each visitor's bandwidth whether or not a page links it. Three
+// stills and an animated loop used to live in docs/images while nothing on the
+// site embedded them: about 780 KB of dead weight across the two languages.
+// Reference stills and the loop now live in docs/media; this keeps them there.
+{
+  const drawn = new Set([
+    'break-mini', 'break-long', 'popover', 'popover-dark',
+    ...copy.en.screens.shots.map((s) => s.file),
+  ]);
+  for (const dir of ['docs/images', 'docs/images/zh-Hans']) {
+    const abs = path.join(root, dir);
+    if (!fs.existsSync(abs)) continue;
+    for (const name of fs.readdirSync(abs)) {
+      // The language subdirectory is the other entry in the loop, not a file.
+      if (fs.statSync(path.join(abs, name)).isDirectory()) continue;
+      const stem = name.replace(/\.png$/, '');
+      if (!name.endsWith('.png')) {
+        fail(dir, `${name} is not a screenshot the page draws; put it in docs/media`);
+      } else if (!drawn.has(stem)) {
+        fail(dir, `${name} is never drawn by the page; put it in docs/media instead of shipping it`);
+      }
+    }
+  }
+}
+
 if (problems.length) {
   console.log(`copy lint: ${problems.length} problem(s)`);
   for (const p of problems) console.log('  ✗ ' + p);

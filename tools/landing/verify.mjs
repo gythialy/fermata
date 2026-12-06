@@ -154,6 +154,35 @@ for (const page of pages) {
     check(`${tag}: clickable targets are at least 24px tall`, small.length === 0,
       small.map((x) => `${x.t}(${x.h})`).join(' | '));
 
+    // The contract's targetMin is 44 and its why says the app's rows are 44 at
+    // 1x, so 44 is the height floor everywhere — the old rule asserted 24 and
+    // enforced nothing the contract promised.
+    //
+    // Width is a different question. These are <a>s in a row, and a two-word
+    // label is narrower than 44 by nature ("界面" is 26px). Squeezing padding in
+    // to reach 44 would fake a box the text does not fill; what actually
+    // matters for a row of links is that neighbouring targets are far enough
+    // apart, which is checked below. Only a control whose *both* dimensions
+    // fall under 16px is a genuine miss.
+    const targets = await p.evaluate(() =>
+      [...document.querySelectorAll('a[href], button')]
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            t: (el.textContent.trim() || el.getAttribute('aria-label') || '?').slice(0, 24),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+          };
+        })
+        .filter((x) => x.w > 0 && x.h > 0));
+    const short = targets.filter((x) => x.h < 44);
+    check(`${tag}: targets are at least 44px tall`, short.length === 0,
+      short.map((x) => `${x.t}(${x.w}×${x.h})`).join(' | '));
+
+    const specks = targets.filter((x) => x.w < 16 && x.h < 16);
+    check(`${tag}: no target is a speck`, specks.length === 0,
+      specks.map((x) => `${x.t}(${x.w}×${x.h})`).join(' | '));
+
     // Prose, not labels: a caption inside a timeline bar is a label at the
     // design system's label size, and the contract allows that. This looks at
     // running text in paragraphs only, where 14px is the floor.
@@ -225,22 +254,74 @@ for (const page of pages) {
 }
 
 // --- narrow viewports ------------------------------------------------------
+// Both languages. This loop used to load only the Chinese page, and Chinese
+// labels are short enough to hide a broken header: "How it works" wrapped to
+// three lines at 320 while "怎么用" did not, so the one page nobody measured
+// was the one that was wrong.
 for (const width of [320, 768]) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-  const p = await ctx.newPage();
-  await p.goto(baseUrl + '/zh/index.html', { waitUntil: 'networkidle' });
-  const overflow = await p.evaluate(() =>
-    document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  check(`zh: no horizontal overflow at ${width}`, overflow <= 0, `${overflow}px`);
-  if (shotDir) {
-    await p.evaluate(async () => {
-      for (const img of document.querySelectorAll('img[loading="lazy"]')) {
-        img.loading = 'eager';
-        await img.decode?.().catch(() => {});
+  for (const page of pages) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto(baseUrl + page.path, { waitUntil: 'networkidle' });
+    const overflow = await p.evaluate(() =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(`${page.id}: no horizontal overflow at ${width}`, overflow <= 0, `${overflow}px`);
+
+    // The header is a fixed 72px in the contract, and it holds one row. A nav
+    // link that wraps inflates it, which is how a 320px viewport ended up with
+    // an 82px header and a three-line "How it works".
+    //
+    // Line count comes from a Range over the text, not from box height / line
+    // height: the links carry `min-height: 44px`, so the height method reported
+    // two lines for one, and only the language link (no min-height) was exempt.
+    const nav = await p.evaluate(() => {
+      const header = document.querySelector('.site-header');
+      const wrapped = [];
+      for (const a of document.querySelectorAll('.nav-links a')) {
+        if (!a.getClientRects().length) continue;
+        const range = document.createRange();
+        range.selectNodeContents(a);
+        const tops = new Set();
+        for (const rect of range.getClientRects()) {
+          if (rect.width > 0 && rect.height > 0) tops.add(Math.round(rect.top));
+        }
+        if (tops.size > 1) wrapped.push({ text: a.textContent.trim(), lines: tops.size });
       }
+      return { h: Math.round(header.getBoundingClientRect().height), wrapped };
     });
-    await p.waitForTimeout(300);
-    await p.screenshot({ path: path.join(root, shotDir, `landing-zh-${width}.png`), fullPage: true });
+    // Header height is the contract's 72 plus its 1px rule.
+    check(`${page.id}: header stays one row at ${width}`, nav.h <= 73 && nav.wrapped.length === 0,
+      `header ${nav.h}px` + (nav.wrapped.length ? '; ' + nav.wrapped.map((x) => `${x.text}(${x.lines} lines)`).join(' | ') : ''));
+
+    if (shotDir) {
+      await p.evaluate(async () => {
+        for (const img of document.querySelectorAll('img[loading="lazy"]')) {
+          img.loading = 'eager';
+          await img.decode?.().catch(() => {});
+        }
+      });
+      await p.waitForTimeout(300);
+      await p.screenshot({ path: path.join(root, shotDir, `landing-${page.id}-${width}.png`), fullPage: true });
+    }
+    await ctx.close();
+  }
+}
+
+// --- an in-page jump clears the sticky header ------------------------------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(baseUrl + '/', { waitUntil: 'networkidle' });
+  // The header links to these three; #behaviour has no nav entry.
+  for (const id of ['rhythm', 'screens', 'install']) {
+    await p.click(`a.nav-link[href="#${id}"]`, { timeout: 5000 });
+    await p.waitForTimeout(500); // smooth scrolling has to finish
+    const gap = await p.evaluate((sectionId) => {
+      const s = document.querySelector(`#${sectionId}`).getBoundingClientRect();
+      const h = document.querySelector('.site-header').getBoundingClientRect();
+      return Math.round(s.top - h.bottom);
+    }, id);
+    check(`#${id} lands below the header`, gap >= 0, `${gap}px`);
   }
   await ctx.close();
 }
@@ -395,7 +476,21 @@ const STEPS = {
   await run('S3.2', async () => {
     const n = await p.locator('#gallery-shots .shot').count();
     if (n !== 4) throw new Error(`${n} shots, want 4`);
-    return `${n} shots`;
+
+    // The four shots are two rows of two, and each row starts level. Under
+    // `columns: 2` this was a balanced column instead: the captions sat at
+    // y=2171, 2696, 3003 and 3401, so the fourth arrived 832px below where the
+    // second row began. Comparing the tops of each row catches that layout
+    // coming back, whatever mechanism produces it.
+    const rows = await p.evaluate(() =>
+      [...document.querySelectorAll('#gallery-shots .shot')]
+        .map((f) => Math.round(f.getBoundingClientRect().top)));
+    for (let i = 0; i < rows.length; i += 2) {
+      if (Math.abs(rows[i] - rows[i + 1]) > 1) {
+        throw new Error(`row ${i / 2 + 1} is not level: tops ${rows[i]} and ${rows[i + 1]}`);
+      }
+    }
+    return `${n} shots, ${rows.length / 2} level rows`;
   });
 
   await run('S4.1', async () => {
