@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <script>
+      // Runs before the first paint. It has to set data-theme, not only
+      // <meta>: the meta tag alone left the CSS on the system preference, so a
+      // page pinned to light flickered dark for the length of app.js's defer.
       (function () {
         try {
           var stored = localStorage.getItem("color-scheme");
           if (stored === "light" || stored === "dark") {
             document.querySelector('meta[name="color-scheme"]').content = stored;
+            document.documentElement.setAttribute("data-theme", stored);
           }
         } catch (error) {}
       })();
@@ -98,9 +102,8 @@
     <main id="main" tabindex="-1">
       <section class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">桌面休息提醒</p>
           <h1 class="display" id="hero-title">到点提醒，<br>不让你硬撑。</h1>
-          <p class="lede">停琴替你计时。工作够一段就把屏幕盖住，休息完自动退开。平时总被跳过的那些休息，这次躲不过去。</p>
+          <p class="lede">停琴替你计时。到点了，屏幕上会浮起休息窗；不想被跳过的那些休息，它替你守住。</p>
           <div class="hero-actions">
             <a class="button-primary" href="https://github.com/gythialy/fermata/releases/latest">下载 Fermata
               <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow"></use></svg>
@@ -115,7 +118,7 @@
               width="2400" height="1600" loading="eager" fetchpriority="high" decoding="async"
               alt="短休息窗：深松绿的底色，一枚月牙，一行字，一条细线和倒计时">
           </div>
-          <figcaption>短休息，还差十秒结束。</figcaption>
+          <figcaption>短休息，开始一分钟。</figcaption>
         </figure>
       </section>
 
@@ -124,7 +127,7 @@
           <div class="rhythm-copy">
             <p class="section-label">默认节奏</p>
             <h2 class="headline" id="rhythm-title">工作 25 分钟，<br>休息 5 分钟。</h2>
-            <p class="section-copy">装好就是这个节奏，不用设。休息多长、隔几次接一次长休息，在「日程」里改。</p>
+            <p class="section-copy">装好就是这个节奏。休息多长、隔几次接一次长休息，在「日程」里可以改。</p>
           </div>
           <div class="timeline" id="rhythm-timeline" role="img" aria-label="五段 25 分钟工作，前四段后面各接 5 分钟休息，最后一段之后是 15 分钟长休息">
             <p class="rhythm-legend">工作 25 分钟，做五段；中间各休 5 分钟，四次；最后长休息 15 分钟，一共 160 分钟</p>
@@ -150,7 +153,7 @@
           <div class="behaviour-copy">
             <p class="section-label">该休息的时候</p>
             <h2 class="headline" id="behaviour-title">等你忙完，<br>再叫你去休息。</h2>
-            <p class="section-copy">正打字、或者开着全屏，突然弹出个窗口很烦，多数人直接跳过。所以这种时候停琴先不动，等你停下来再说。</p>
+            <p class="section-copy">打字打到一半、或者开着全屏，突然弹出窗口打断你，多数人会直接跳过。开着全屏时停琴默认先等；打字也可以设成等。</p>
             <figure class="popover-figure">
               <div class="popover-frame theme-pair">
                 <img class="only-light" src="../images/zh-Hans/popover.png" data-shot="popover" width="640" height="720"
@@ -168,7 +171,7 @@
                   </div>
                   <div>
                     <h3>会等，但有上限。</h3>
-                    <p>打字时最多等 30 秒，全屏最多等一小时。等完再出来，休息还是完整的五分钟。</p>
+                    <p>全屏最多等一小时；打字那个等待打开的话，最多等 30 秒。等完再出来，休息还是完整的那么长。</p>
                   </div>
                 </div>
                 <div class="behaviour-row">
@@ -209,7 +212,7 @@
                   width="1600" height="2400" loading="lazy" decoding="async"
                   alt="日程设置：休息时长、严格模式、休息健康度、跳过时段与应用排除">
               </div>
-              <figcaption><span>日程</span><span class="shot-index">01</span></figcaption>
+              <figcaption><span>日程</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
@@ -217,7 +220,7 @@
                   width="1600" height="1440" loading="lazy" decoding="async"
                   alt="外观设置：主题、休息窗底色与不透明度、提示音">
               </div>
-              <figcaption><span>外观</span><span class="shot-index">02</span></figcaption>
+              <figcaption><span>外观</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
@@ -225,15 +228,15 @@
                   width="1600" height="1440" loading="lazy" decoding="async"
                   alt="通用设置：登录时启动、语言、菜单栏样式，以及什么时候自动暂停">
               </div>
-              <figcaption><span>通用</span><span class="shot-index">03</span></figcaption>
+              <figcaption><span>通用</span></figcaption>
             </figure>
             <figure class="shot">
               <div class="shot-frame">
                 <img src="../images/zh-Hans/break-long.png" data-shot="break-long"
                   width="2400" height="1600" loading="lazy" decoding="async"
-                  alt="长休息窗：一个标题、一句话、更长的细线和十五分钟">
+                  alt="长休息窗：一个标题、一句话、更长的细线，还剩十四分钟">
               </div>
-              <figcaption><span>长休息</span><span class="shot-index">04</span></figcaption>
+              <figcaption><span>长休息</span></figcaption>
             </figure>
           </div>
         </div>
@@ -244,7 +247,7 @@
           <div>
             <p class="section-label">安装</p>
             <h2 class="headline" id="install-title">一条命令，<br>或者一个安装包。</h2>
-            <p class="section-copy">每个平台只有一个可执行文件，不装别的，也不用注册账号。</p>
+            <p class="section-copy">每个平台只有一个可执行文件，不用注册账号。macOS 和 Windows 装它一个就够；Linux 还要下面列的两个库。</p>
             <div class="platform-list">
               <a class="platform-row" id="platform-macos" href="https://github.com/gythialy/fermata/releases/latest">
                 <span class="platform-name">macOS</span>
@@ -287,12 +290,8 @@
           <svg class="story-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#moon"></use></svg>
           <div>
             <h2 id="story-title">名字的来处</h2>
-            <p>Fermata 是乐谱上的延长记号，一个音停多久，由它说了算。中文名「停琴」出自谢朓的诗：琴放下了，人在凉月里站一会儿。</p>
+            <p>Fermata 是乐谱上的延长记号，一个音停多久，由它说了算。中文名「停琴」出自谢朓《移病还园示亲属诗》（<span class="verse">停琴伫凉月，灭烛听归鸿</span>）。</p>
           </div>
-          <blockquote>
-            <p>「停琴伫凉月，灭烛听归鸿」</p>
-            <cite>谢朓 ·《移病还园示亲属诗》</cite>
-          </blockquote>
         </div>
       </section>
     </main>

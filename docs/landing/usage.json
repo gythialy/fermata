@@ -29,7 +29,6 @@
     "hero",
     "hero.caption",
     "hero.download",
-    "hero.eyebrow",
     "hero.lede",
     "hero.meta",
     "hero.secondary",
@@ -103,8 +102,6 @@
     "skip",
     "story",
     "story.body",
-    "story.quote",
-    "story.source",
     "story.title",
     "title"
   ],
@@ -138,7 +135,6 @@
     "hero",
     "hero.caption",
     "hero.download",
-    "hero.eyebrow",
     "hero.lede",
     "hero.meta",
     "hero.secondary",
@@ -212,8 +208,6 @@
     "skip",
     "story",
     "story.body",
-    "story.quote",
-    "story.source",
     "story.title",
     "title"
   ]
