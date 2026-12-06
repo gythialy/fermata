@@ -182,10 +182,20 @@ python3 tools/fonts/subset.py \
 ```
 
 The `--noto-serif` collection path still works but the app no longer bundles
-Noto. Add `--landing` to write the smaller woff2 pair the site uses; its
-character set comes from `docs/landing/copy.json`, so a new sentence with a new
-character needs a rebuild, and `verify.mjs` fails when the subset is missing
-rather than letting the page fall back silently.
+Noto. Add `--landing` to write the smaller woff2 cuts the site uses — four
+files in `docs/fonts/`, a Latin and a Han face at each weight. Only the Han side
+used to be cut, so the two Spectral files shipped as the full 52 KiB TTFs while
+the page drew a few hundred characters; as woff2 subsets they are 20 KiB each.
+Their character set comes from `docs/landing/copy.json`, so a new sentence with
+a new character needs a rebuild, and `verify.mjs` fails when the subset is
+missing rather than letting the page fall back silently.
+
+| File | Family | Weight |
+|---|---|---|
+| `spectral-landing-light.woff2` | Spectral subset | 300 |
+| `spectral-landing-regular.woff2` | Spectral subset | 400 |
+| `wenkai-landing-light.woff2` | WenKai subset | 300 |
+| `wenkai-landing-regular.woff2` | WenKai subset | 400 |
 
 `internal/fonts` tests that every character in the catalogs and suggestions is
 covered by the shipped fonts; a missing glyph fails the build instead of
@@ -232,12 +242,20 @@ rendered with `ui.NewTester` at 2×, once in English and once in `zh-Hans`:
 English writes to `docs/images/` and Chinese to `docs/images/zh-Hans/`, so the
 landing page can show each language its own.
 
-| File | View |
-|---|---|
-| `break-mini.png`, `break-long.png` | The break window, short and long |
-| `settings-general.png`, `settings-schedule.png`, `settings-appearance.png`, `settings-about.png` | The four settings pages |
-| `welcome.png` | First run |
-| `popover.png`, `popover-dark.png` | The status popover, light and dark; the landing page uses the pair to match the page theme |
+GitHub Pages serves `docs/` verbatim, so a file left there is published and
+shipped to every visitor whether or not a page links it. Only the stills the
+page draws live in `docs/images/`; reference stills and the animation live in
+`docs/media/`, which is published too but holds nothing the page would have to
+explain. `lint-copy.mjs` fails if a file appears under `docs/images/` that no
+page draws.
+
+| File | View | Folder |
+|---|---|---|
+| `break-mini.png`, `break-long.png` | The break window, short and long | `images/` |
+| `settings-general.png`, `settings-schedule.png`, `settings-appearance.png` | Three of the settings pages | `images/` |
+| `popover.png`, `popover-dark.png` | The status popover, light and dark; the landing page uses the pair to match the page theme | `images/` |
+| `settings-about.png` | The About page — a reference still, embedded nowhere | `media/` |
+| `welcome.png` | First run — a reference still, embedded nowhere | `media/` |
 
 Each file above exists in both folders. The tests draw fixed suggestions, so a
 re-run only changes an image when a surface changes. These are real renders of
@@ -272,6 +290,10 @@ The frames land in `build/screens/break-loop/<locale>/`, which git ignores, and
 |---|---|
 | `break-loop.png` | The loop: an animated PNG, 1680×1120, 24 frames a second, with the field's corners transparent. Nothing embeds it today; the landing hero uses the `break-mini.png` still |
 | `break-loop.webm`, `break-loop.mp4` | Animation sources retained for design references |
+
+These land in `docs/media/`, not `docs/images/`: the site publishes `docs/`
+verbatim, and an animation nothing embeds has no business in the folder the
+page's screenshots live in.
 
 The loop is an APNG that keeps its `.png` name: GitHub plays an animated PNG
 with that extension, and unlike a GIF it holds 8-bit alpha for the corners at a

@@ -16,14 +16,24 @@ import (
 	"github.com/gythialy/fermata/internal/settings"
 )
 
-// shotLocales are the languages the README and the documentation show: English
-// writes docs/images and zh-Hans writes docs/images/zh-Hans.
-var shotLocales = []struct {
+// shotLocales are the languages the README and the documentation show. Each
+// still goes into docs/images (the page's screenshots) or docs/media (reference
+// stills nothing embeds), under the language's own subdirectory: English at the
+// top, zh-Hans below it.
+type shotLocale struct {
 	locale string
-	dir    []string
-}{
-	{"en", []string{"..", "..", "docs", "images"}},
-	{"zh-Hans", []string{"..", "..", "docs", "images", "zh-Hans"}},
+	sub    []string
+}
+
+var shotLocales = []shotLocale{
+	{"en", nil},
+	{"zh-Hans", []string{"zh-Hans"}},
+}
+
+// dir is where one language's shots of one kind go: kind is "images" for a
+// still the page draws, "media" for a reference still it does not.
+func (s shotLocale) dir(kind string) string {
+	return filepath.Join(append([]string{"..", "..", "docs", kind}, s.sub...)...)
 }
 
 // shotIdeas are fixed suggestions per language, so re-running the target does
@@ -50,10 +60,6 @@ func TestScreenshots(t *testing.T) {
 	for _, shot := range shotLocales {
 		t.Run(shot.locale, func(t *testing.T) {
 			useShotLocale(t, shot.locale)
-			out := filepath.Join(shot.dir...)
-			if err := os.MkdirAll(out, 0o755); err != nil {
-				t.Fatal(err)
-			}
 			w, _ := newWindow(t)
 			w.opts.PreviewText = func() string { return shotPreviewIdeas[shot.locale].Text }
 			w.opts.Settings().Schedule.SkipPeriodsEnabled = true
@@ -67,11 +73,16 @@ func TestScreenshots(t *testing.T) {
 			// generic icon without launching a system icon request.
 			w.apps.failedIcons = map[string]bool{appPath: true}
 			tt := ui.NewTester(w.view, 800, 720)
-			for _, page := range []struct{ section, name string }{
-				{SectionGeneral, "settings-general.png"},
-				{SectionSchedule, "settings-schedule.png"},
-				{SectionAppearance, "settings-appearance.png"},
-				{SectionAbout, "settings-about.png"},
+			for _, page := range []struct {
+				section, name, into string
+			}{
+				{SectionGeneral, "settings-general.png", "images"},
+				{SectionSchedule, "settings-schedule.png", "images"},
+				{SectionAppearance, "settings-appearance.png", "images"},
+				// The About page is a reference still: nothing on the site embeds
+				// it, and docs/ is published verbatim, so it lives in media/ where
+				// it does not ship with the page.
+				{SectionAbout, "settings-about.png", "media"},
 			} {
 				w.section = page.section
 				height := 720
@@ -83,7 +94,11 @@ func TestScreenshots(t *testing.T) {
 				tt.SetSize(800, height)
 				tt.SetScale(2)
 				tt.Frame()
-				writePNG(t, tt.Image(), filepath.Join(out, page.name))
+				dest := shot.dir(page.into)
+				if err := os.MkdirAll(dest, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				writePNG(t, tt.Image(), filepath.Join(dest, page.name))
 			}
 		})
 	}

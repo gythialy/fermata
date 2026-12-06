@@ -213,6 +213,16 @@ def main() -> int:
             subset_font(source, LANDING_FONTS / name, site,
                         family="WenKai", subfamily=weight.title(),
                         weight=300 if weight == "light" else 400, woff2=True)
+        # Latin too. These used to be shipped as the full 52 KiB TTFs while the
+        # Han face was cut to the page's own characters: the half that cost
+        # most per byte was the one nobody trimmed.
+        for weight, source, name in (
+            ("light", args.spectral_light, "spectral-landing-light.woff2"),
+            ("regular", args.spectral_regular, "spectral-landing-regular.woff2"),
+        ):
+            subset_font(source, LANDING_FONTS / name, latin,
+                        family="Spectral", subfamily=weight.title(),
+                        weight=300 if weight == "light" else 400, woff2=True)
     return 0
 
 

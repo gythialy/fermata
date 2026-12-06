@@ -15,14 +15,15 @@ import (
 	"github.com/gythialy/fermata/internal/ideas"
 )
 
-// shotLocales are the languages the README and the documentation show: English
-// writes docs/images and zh-Hans writes docs/images/zh-Hans.
+// shotLocales are the languages the documentation shows. The first-run still
+// is a reference image no page draws, so it goes to docs/media: GitHub Pages
+// serves docs/ verbatim and the landing page never embeds it.
 var shotLocales = []struct {
 	locale string
 	dir    []string
 }{
-	{"en", []string{"..", "..", "docs", "images"}},
-	{"zh-Hans", []string{"..", "..", "docs", "images", "zh-Hans"}},
+	{"en", []string{"..", "..", "docs", "media"}},
+	{"zh-Hans", []string{"..", "..", "docs", "media", "zh-Hans"}},
 }
 
 // shotIdeas are fixed suggestions per language, so re-running the target does
