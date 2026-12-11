@@ -33,6 +33,7 @@ func (fakeMessages) PausedDnd() string               { return "paused-dnd" }
 func (fakeMessages) PausedIdle() string              { return "paused-idle" }
 func (fakeMessages) PausedLocked() string            { return "paused-locked" }
 func (fakeMessages) PausedExclusion() string         { return "paused-exclusion" }
+func (fakeMessages) PausedFullscreen() string        { return "paused-fullscreen" }
 func (fakeMessages) TooltipTitle() string            { return "tooltip-title" }
 func (fakeMessages) PauseTitle(r planner.Reason) string {
 	return fmt.Sprintf("title:%s", r)
@@ -177,16 +178,16 @@ func TestTooltipCarriesEverything(t *testing.T) {
 }
 
 func TestPauseNamesEveryReasonInDisplayOrder(t *testing.T) {
-	st := planner.State{Phase: planner.Paused, Reasons: planner.Lock | planner.Idle | planner.DND}
+	st := planner.State{Phase: planner.Paused, Reasons: planner.Fullscreen | planner.Lock | planner.Idle | planner.DND}
 	got := Format(st, now, Extra{}, fakeMessages{})
 	if got.Pause.Title != "title:dnd" {
 		t.Errorf("title %q", got.Pause.Title)
 	}
-	want := []string{"title:dnd", "title:idle", "title:lock"}
+	want := []string{"title:dnd", "title:fullscreen", "title:idle", "title:lock"}
 	if strings.Join(got.Pause.Reasons, ",") != strings.Join(want, ",") {
 		t.Errorf("reasons %v, want %v", got.Pause.Reasons, want)
 	}
-	if got.Pause.More != "more:2" || got.Pause.Others != "others:2" {
+	if got.Pause.More != "more:3" || got.Pause.Others != "others:3" {
 		t.Errorf("disclosure %q / %q", got.Pause.More, got.Pause.Others)
 	}
 	tooltip := "paused-dnd\nrecover:dnd:0:\n\ntooltip-title"

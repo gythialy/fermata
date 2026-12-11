@@ -1,6 +1,7 @@
 package prefs
 
 import (
+	"os"
 	"runtime"
 	"strconv"
 
@@ -101,16 +102,8 @@ func (w *Window) generalPage(c *ui.Context, t *ui.Theme) {
 		}
 	})
 
-	row(c, t, locales.SettingsWaitTyping(), locales.SettingsWaitTypingHelp(), func() {
-		on := s.Presence.WaitWhileTyping
-		sw := ui.Switch(c, &on).Label(locales.SettingsWaitTyping())
-		if sw.Changed() {
-			s.Presence.WaitWhileTyping = on
-			w.opts.Touched()
-		}
-	})
-
-	if runtime.GOOS == "darwin" {
+	// Wayland without XWayland has no window list to read.
+	if runtime.GOOS != "linux" || os.Getenv("DISPLAY") != "" {
 		row(c, t, locales.SettingsWaitFullscreen(), locales.SettingsWaitFullscreenHelp(), func() {
 			on := s.Presence.Fullscreen
 			sw := ui.Switch(c, &on).Label(locales.SettingsWaitFullscreen())
@@ -120,6 +113,15 @@ func (w *Window) generalPage(c *ui.Context, t *ui.Theme) {
 			}
 		})
 	}
+
+	row(c, t, locales.SettingsWaitTyping(), locales.SettingsWaitTypingHelp(), func() {
+		on := s.Presence.WaitWhileTyping
+		sw := ui.Switch(c, &on).Label(locales.SettingsWaitTyping())
+		if sw.Changed() {
+			s.Presence.WaitWhileTyping = on
+			w.opts.Touched()
+		}
+	})
 
 	divider(c, t)
 

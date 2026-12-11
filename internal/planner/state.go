@@ -64,6 +64,8 @@ const (
 	Exclusion
 	// SkipPeriod is a configured window in which breaks are skipped.
 	SkipPeriod
+	// Fullscreen is an app running fullscreen.
+	Fullscreen
 )
 
 // Has reports whether the set includes r.
@@ -79,9 +81,10 @@ func (r Reason) Without(o Reason) Reason { return r &^ o }
 func (r Reason) Empty() bool { return r == 0 }
 
 // Primary returns the reason the status names, in display order:
-// manual, skip period, dnd, idle, exclusion, lock.
+// manual, skip period, dnd, fullscreen, idle, exclusion, lock.
+// Fullscreen precedes idle so a film is not named "you were away".
 func (r Reason) Primary() Reason {
-	for _, o := range [...]Reason{Manual, SkipPeriod, DND, Idle, Exclusion, Lock} {
+	for _, o := range [...]Reason{Manual, SkipPeriod, DND, Fullscreen, Idle, Exclusion, Lock} {
 		if r.Has(o) {
 			return o
 		}
@@ -95,7 +98,7 @@ func (r Reason) String() string {
 		return "none"
 	}
 	var names []string
-	for _, o := range [...]Reason{Manual, SkipPeriod, DND, Idle, Lock, Exclusion} {
+	for _, o := range [...]Reason{Manual, SkipPeriod, DND, Fullscreen, Idle, Lock, Exclusion} {
 		if r.Has(o) {
 			names = append(names, o.name())
 		}
@@ -117,6 +120,8 @@ func (r Reason) name() string {
 		return "lock"
 	case Exclusion:
 		return "exclusion"
+	case Fullscreen:
+		return "fullscreen"
 	default:
 		return "unknown"
 	}
@@ -156,6 +161,12 @@ type State struct {
 	// anchor is when the wait for the next break began: the end of the last
 	// break, or a start, resume or reset.
 	anchor time.Time
+	// frozen is what was left of the wait when a pause began, and frozenN
+	// the break it led to. A resume continues from it instead of starting
+	// the gap over.
+	frozen    time.Duration
+	frozenN   int
+	frozenSet bool
 	// force starts the next break as this kind, whatever N says.
 	force *Kind
 	// restart carries a postponed break's snapshot to its new start.

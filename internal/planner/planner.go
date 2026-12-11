@@ -56,6 +56,8 @@ func (p *Planner) Step(in Input) []Effect {
 		eff = p.restore(in)
 	case Advance:
 		eff = p.advanceBreak(in.Now)
+	case StartNow:
+		eff = p.startNow(in.Now)
 	case Defer:
 		eff = p.deferBreak(in)
 
@@ -228,6 +230,9 @@ func (p *Planner) pause(in Pause) []Effect {
 	if in.Reason == Manual {
 		p.st.PauseUntil = in.Until
 	}
+	if p.st.Phase == Waiting || p.st.Phase == Notified {
+		p.freeze(in.Now)
+	}
 	var eff []Effect
 	switch in.Reason {
 	case Manual, Lock:
@@ -238,7 +243,7 @@ func (p *Planner) pause(in Pause) []Effect {
 		p.st.force = nil
 		p.st.restart = nil
 		p.st.postpone = PostponeConfig{}
-	case DND, Idle, Exclusion, SkipPeriod:
+	case DND, Idle, Exclusion, SkipPeriod, Fullscreen:
 		switch p.st.Phase {
 		case Waiting, Notified:
 			eff = append(eff, p.closeForPause()...)
@@ -253,6 +258,38 @@ func (p *Planner) pause(in Pause) []Effect {
 		}
 	}
 	return eff
+}
+
+// freeze keeps what is left of the wait: a pause pauses the countdown
+// instead of restarting it. A later reason changes nothing.
+func (p *Planner) freeze(now time.Time) {
+	if p.st.frozenSet {
+		return
+	}
+	p.st.frozen = p.st.BreakAt.Sub(now)
+	p.st.frozenN = max(p.st.N, 1)
+	p.st.frozenSet = true
+}
+
+// resumeWait schedules the break a pause kept waiting: from what was left,
+// or a whole gap when nothing was kept.
+func (p *Planner) resumeWait(now time.Time) {
+	if !p.st.frozenSet {
+		p.schedule(1, now)
+		return
+	}
+	n, left := p.st.frozenN, p.st.frozen
+	p.st.frozenSet = false
+	if left <= 0 {
+		// A break that came due while paused gets its notice first, instead
+		// of appearing the moment the user comes back.
+		if lead := p.cfg.For(p.cfg.KindFor(n)).LeadTime(); lead > 0 {
+			p.scheduleAt(n, now.Add(lead), now)
+			p.st.NotifyAt = now
+			return
+		}
+	}
+	p.scheduleAt(n, now.Add(max(left, 0)), now)
 }
 
 // closeForPause closes the notice and the break a pause ends, if any.
@@ -284,7 +321,7 @@ func (p *Planner) resume(in Resume) []Effect {
 	if p.st.Phase != Paused || !p.st.Reasons.Empty() {
 		return nil
 	}
-	p.schedule(1, in.Now)
+	p.resumeWait(in.Now)
 	if in.Reason == Manual {
 		return []Effect{NotifyResume{}}
 	}
@@ -298,7 +335,7 @@ func (p *Planner) expirePause(now time.Time) []Effect {
 	if !p.st.Reasons.Empty() {
 		return nil
 	}
-	p.schedule(1, now)
+	p.resumeWait(now)
 	return []Effect{NotifyResume{}}
 }
 
@@ -356,8 +393,8 @@ func (p *Planner) skip(now time.Time) []Effect {
 	return eff
 }
 
-// show starts a break the app held past its deadline: a fullscreen app or
-// typing. The break begins now, with its whole duration.
+// show starts a break the app held past its deadline for typing. The break
+// begins now, with its whole duration.
 func (p *Planner) show(now time.Time) []Effect {
 	switch p.st.Phase {
 	case Waiting, Notified:
@@ -411,6 +448,24 @@ func (p *Planner) advanceBreak(now time.Time) []Effect {
 		return p.start(now)
 	}
 	return p.show(now)
+}
+
+// startNow opens a break at once, even while paused; the reasons stay and
+// take over again after it.
+func (p *Planner) startNow(now time.Time) []Effect {
+	switch p.st.Phase {
+	case Waiting, Notified:
+		return p.advanceBreak(now)
+	case Paused:
+		p.st.Phase = Waiting
+		p.st.N = max(p.st.N, 1)
+		p.st.BreakAt = now
+		p.st.NotifyAt = time.Time{}
+		p.st.frozenSet = false
+	default:
+		return nil
+	}
+	return p.start(now)
 }
 
 // deferBreak pushes the next break back by in.By.
@@ -495,6 +550,7 @@ func (p *Planner) reset(now time.Time) []Effect {
 		p.st.BreakAt = time.Time{}
 		p.st.StartAt, p.st.EndAt, p.st.Duration = time.Time{}, time.Time{}, 0
 		p.st.Strict, p.st.ManualFinish = false, false
+		p.st.frozenSet = false
 		return eff
 	}
 	p.schedule(1, now)

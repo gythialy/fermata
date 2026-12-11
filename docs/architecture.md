@@ -184,7 +184,8 @@ fermata/
     ├── settings/      config.json: settings, store, validate, migrate
     ├── skiptime/      pure local-time window matching and next boundary
     ├── presence/      presence, source, dnd_darwin/dnd_other, ps_unix/ps_other
-    ├── fullscreen/    fullscreen (pure decision), fullscreen_darwin (CGWindowList)
+    ├── fullscreen/    fullscreen (pure decision), fullscreen_darwin (CGWindowList),
+    │                  fullscreen_windows (Win32), fullscreen_linux (X11/EWMH)
     ├── overlay/       cover_darwin: a break field over the menu bar and the Dock
     ├── breakwin/      manager, view
     ├── prefs/         window, rows, general, schedule, appearance, about
@@ -259,7 +260,7 @@ const (
 )
 
 type Reason uint8   // a set: Has, With, Without, Empty, Primary, String
-const (Manual Reason = 1 << iota; SkipPeriod; DND; Idle; Lock; Exclusion)
+const (Manual Reason = 1 << iota; SkipPeriod; DND; Idle; Lock; Exclusion; Fullscreen)
 
 type State struct {
     Phase Phase; Kind Kind
@@ -271,7 +272,8 @@ type State struct {
     PauseUntil time.Time       // timed manual pause; zero = indefinite
     Strict, ManualFinish bool
     Missed bool                // diagnostic only
-    // unexported: anchor, force *Kind, restart *breakOverride,
+    // unexported: anchor, frozen/frozenN/frozenSet (the wait a pause keeps),
+    //             force *Kind, restart *breakOverride,
     //             title/text (next break), curTitle/curText, postpone
 }
 
@@ -345,8 +347,8 @@ have happened with the lid closed. Ending a break has two shapes:
 
 | Input | Preconditions | Result |
 |---|---|---|
-| `Pause(reason, until)` | any; a strict break ignores every reason except `Lock` and `SkipPeriod` | Adds the reason. `Manual`/`Lock` close the notice and, if a break runs, `CloseBreak(Interrupted)`; `N=0`, `Paused`, `Manual` records `Until`. `DND`/`Idle`/`Exclusion`/`SkipPeriod` pause a waiting app at once; during a break they decide what follows it |
-| `Resume(reason)` | `Paused` with that reason set | Removes it. Reasons left → nothing more; none left → schedule break 1 from `now`, and `NotifyResume` only for `Manual` |
+| `Pause(reason, until)` | any; a strict break ignores every reason except `Lock` and `SkipPeriod` | Adds the reason. `Manual`/`Lock` close the notice and, if a break runs, `CloseBreak(Interrupted)`; `N=0`, `Paused`, `Manual` records `Until`. `DND`/`Idle`/`Exclusion`/`SkipPeriod`/`Fullscreen` pause a waiting app at once; during a break they decide what follows it. The first reason to pause a waiting app keeps what was left of the wait (`frozen`, `frozenN`), so a pause continues the countdown instead of restarting it |
+| `Resume(reason)` | `Paused` with that reason set | Removes it. Reasons left → nothing more; none left → the kept wait continues from `now` (break 1 from `now` when nothing was kept), and `NotifyResume` only for `Manual` |
 | `Postpone` | `Breaking`, not strict, `CanPostpone` | `CloseBreak(Postponed)`, `Postpones++`, keep the snapshot, re-schedule the same break `Postpone.Time` later (notice only if the delay exceeds the lead). A reason set → `Paused`, `N=0` |
 | `Skip` | `Breaking`, not strict, **not** postponable | `CloseBreak(Skipped)`, `N++`, reschedule or pause. Postponing and skipping are mutually exclusive: the window offers exactly one exit |
 | `Finish` | `ManualAwait` | `CloseBreak(Completed)`, `N++`, reschedule or pause |
@@ -608,7 +610,7 @@ turned off mid-pause, emits the matching "leave" event so the app can resume.
 | Focus availability | `presence.FocusReadable()`: the assertion file (or its directory) must be readable | once at start, again on every settings change | False hides the Focus row; the app never asks for Full Disk Access |
 | Lock, sleep, wake | `Power.OnLockScreen`, `OnUnlockScreen`, `OnSuspend`, `OnResume` | system push | Not applicable |
 | App exclusion | `presence.RunningProcesses`: `ps -axo comm=,args=` and a lower-cased substring match over the first active rule | 2 s | A failed listing counts as "not running", warned once |
-| Fullscreen (app-side) | `fullscreen.Active(displays, pid)`: `CGWindowListCopyWindowInfo` through `purego`, bounds/owner/layer only | 2 s when the setting is on, 15 s when off | Failure counts as "not fullscreen", logged once |
+| Fullscreen (app-side) | `fullscreen.Active(displays, pid)`: macOS `CGWindowListCopyWindowInfo` (bounds/owner/layer only), Windows the foreground window's rectangle against its monitor, Linux `_NET_ACTIVE_WINDOW` + `_NET_WM_STATE_FULLSCREEN` over X11 | 2 s when the setting is on, 15 s when off | Failure counts as "not fullscreen", logged once |
 
 macOS 13 and later protect the assertion file, so `FocusReadable` is false until the user
 grants Full Disk Access by hand, and the setting is hidden rather than failing silently. When
@@ -620,7 +622,11 @@ The fullscreen decision is pure and testable: windows are ordered front to back;
 normal-layer window (layer 0, not Fermata's own, at least 100 pt on a side) decides; it
 counts when its rectangle matches a display within 2 pt, which tolerates rounded corners and
 window managers that inset a point. A fullscreen window behind a normal window therefore
-does not count.
+does not count. macOS lists all windows through CoreGraphics; Windows asks for the
+foreground window and its monitor rectangle (a maximized window covers the work area, not
+the monitor, so it does not count); Linux reads the window manager's EWMH state for the
+active window and falls back to its rectangle against the displays. Native Wayland windows
+are invisible to X11, so under Wayland only XWayland apps are seen.
 
 ### 8.3 What the app does with an event
 
@@ -634,19 +640,21 @@ does not count.
 | `Unlock` | `Resume{Reason: Lock}` when `pauseOnLock` is set, then `Tick` |
 | `Resume` (wake) | `Resume{Reason: Lock}` when `pauseOnLock` is set, then `Wake` |
 | `ExclusionEnter` / `ExclusionLeave` | `Pause`/`Resume{Reason: Exclusion}`, then `Tick` on leave |
+| Fullscreen watch on / off | `Pause`/`Resume{Reason: Fullscreen}`, then `Tick` on leave |
 | `Unavailable` | Nothing: one log line, no dialog |
 
 Probes report only crossings, and `planner.Reason` is a set, so the same reason twice is a
 no-op. An automatic reason ends when its probe says so; a manual pause ends at its `Until`.
 
-### 8.4 Holds: the two ways a due break waits
+### 8.4 Holds: the way a due break waits
 
-A break that is due does not always start. Two settings can delay it; unlike a pause, a
-hold ends when the reason ends and the break then runs at full length.
+A break that is due does not always start: `presence.waitWhileTyping` can hold it. Unlike a
+pause, a hold ends when the reason ends and the break then runs at full length. A
+fullscreen app is a pause reason (§8.3), not a hold: the whole countdown stops, and no
+notice, window or sound interrupts it.
 
 | Hold | Condition | Cap | Release |
 |---|---|---|---|
-| Fullscreen (`holdFullscreen`) | `presence.fullscreen` and a normal window covers a display | 1 hour | Next poll, or at once when the watch sees fullscreen end |
 | Typing (`holdTyping`) | `presence.waitWhileTyping`, a break (not a notice) is due, and `IdleTime() < 2 s` | 30 seconds | Next poll that sees a pause, or the cap |
 
 The typing window is two seconds, not half a second: `CGEventSourceSecondsSinceLastEventType` reports about 0.4 s more than the hardware's own idle time (1160 samples on macOS never came back below 0.502 s), so a 500 ms gate only opened for hardware idle under 100 ms and no break was ever held in practice. The window also decides the release: a hold ends when a poll sees two seconds without input.
@@ -654,7 +662,7 @@ The typing window is two seconds, not half a second: `CGEventSourceSecondsSinceL
 ```go
 // app/hold.go, pure and table-tested
 func holdDecision(phase planner.Phase, breakAt, notifyAt, now time.Time,
-                  presence settings.Presence, fullscreen, typing bool) string
+                  presence settings.Presence, typing bool) string
 ```
 
 - A held break polls every 2 s (`holdPoll`); on release it steps `Show`, which starts the
@@ -663,11 +671,11 @@ func holdDecision(phase planner.Phase, breakAt, notifyAt, now time.Time,
   shown nothing.
 - Any real user command clears the hold; `Tick`, `SetConfig` and `NextText` do not, because
   they do not move the break.
-- The tray says the break is waiting for a fullscreen app; a typing hold keeps the normal
-  wording, since it lasts at most thirty seconds.
-- The fullscreen watch is macOS-only, starts after everything else is built and re-arms
-  itself; turning the setting off slows it to a 15 s look rather than stopping it, so
-  enabling it later needs no restart.
+- The tray keeps its normal wording for a typing hold, since it lasts at most thirty
+  seconds.
+- The fullscreen watch starts after everything else is built and re-arms itself; turning
+  the setting off slows it to a 15 s look rather than stopping it, so enabling it later
+  needs no restart.
 
 > The cap is `typingHoldLast = 30 * time.Second`, matching the Settings help
 > string ("Waits up to 30 seconds while you type").
@@ -962,7 +970,7 @@ did not make (language, theme, update result), `Close()` destroys it. Closing is
 
 | Page | Contents |
 |---|---|
-| General | start at login; language (system / English / Chinese (Simplified)); menu bar style (mark / time / ring, or "Tray icon" with mark and ring on Windows); pause when away with an "after N minutes" stepper (5/10/15/30); pause during Focus (only when `FocusReadable`); pause on lock and sleep; wait while typing with help; wait for fullscreen apps (macOS only); break windows on all displays with a content-display choice, or one display; fill the screen; the exclusion editor (name, comma-separated processes, pause/resume segmented control, active switch, remove, add) |
+| General | start at login; language (system / English / Chinese (Simplified)); menu bar style (mark / time / ring, or "Tray icon" with mark and ring on Windows); pause when away with an "after N minutes" stepper (5/10/15/30); pause during Focus (only when `FocusReadable`); pause on lock and sleep; wait while typing with help; pause for fullscreen apps (hidden under Wayland without X11); break windows on all displays with a content-display choice, or one display; fill the screen; the exclusion editor (name, comma-separated processes, pause/resume segmented control, active switch, remove, add) |
 | Schedule | two columns. Mini: break for 1–10 min, every 5–65 min in fives, notify before (switch, lead as description), allow postpone ("once, for N minutes"), wait for me. Long: break for 1–60 min, after N mini breaks or its own interval when mini is off, notify before, allow postpone, wait for me. Below: strict mode with one switch per kind and help; the break-health switch and help; a summary line and rhythm chips (`Mini 5m × 4 · Long 15m`) |
 | Appearance | theme segmented control; opacity slider 30–100% with a live percentage; a miniature of the break field at about 0.43 scale with the design's own type sizes (a picture of the break, so text scaling does not reflow it) and a "not to scale" caption; six field swatches plus a custom `#rrggbb` picker; show current time; sounds — start sound (sets both kinds' start), end sound (sets both ends) with preview, volume, mute |
 | About | app icon tile, name, tagline, version and build in mono, "inspired by", three links (website, source, report an issue), an update-available row when the check found something newer, a divider, *Restore defaults* (native question dialog, Cancel first), a footer |
@@ -1452,8 +1460,9 @@ which needs Node and Playwright and is therefore not part of `make check`.
 3. **Focus / Do Not Disturb keys.** Which versions write `Assertions.json`, which only answer
    through `defaults`, and whether the probe works with and without Full Disk Access.
 4. **Notch width.** Title and icon beside the notch, with long localized text and `99m`.
-5. **Fullscreen hold.** `CGWindowList` on Spaces, over video players and games, and the 2 pt
-   tolerance on displays with rounded corners.
+5. **Fullscreen watch.** `CGWindowList` on Spaces, over video players and games, and the 2 pt
+   tolerance on displays with rounded corners; the Windows foreground-window rectangle and
+   the X11 EWMH state on real machines.
 6. **Windows and Linux tray hosts.** Template tinting, no title on Windows, Linux AppIndicator
    showing a menu but no clicks (the flyout then opens from a menu item mid-screen), and the
    panel semantics there.
@@ -1473,8 +1482,9 @@ which needs Node and Playwright and is therefore not part of `make check`.
   target and the same flyout opens mid-screen from `Skip to` or a notice.
 - **Quick resume.** `schedule.json` keeps the next break for ten minutes across a restart; a
   break in progress or a pause is deliberately not resumed.
-- **Fullscreen hold.** The draft listed it as a later probe; it ships on macOS, reading window
-  bounds through `purego` — no Screen Recording permission, no Xcode.
+- **Fullscreen pause.** The draft listed it as a later probe; it ships as a pause reason on
+  macOS (window bounds through `purego`), Windows (the foreground window) and X11 (EWMH) —
+  no Screen Recording permission, no Xcode.
 - **Typing hold.** Ships, opt-in, capped at 30 seconds (§8.4).
 - **Health counter.** Ships, opt-in, visual only (§9.6).
 - **Break window fields.** Background image, window opacity and a custom field color; the

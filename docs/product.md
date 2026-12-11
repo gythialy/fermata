@@ -169,7 +169,8 @@ survives a quick restart) and the health counter (a soft, opt-in signal).
 - **Permissions** notifications must be granted (a refusal is logged, not
   nagged); the login item needs a packaged `.app`; Focus detection reads a user
   file and degrades to "unavailable" without extra access. Fullscreen detection
-  reads window bounds only and needs no screen-recording permission.
+  reads window bounds and window state only and needs no screen-recording
+  permission.
 - **Signing** ad-hoc. If a Developer ID appears later, set
   `macos.signingIdentity` in `mygo.json`; nothing else changes.
 - **Windows/Linux** build from the same code; tray titles, panel focus, virtual

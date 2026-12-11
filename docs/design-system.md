@@ -97,7 +97,7 @@ The same 32-unit geometry is scaled to every surface by `side / 32`. The centers
 | Normal | The cool-moon crescent | One-color template image; the system tints it on macOS, `Tray.Dark()` drives a repaint on Windows/Linux |
 | Time style | The cool-moon crescent + `9m` | **macOS menu bar title; the Linux tray label depends on the host (AppIndicator); Windows has no title** (MyGo `SetTitle` is a no-op there) — the time goes to the tooltip and the menu |
 | Progress style | 16–18 pt ring + center dot | Track at 25% alpha, used arc at 100%; ring 1.6 pt wide, center dot r 1.3 |
-| Paused / DND / idle / locked | Cool moon + two bars in its opening (1.1×6.4, radius 0.3) | Bar centers at x 11.0 / 13.2, y 8.3 pt; the moon and point keep their normal geometry |
+| Paused / DND / idle / locked / fullscreen | Cool moon + two bars in its opening (1.1×6.4, radius 0.3) | Bar centers at x 11.0 / 13.2, y 8.3 pt; the moon and point keep their normal geometry |
 | Strict break | The cool-moon crescent | No lock; strict is carried by the menu copy and the break window's label |
 
 - Icon size: v1 hands one 36 px template (18 pt at 2×) to every platform; the per-platform sizes (Windows 16/20/24 px, Linux 22 px symbolic) are platform work for their release, and the system scales the template. The macOS menu bar is 24 pt tall; the system tints the black-with-alpha image for light, dark and selected states, so the icon ships no colour variants.
@@ -422,21 +422,21 @@ Follows functional spec §8.1; in short:
 - Notice: `Mini break in {n} seconds` / `Long break in {n} seconds`.
 - Breaking: `Mini break — {m:ss} left` / `Long break — {m:ss} left`.
 - Manual finish: `Break over — waiting for you`.
-- Paused: `Paused — resuming in about {n} minutes` / `Paused — indefinitely` / `Paused — Focus is on` / `Paused — you were away` / `Paused — the screen is locked` / `Paused — app exclusion rule`.
-- Held: `Break held — fullscreen app` or `Break held — typing` (the moment arrived but its condition has not cleared; the planner is still waiting, so this is not shown as a pause). A typing hold lasts at most 30 seconds.
+- Paused: `Paused — resuming in about {n} minutes` / `Paused — indefinitely` / `Paused — Focus is on` / `Paused — you were away` / `Paused — the screen is locked` / `Paused — app exclusion rule` / `Paused — an app is fullscreen`.
+- Held: `Break held — typing` (the moment arrived but typing has not stopped; the planner is still waiting, so this is not shown as a pause). A typing hold lasts at most 30 seconds.
 - Strict: `Strict mini break — {m:ss} left` / `Strict long break — {m:ss} left`.
 - Tooltip: first line `Fermata — A held note in the workday`, a blank line, then the status.
 
 #### Menu matrix
 
-| State | Status line | Skip to | Pause | Resume | Reset | Settings | Quit |
-|---|---|---|---|---|---|---|---|
-| Waiting / notice | yes | yes | yes | — | yes | yes | yes |
-| Breaking (not strict) | yes | yes | yes | — | yes | yes | yes |
-| Manual finish (not strict) | yes | yes | yes | — | yes | yes | yes |
-| Manually paused | yes | — | — | yes | — | yes | yes |
-| DND / idle / locked / excluded | yes | — | — | — | — | yes | yes |
-| Strict break | yes | — | — | — | — | — | — |
+| State | Status line | Skip to | Pause | Resume | Take break | Reset | Settings | Quit |
+|---|---|---|---|---|---|---|---|---|
+| Waiting / notice | yes | yes | yes | — | — | yes | yes | yes |
+| Breaking (not strict) | yes | yes | yes | — | — | yes | yes | yes |
+| Manual finish (not strict) | yes | yes | yes | — | — | yes | yes | yes |
+| Manually paused | yes | — | — | yes | — | — | yes | yes |
+| DND / idle / locked / excluded / fullscreen | yes | — | — | — | yes | — | yes | yes |
+| Strict break | yes | — | — | — | — | — | — | — |
 
 - Menu items are **hidden** with the state, not grayed; the status line is disabled.
 - `Skip to ›`: `Mini break` / `Long break`, listing only enabled kinds.
@@ -452,7 +452,7 @@ Follows functional spec §8.1; in short:
 - **The shell belongs to the system on macOS:** with `Popover: true`, NSPopover draws the material, corners, shadow, the arrow pointing at the tray and the open/close animation, and the content paints no fill and no border (`c.Vibrancy()` is true). The window is created with `Shadow: true` and `CornerRadius: 14` on every platform; on Windows and Linux v1 paints its own paper-and-ink fill. The Linux tray reports no clicks, so the menu is its icon's only target; `Skip to` and a click on a notice open the same popover, in the middle of the primary display's work area.
 - **Height is not hard-coded:** waiting / notice / breaking / paused / strict are sized by their content; when action rows, the reason band or its list come and go, FitContent catches the change on the next frame, and no height is written in code. The panel hugs its content; no `Spacer` stretches it.
 - Skeleton (`ui.Column`, padding `t.Space(4)`, blocks `t.Space(3)` apart): the moon at 20 (`theme.PaintMark`, drawn) + the state word (10/600, letter spacing .16em, uppercase) on one row with two 22 px icon buttons at the top right (`ui.ButtonBase` + a 12 px drawn glyph + `Label`/`Tooltip`, `Show menu` then `Close`); while paused, the **reason band** on `surface` (two drawn pause bars, 13/19 reason title, 11/16 recovery line, and a text disclosure when several reasons hold); the remaining time (`theme.Px(c,34)` mono, weight 600, `ContentTransition{Numeric, Down}`; `21m` while waiting, `8s` during the notice, `12:04` while breaking or on a timed pause, hidden on an open-ended pause); the **ruler** (12 high, 60 hairlines, every fifth one long, the passed span in vermilion, a 2×10 cursor at the leading edge; drawn in `Draw`, `Role(RoleProgress)` + `Label("34%")` for screen readers, omitted while paused because there is no progress); an 11/15 detail line with `MaxLines(2)`. The ruler and the tray icon's Ring share the same `progressShare`.
-- The reason band is a set, not a single flag: its title is `Reason.Primary()` (`manual`, `skip period`, `dnd`, `idle`, `exclusion`, `lock`), its second line is the recovery condition, and `另 n 项` opens the full list in the same order. With several reasons the second line explains that all must clear; the primary reason's own recovery line is used only when it is the sole reason.
+- The reason band is a set, not a single flag: its title is `Reason.Primary()` (`manual`, `skip period`, `dnd`, `fullscreen`, `idle`, `exclusion`, `lock`), its second line is the recovery condition, and `另 n 项` opens the full list in the same order. With several reasons the second line explains that all must clear; the primary reason's own recovery line is used only when it is the sole reason.
 - Actions: `ui.PrimaryButton` + `ui.Button` (secondary: surface + 1 px border), then, after a `ui.Divider`, a `Settings…` text row (20 high, its underline fading in over 120 ms on hover). **The primary button needs `t.InactiveAccent = t.Accent`** (`theme.ApplyFlyout`): `PrimaryButton` only fills with the accent in a focused window, and a flyout usually is not one, so by default it would collapse into a plain button identical to the secondary one. A strict break has no actions and no settings row.
 - State words: `Next mini break` / `Next long break` / `Mini break · starting` / `Mini break · in progress` / `Paused` / `Strict · Mini break`, composed from `popoverNextMini`, `popoverNextLong`, `popoverMini`, `popoverLong`, `popoverStarting`, `popoverInProgress`, `popoverPaused` and `popoverStrict`. The detail line reuses the menu's second line (`Long break after 4 more mini breaks`) or the break's suggestion (`lastIdea.Text`); while paused the detail slot belongs to the reason band instead.
 - No "end now" button during a break: the exit belongs to the break window, and the popover only reports the remaining time and the suggestion.
@@ -487,7 +487,7 @@ Follows functional spec §8.1; in short:
 | Pause during Focus | Switch | macOS only in v1, behind a permission-free read; Windows Focus Assist and Linux (hidden) are planned with their platform work |
 | Pause when the screen is locked | Switch | — |
 | Wait while typing | Switch | Off by default; when enabled, if the moment arrives while typing, wait up to 30 seconds |
-| Wait for fullscreen apps | Switch | macOS only in v1: wait up to 1 hour while a full-screen app is in front; the notice is held too; detection reads window bounds only and needs no screen-recording permission |
+| Pause when an app is fullscreen | Switch | On macOS, Windows and X11 Linux (hidden under Wayland without X11): the whole countdown pauses while another app is fullscreen and continues from what was left; detection reads window bounds and state only and needs no screen-recording permission |
 | Show on all displays | Switch | — |
 | Content on | Select: All displays / Primary / Cursor / N | Shown only while all displays is on; with it off, the same row is labeled `Screen` and offers Primary / Cursor / N |
 | Fill the screen | Switch | — |
@@ -664,9 +664,9 @@ The source of truth is `locales/en.json`; the keys below are the catalog's own. 
 | `menuBreakOver` | Break over — waiting for you | Manual finish |
 | `menuPausedTimed` | Paused — resuming in about {n} minutes | Timed pause |
 | `menuPausedForever` | Paused — indefinitely | Indefinite pause |
-| `menuPausedDnd` / `menuPausedIdle` / `menuPausedLocked` / `menuPausedExclusion` | Paused — Focus is on / Paused — you were away / Paused — the screen is locked / Paused — app exclusion rule | Automatic pauses |
+| `menuPausedDnd` / `menuPausedIdle` / `menuPausedLocked` / `menuPausedExclusion` / `menuPausedFullscreen` | Paused — Focus is on / Paused — you were away / Paused — the screen is locked / Paused — app exclusion rule / Paused — an app is fullscreen | Automatic pauses |
 | `menuPreparing` | Getting ready | First moments after launch |
-| `menuHeldFullscreen` / `menuHeldTyping` | Break held — fullscreen app / Break held — typing | Hold at a due break, by reason |
+| `menuHeldTyping` | Break held — typing | Typing hold at a due break |
 | `menuSkipTo` | Skip to | Submenu parent |
 | `menuMiniBreak` / `menuLongBreak` | Mini break / Long break | `Skip to` submenu |
 | `menuPause` / `menuResume` / `menuReset` | Pause breaks / Resume breaks / Reset breaks | Menu commands |
@@ -691,10 +691,10 @@ The source of truth is `locales/en.json`; the keys below are the catalog's own. 
 | `popoverMini` / `popoverLong` | Mini break / Long break | State word composite |
 | `popoverStarting` / `popoverInProgress` | starting / in progress | `Mini break · starting`, `Mini break · in progress` |
 | `popoverStrict` / `popoverPaused` | Strict / Paused | State word |
-| `pauseReasonManual` / `pauseReasonSkipPeriod` / `pauseReasonDnd` / `pauseReasonIdle` / `pauseReasonLocked` / `pauseReasonExclusion` | Manual pause / Skip period / Focus is on / You were away / Screen is locked / App exclusion rule | Reason band title and list |
-| `pauseRecoverTimed` / `pauseRecoverForever` / `pauseRecoverSkipPeriod` / `pauseRecoverDnd` / `pauseRecoverIdle` / `pauseRecoverLocked` / `pauseRecoverExclusion` | Resuming in about {n} minutes / Manual resume required / Resumes at {time} / … | Reason band recovery line and paused tooltip |
+| `pauseReasonManual` / `pauseReasonSkipPeriod` / `pauseReasonDnd` / `pauseReasonIdle` / `pauseReasonLocked` / `pauseReasonExclusion` / `pauseReasonFullscreen` | Manual pause / Skip period / Focus is on / You were away / Screen is locked / App exclusion rule / An app is fullscreen | Reason band title and list |
+| `pauseRecoverTimed` / `pauseRecoverForever` / `pauseRecoverSkipPeriod` / `pauseRecoverDnd` / `pauseRecoverIdle` / `pauseRecoverLocked` / `pauseRecoverExclusion` / `pauseRecoverFullscreen` | Resuming in about {n} minutes / Manual resume required / Resumes at {time} / … | Reason band recovery line and paused tooltip |
 | `pauseReasonMore` / `pauseReasonOthers` | {n} more / {n} more reasons; all must clear | Disclosure and multi-reason detail |
-| `popoverTakeBreak` / `popoverStartNow` | Take a break now / Start now | Primary action |
+| `popoverTakeBreak` / `popoverStartNow` | Take a break now / Start now | Primary action; `popoverTakeBreak` also labels the menu item offered during an automatic pause |
 | `popoverPush5` | Push 5 minutes | Notice action |
 | `popoverPause` | Pause 30 minutes | Secondary action |
 | `popoverSettings` | Settings… | Footer text row |
@@ -715,7 +715,7 @@ The source of truth is `locales/en.json`; the keys below are the catalog's own. 
 | `settingsPauseFocus` | Pause during Focus | General row |
 | `settingsPauseLock` | Pause when the screen is locked | General row |
 | `settingsWaitTyping` + `settingsWaitTypingHelp` | Wait while typing — Waits up to 30 seconds while you type. | General row and description |
-| `settingsWaitFullscreen` + `settingsWaitFullscreenHelp` | Wait for fullscreen apps — Waits up to 1 hour while an app is fullscreen. | General row and description |
+| `settingsWaitFullscreen` + `settingsWaitFullscreenHelp` | Pause when an app is fullscreen — Pauses the countdown while another app is fullscreen. | General row and description |
 | `settingsAllDisplays` | Show on all displays | General row |
 | `settingsContentOn` / `settingsScreen` | Content on / Screen | Display select label |
 | `displayAll` / `displayPrimary` / `displayCursor` / `displayNumbered` | All displays / Primary display / Display with the pointer / Display {n} | Display select options |
@@ -909,7 +909,8 @@ What follows is shipped detail that is not a separate visual system; the numbers
 - **Break panel background image:** when `breakWindow.backgroundImage` is true, an image is drawn from the user data directory's `backgrounds/` (random, not repeating the previous one) with a 60% black scrim over it; it is not exposed in preferences.
 - **Strict-mode tray menu:** with `general.showTrayMenuInStrictMode` true, the menu keeps only Settings during a strict break; Quit stays hidden and is refused by `OnBeforeQuit`.
 - **Popover and resumed timing:** the tray popover, clicking the notice and the context menu; a restart within 10 minutes resumes the countdown (`schedule.json`); the popover is anchored to the tray icon with `mygo.NewFlyout`, and on Linux there is only the menu.
-- **Hold at a due break:** a full-screen app (reading only window bounds/layer/PID, no screen-recording permission; up to 1 hour) and typing (idle < 0.5 s; up to 30 seconds) hold the break back; once the condition clears the whole break starts immediately.
+- **Fullscreen pause:** while another app is fullscreen (macOS window bounds/layer/PID; Windows the foreground window against its monitor; X11 the active window's EWMH state; no screen-recording permission) the schedule pauses and continues from what was left.
+- **Hold at a due break:** typing (idle < 2 s; up to 30 seconds) holds the break back; once typing stops the whole break starts immediately.
 - **Two app-icon appearances:** the source is `icons/AppIcon.icon`, the products are `icons/AppIcon.car` and `resources/icon.png`; regenerating needs Xcode 26+. The two appearances invert the moon's ink; `resources/icon.png` is the light one. The in-app copies use the same light/dark moon colours.
 - **Focus pause:** one permission-free probe at launch; if Focus cannot be read, the row is hidden, nothing is monitored and no permission prompt appears; once the user grants access, a restart or a settings change takes effect.
 - **Settings window and sidebar:** one 800×720 size, minimum 760×560, a scrollable content column; the sidebar draws its own rows (32 high, selected = surface + weight 600) under a 22 px cool-moon crescent and the 13 semibold wordmark.

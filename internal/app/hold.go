@@ -2,7 +2,6 @@ package app
 
 import (
 	"os"
-	"runtime"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -13,9 +12,8 @@ import (
 )
 
 const (
-	// holdTyping and holdFullscreen name why a due break waits.
-	holdTyping     = "typing"
-	holdFullscreen = "fullscreen"
+	// holdTyping names why a due break waits.
+	holdTyping = "typing"
 
 	// typingQuiet is how long without input counts as a pause in typing.
 	//
@@ -26,20 +24,14 @@ const (
 	typingQuiet = 2 * time.Second
 	// typingHoldLast is the longest a break waits for typing to stop.
 	typingHoldLast = 30 * time.Second
-	// fullscreenHoldLast is the longest a break waits for a fullscreen app.
-	fullscreenHoldLast = time.Hour
-	// holdPoll is how often a held break checks whether it may start.
+	// holdPoll is how often a held break checks whether it may start, and
+	// how often the fullscreen watch looks while it is on.
 	holdPoll = 2 * time.Second
 )
 
-// The two hold limits, as the site states them. The landing page promises
-// "up to an hour" for a fullscreen app and "up to 30 seconds" for typing, so
-// the numbers are exported and a test compares them with the copy rather than
-// letting the prose drift from the behaviour again.
-const (
-	TypingHoldLimit     = typingHoldLast
-	FullscreenHoldLimit = fullscreenHoldLast
-)
+// TypingHoldLimit is the landing page's "up to 30 seconds". It is exported so
+// a test compares the copy with the behaviour.
+const TypingHoldLimit = typingHoldLast
 
 // holdNeeded reports why a due break should wait, if it should.
 func (a *App) holdNeeded(now time.Time) string {
@@ -47,12 +39,12 @@ func (a *App) holdNeeded(now time.Time) string {
 		return ""
 	}
 	st, _ := a.pl.Snapshot()
-	return holdDecision(st.Phase, st.BreakAt, st.NotifyAt, now, a.store.Get().Presence, a.fullscreenActive, a.typing())
+	return holdDecision(st.Phase, st.BreakAt, st.NotifyAt, now, a.store.Get().Presence, a.typing())
 }
 
 // holdDecision is holdNeeded's rule, without the app's moving parts.
 func holdDecision(phase planner.Phase, breakAt, notifyAt, now time.Time,
-	presence settings.Presence, fullscreen, typing bool) string {
+	presence settings.Presence, typing bool) string {
 	if phase != planner.Waiting && phase != planner.Notified {
 		return ""
 	}
@@ -60,9 +52,6 @@ func holdDecision(phase planner.Phase, breakAt, notifyAt, now time.Time,
 	noticeDue := !notifyAt.IsZero() && !now.Before(notifyAt)
 	if !breakDue && !noticeDue {
 		return ""
-	}
-	if presence.Fullscreen && fullscreen {
-		return holdFullscreen
 	}
 	if presence.WaitWhileTyping && breakDue && typing {
 		return holdTyping
@@ -98,9 +87,6 @@ func (a *App) beginHold(reason string, now time.Time) {
 // holdTick decides whether a held break may start now.
 func (a *App) holdTick(now time.Time) {
 	limit := typingHoldLast
-	if a.holdReason == holdFullscreen {
-		limit = fullscreenHoldLast
-	}
 	if now.Sub(a.holdStart) >= limit {
 		a.log.Info("break released", "reason", a.holdReason, "held", limit.String())
 		a.releaseHold(now)
@@ -117,14 +103,12 @@ func (a *App) holdTick(now time.Time) {
 
 // holdStillNeeded reports whether the reason for holding is still there.
 func (a *App) holdStillNeeded() bool {
-	return holdStill(a.holdReason, a.store.Get().Presence, a.fullscreenActive, a.typing())
+	return holdStill(a.holdReason, a.store.Get().Presence, a.typing())
 }
 
 // holdStill is holdStillNeeded's rule, without the app's moving parts.
-func holdStill(reason string, presence settings.Presence, fullscreen, typing bool) bool {
+func holdStill(reason string, presence settings.Presence, typing bool) bool {
 	switch reason {
-	case holdFullscreen:
-		return presence.Fullscreen && fullscreen
 	case holdTyping:
 		return presence.WaitWhileTyping && typing
 	}
@@ -145,9 +129,6 @@ func (a *App) releaseHold(now time.Time) {
 
 // startFullscreenWatch looks for a fullscreen app every few seconds.
 func (a *App) startFullscreenWatch() {
-	if runtime.GOOS != "darwin" {
-		return
-	}
 	a.scheduleFullscreenCheck()
 }
 
@@ -168,7 +149,7 @@ func (a *App) scheduleFullscreenCheck() {
 	})
 }
 
-// checkFullscreen reads the window list and tells the tray and a held break.
+// checkFullscreen reads the window list and pauses or resumes the schedule.
 func (a *App) checkFullscreen() {
 	if a.quitting {
 		return
@@ -198,16 +179,30 @@ func (a *App) checkFullscreen() {
 	a.setFullscreen(active)
 }
 
-// setFullscreen remembers whether a fullscreen app is in front, and lets a
-// break held for it go when the app leaves fullscreen.
+// setFullscreen remembers whether a fullscreen app is in front, and pauses
+// the schedule while one is: the whole countdown stops, so no notice, break
+// or sound interrupts a film. Leaving fullscreen continues the kept wait.
 func (a *App) setFullscreen(on bool) {
-	if on == a.fullscreenActive {
+	if a.pl == nil {
 		return
 	}
-	a.fullscreenActive = on
-	if !on && a.holdReason == holdFullscreen {
-		a.holdTick(time.Now())
+	st := a.pl.State()
+	running := st.Phase == planner.Breaking || st.Phase == planner.ManualAwait
+	if on {
+		// A strict break refuses the reason, and a reset drops it: re-assert
+		// unless the pause is in effect or a break is running.
+		if a.fullscreenActive && (running || st.Reasons.Has(planner.Fullscreen)) {
+			return
+		}
+		a.fullscreenActive = true
+		a.step(planner.Pause{Now: time.Now(), Reason: planner.Fullscreen})
 		return
 	}
-	a.refreshTray()
+	if !a.fullscreenActive {
+		return
+	}
+	a.fullscreenActive = false
+	now := time.Now()
+	a.step(planner.Resume{Now: now, Reason: planner.Fullscreen})
+	a.step(planner.Tick{Now: now})
 }

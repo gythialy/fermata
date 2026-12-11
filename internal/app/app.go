@@ -78,8 +78,8 @@ type App struct {
 	trayTimer   *time.Timer
 	updateTimer *time.Timer
 
-	// The app holds a due break while a fullscreen app is in front or the
-	// user is typing, then shows it with its whole duration.
+	// The app holds a due break while the user is typing, then shows it
+	// with its whole duration. A fullscreen app pauses the schedule instead.
 	holdReason string
 	holdStart  time.Time
 	// idle is how long the user has gone without input; a test replaces it
@@ -222,6 +222,7 @@ func (a *App) buildTray() {
 		Pause:         a.pauseFor,
 		PauseMorning:  a.pauseUntilMorning,
 		Resume:        a.resume,
+		TakeBreak:     a.takeBreak,
 		Reset:         a.reset,
 		Settings:      a.openSettings,
 		Quit:          a.quit,

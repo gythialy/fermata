@@ -230,10 +230,18 @@ func (a *App) popoverActions(st planner.State) []popover.Action {
 			}},
 		}
 	case planner.Paused:
+		if st.Reasons.Has(planner.Manual) {
+			return []popover.Action{
+				{Label: locales.MenuResume(), Primary: true, Run: func() {
+					a.hidePopover()
+					a.resume()
+				}},
+			}
+		}
 		return []popover.Action{
-			{Label: locales.MenuResume(), Primary: true, Run: func() {
+			{Label: locales.PopoverTakeBreak(), Primary: true, Run: func() {
 				a.hidePopover()
-				a.resume()
+				a.takeBreak()
 			}},
 		}
 	}

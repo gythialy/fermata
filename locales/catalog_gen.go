@@ -320,6 +320,20 @@ func (msgs Messages) MenuPausedExclusion() string {
 	return Catalog.Format(msgs.locale, "menuPausedExclusion", nil)
 }
 
+// MenuPausedFullscreen says "Paused — an app is fullscreen"
+// in the language the app shows.
+//
+// Tray status while another app is fullscreen.
+func MenuPausedFullscreen() string { return In(i18n.Locale()).MenuPausedFullscreen() }
+
+// MenuPausedFullscreen says "Paused — an app is fullscreen"
+// in the language of msgs.
+//
+// Tray status while another app is fullscreen.
+func (msgs Messages) MenuPausedFullscreen() string {
+	return Catalog.Format(msgs.locale, "menuPausedFullscreen", nil)
+}
+
 // MenuPreparing says "Getting ready"
 // in the language the app shows.
 func MenuPreparing() string { return In(i18n.Locale()).MenuPreparing() }
@@ -1876,21 +1890,21 @@ func (msgs Messages) SettingsWaitTypingHelp() string {
 	return Catalog.Format(msgs.locale, "settingsWaitTypingHelp", nil)
 }
 
-// SettingsWaitFullscreen says "Wait for fullscreen apps"
+// SettingsWaitFullscreen says "Pause when an app is fullscreen"
 // in the language the app shows.
 func SettingsWaitFullscreen() string { return In(i18n.Locale()).SettingsWaitFullscreen() }
 
-// SettingsWaitFullscreen says "Wait for fullscreen apps"
+// SettingsWaitFullscreen says "Pause when an app is fullscreen"
 // in the language of msgs.
 func (msgs Messages) SettingsWaitFullscreen() string {
 	return Catalog.Format(msgs.locale, "settingsWaitFullscreen", nil)
 }
 
-// SettingsWaitFullscreenHelp says "Waits up to 1 hour while an app is fullscreen."
+// SettingsWaitFullscreenHelp says "Pauses the countdown while another app is fullscreen."
 // in the language the app shows.
 func SettingsWaitFullscreenHelp() string { return In(i18n.Locale()).SettingsWaitFullscreenHelp() }
 
-// SettingsWaitFullscreenHelp says "Waits up to 1 hour while an app is fullscreen."
+// SettingsWaitFullscreenHelp says "Pauses the countdown while another app is fullscreen."
 // in the language of msgs.
 func (msgs Messages) SettingsWaitFullscreenHelp() string {
 	return Catalog.Format(msgs.locale, "settingsWaitFullscreenHelp", nil)
@@ -1904,16 +1918,6 @@ func MenuHeldTyping() string { return In(i18n.Locale()).MenuHeldTyping() }
 // in the language of msgs.
 func (msgs Messages) MenuHeldTyping() string {
 	return Catalog.Format(msgs.locale, "menuHeldTyping", nil)
-}
-
-// MenuHeldFullscreen says "Break held — fullscreen app"
-// in the language the app shows.
-func MenuHeldFullscreen() string { return In(i18n.Locale()).MenuHeldFullscreen() }
-
-// MenuHeldFullscreen says "Break held — fullscreen app"
-// in the language of msgs.
-func (msgs Messages) MenuHeldFullscreen() string {
-	return Catalog.Format(msgs.locale, "menuHeldFullscreen", nil)
 }
 
 // PopoverTakeBreak says "Take a break now"
@@ -2258,6 +2262,26 @@ func PauseRecoverExclusion() string { return In(i18n.Locale()).PauseRecoverExclu
 // in the language of msgs.
 func (msgs Messages) PauseRecoverExclusion() string {
 	return Catalog.Format(msgs.locale, "pauseRecoverExclusion", nil)
+}
+
+// PauseReasonFullscreen says "An app is fullscreen"
+// in the language the app shows.
+func PauseReasonFullscreen() string { return In(i18n.Locale()).PauseReasonFullscreen() }
+
+// PauseReasonFullscreen says "An app is fullscreen"
+// in the language of msgs.
+func (msgs Messages) PauseReasonFullscreen() string {
+	return Catalog.Format(msgs.locale, "pauseReasonFullscreen", nil)
+}
+
+// PauseRecoverFullscreen says "Resumes when fullscreen ends"
+// in the language the app shows.
+func PauseRecoverFullscreen() string { return In(i18n.Locale()).PauseRecoverFullscreen() }
+
+// PauseRecoverFullscreen says "Resumes when fullscreen ends"
+// in the language of msgs.
+func (msgs Messages) PauseRecoverFullscreen() string {
+	return Catalog.Format(msgs.locale, "pauseRecoverFullscreen", nil)
 }
 
 // PauseReasonMore says "{n} more"

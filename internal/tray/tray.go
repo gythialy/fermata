@@ -22,6 +22,7 @@ type Actions struct {
 	Pause         func(d time.Duration, indefinite bool)
 	PauseMorning  func()
 	Resume        func()
+	TakeBreak     func()
 	Reset         func()
 	Settings      func()
 	Quit          func()
@@ -34,6 +35,7 @@ type Labels struct {
 	Long         string
 	Pause        string
 	Resume       string
+	TakeBreak    string
 	Reset        string
 	Settings     string
 	Quit         string
@@ -153,6 +155,7 @@ func (c *Controller) Relabel(l Labels) {
 	c.setLabel(idSkipLong, l.Long)
 	c.setLabel(idPause, l.Pause)
 	c.setLabel(idResume, l.Resume)
+	c.setLabel(idTakeBreak, l.TakeBreak)
 	c.setLabel(idReset, l.Reset)
 	c.setLabel(idSettings, l.Settings)
 	c.setLabel(idQuit, l.Quit)
@@ -211,6 +214,7 @@ func (c *Controller) applyItems(s Snapshot) {
 	c.show("skipTo", showCommands && s.CanSkipTo)
 	c.show("pause", showCommands && s.CanPause && !autoPaused)
 	c.show("resume", showResume && !strict)
+	c.show("takeBreak", autoPaused)
 	c.show("reset", showCommands && s.CanReset && !autoPaused)
 	c.show("settings", showCommands || strict && s.KeepInStrict)
 	c.show("quit", !strict)

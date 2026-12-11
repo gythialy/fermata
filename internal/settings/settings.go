@@ -172,7 +172,7 @@ type Presence struct {
 	Idle        Idle `json:"idle"`
 	DND         DND  `json:"dnd"`
 	PauseOnLock bool `json:"pauseOnLock"`
-	// Fullscreen holds a due break while an app is fullscreen.
+	// Fullscreen pauses the schedule while an app is fullscreen.
 	Fullscreen bool `json:"fullscreen"`
 	// WaitWhileTyping holds a due break until the user pauses typing.
 	WaitWhileTyping bool           `json:"waitWhileTyping"`

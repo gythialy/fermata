@@ -50,6 +50,22 @@ func TestContractS22PausedMenuOffersResume(t *testing.T) {
 	}
 }
 
+// TestContractS24AutoPausedMenuOffersABreak: an automatic pause cannot be
+// resumed by hand, so the menu offers a break instead.
+func TestContractS24AutoPausedMenuOffersABreak(t *testing.T) {
+	c := newController()
+	c.applyItems(Snapshot{
+		Phase: planner.Paused,
+		State: status.Lines{Status: "Paused — an app is fullscreen"},
+	})
+	if visible(c, idResume) {
+		t.Error("an automatic pause offers Resume, which would do nothing")
+	}
+	if !visible(c, idTakeBreak) {
+		t.Error("an automatic pause offers no way to take a break")
+	}
+}
+
 // TestContractS23ResumeReturnsToWaiting: after Resume the menu is the waiting
 // one again.
 func TestContractS23ResumeReturnsToWaiting(t *testing.T) {

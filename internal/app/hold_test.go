@@ -13,32 +13,28 @@ func TestHoldDecision(t *testing.T) {
 	now := time.Date(2026, 11, 25, 10, 0, 0, 0, time.UTC)
 	due := now.Add(-time.Second)
 	soon := now.Add(time.Minute)
-	on := settings.Presence{Fullscreen: true, WaitWhileTyping: true}
+	on := settings.Presence{WaitWhileTyping: true}
 	off := settings.Presence{}
 
 	tests := []struct {
-		name       string
-		phase      planner.Phase
-		breakAt    time.Time
-		notifyAt   time.Time
-		presence   settings.Presence
-		fullscreen bool
-		typing     bool
-		want       string
+		name     string
+		phase    planner.Phase
+		breakAt  time.Time
+		notifyAt time.Time
+		presence settings.Presence
+		typing   bool
+		want     string
 	}{
-		{"waiting, not due", planner.Waiting, soon, soon, on, true, true, ""},
-		{"paused", planner.Paused, due, due, on, true, true, ""},
-		{"fullscreen at the notice", planner.Waiting, soon, due, on, true, false, holdFullscreen},
-		{"fullscreen at the break", planner.Waiting, due, due, on, true, false, holdFullscreen},
-		{"typing at the break", planner.Waiting, due, due, on, false, true, holdTyping},
-		{"typing only waits for the break", planner.Waiting, soon, due, on, false, true, ""},
-		{"fullscreen wins over typing", planner.Waiting, due, due, on, true, true, holdFullscreen},
-		{"settings off", planner.Waiting, due, due, off, true, true, ""},
-		{"notified, fullscreen", planner.Notified, due, due, on, true, false, holdFullscreen},
-		{"notified, typing", planner.Notified, due, due, on, false, true, holdTyping},
+		{"waiting, not due", planner.Waiting, soon, soon, on, true, ""},
+		{"paused", planner.Paused, due, due, on, true, ""},
+		{"typing at the notice", planner.Waiting, soon, due, on, true, ""},
+		{"typing at the break", planner.Waiting, due, due, on, true, holdTyping},
+		{"typing only waits for the break", planner.Waiting, soon, due, on, true, ""},
+		{"settings off", planner.Waiting, due, due, off, true, ""},
+		{"notified, typing", planner.Notified, due, due, on, true, holdTyping},
 	}
 	for _, tc := range tests {
-		got := holdDecision(tc.phase, tc.breakAt, tc.notifyAt, now, tc.presence, tc.fullscreen, tc.typing)
+		got := holdDecision(tc.phase, tc.breakAt, tc.notifyAt, now, tc.presence, tc.typing)
 		if got != tc.want {
 			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
 		}
@@ -46,23 +42,17 @@ func TestHoldDecision(t *testing.T) {
 }
 
 func TestHoldStill(t *testing.T) {
-	on := settings.Presence{Fullscreen: true, WaitWhileTyping: true}
-	if !holdStill(holdFullscreen, on, true, false) {
-		t.Error("fullscreen should still hold")
-	}
-	if holdStill(holdFullscreen, on, false, false) {
-		t.Error("fullscreen should not hold after leaving fullscreen")
-	}
-	if !holdStill(holdTyping, on, false, true) {
+	on := settings.Presence{WaitWhileTyping: true}
+	if !holdStill(holdTyping, on, true) {
 		t.Error("typing should still hold")
 	}
-	if holdStill(holdTyping, on, false, false) {
+	if holdStill(holdTyping, on, false) {
 		t.Error("typing should not hold after a pause")
 	}
-	if holdStill(holdTyping, settings.Presence{}, false, true) {
+	if holdStill(holdTyping, settings.Presence{}, true) {
 		t.Error("typing should not hold when the setting is off")
 	}
-	if holdStill("", on, true, true) {
+	if holdStill("", on, true) {
 		t.Error("no reason should hold")
 	}
 }

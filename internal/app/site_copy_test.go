@@ -43,8 +43,8 @@ func readCopy(t *testing.T) landedCopy {
 	return c
 }
 
-// The page states how long each hold lasts. Those two numbers come from this
-// package's own constants, and the prose around them has been wrong before: it
+// The page states how long the typing hold lasts. That number comes from this
+// package's own constant, and the prose around it has been wrong before: it
 // described the typing wait as something that is on by default, and spelled out
 // limits nothing compared against hold.go. This reads the number out of the
 // sentence and compares it with the constant that actually enforces it.
@@ -58,8 +58,6 @@ func TestTheSiteStatesTheRealHoldLimits(t *testing.T) {
 	}{
 		{"en", c.En.Behaviour.WaitBody, "seconds", TypingHoldLimit},
 		{"zh-Hans", c.Zh.Behaviour.WaitBody, "秒", TypingHoldLimit},
-		{"en", c.En.Behaviour.WaitBody, "hour", FullscreenHoldLimit},
-		{"zh-Hans", c.Zh.Behaviour.WaitBody, "小时", FullscreenHoldLimit},
 	} {
 		want := int(tc.limit / unitOf(tc.unit))
 		if got := firstNumber(t, tc.lang+" waitBody", tc.body, tc.unit); got != want {
@@ -68,7 +66,7 @@ func TestTheSiteStatesTheRealHoldLimits(t *testing.T) {
 	}
 }
 
-// unitOf is a second or an hour, the two units the sentence uses.
+// unitOf is the unit the sentence uses.
 func unitOf(unit string) time.Duration {
 	if unit == "hour" || unit == "小时" {
 		return time.Hour

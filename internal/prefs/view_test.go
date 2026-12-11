@@ -1,6 +1,7 @@
 package prefs
 
 import (
+	"os"
 	"runtime"
 	"slices"
 	"strings"
@@ -70,9 +71,9 @@ func TestGeneralPage(t *testing.T) {
 	} else {
 		want = append(want, "Menu bar")
 	}
-	if runtime.GOOS == "darwin" {
-		// Only macOS reads the foreground window's bounds.
-		want = append(want, "Wait for fullscreen apps")
+	if runtime.GOOS != "linux" || os.Getenv("DISPLAY") != "" {
+		// Wayland without XWayland has no window list to read.
+		want = append(want, "Pause when an app is fullscreen")
 	}
 	for _, text := range want {
 		if !tt.HasText(text) {

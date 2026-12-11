@@ -63,7 +63,8 @@ func TestPopoverActionsFollowTheState(t *testing.T) {
 	}{
 		{"waiting offers two", planner.State{Phase: planner.Waiting}, 2, true},
 		{"the notice offers three", planner.State{Phase: planner.Notified}, 3, true},
-		{"pausing offers only resume", planner.State{Phase: planner.Paused}, 1, true},
+		{"a manual pause offers resume", planner.State{Phase: planner.Paused, Reasons: planner.Manual}, 1, true},
+		{"an automatic pause offers a break", planner.State{Phase: planner.Paused, Reasons: planner.Fullscreen}, 1, true},
 		{"a break offers none", planner.State{Phase: planner.Breaking}, 0, false},
 		{"strict offers none", planner.State{Phase: planner.Breaking, Strict: true}, 0, false},
 	}

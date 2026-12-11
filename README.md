@@ -46,10 +46,11 @@ one small point of light.
 - **Pause without leaving the menu bar.** 30 minutes, 1 hour, 2 hours,
   5 hours, until morning, or indefinitely. It also pauses by itself when you
   are away, during Focus, while the screen is locked, and for apps you exclude.
-- **A due break that waits for the moment.** While an app is fullscreen (up to
-  an hour), or — when enabled — while you are typing (up to 30 seconds), the
-  break holds and then starts with its full duration. Fullscreen detection reads
-  window bounds only: no screen-recording permission.
+- **A schedule that waits for the moment.** While an app is fullscreen the
+  whole countdown pauses and resumes where it left off: no window, no sound.
+  When enabled, a due break also holds while you are typing (up to 30 seconds).
+  Fullscreen detection reads window bounds and state only: no screen-recording
+  permission.
 - **Quiet hours, when you keep them.** Up to four local-time windows where
   breaks pause and resume afterwards, each with its own days. Off by default.
 - **Settings that stay quiet.** General, Schedule, Appearance and About;
@@ -111,8 +112,9 @@ The tray shows menus only, so the popover opens from a menu item.
 
 ### Platform differences
 
-- Holding breaks while a fullscreen app runs, and reading Focus or Do Not
-  Disturb, are macOS only; the settings hide what a system cannot do.
+- Reading Focus or Do Not Disturb is macOS only; the settings hide what a
+  system cannot do. Fullscreen detection works on macOS, Windows and X11; under
+  Wayland only XWayland apps are seen.
 - App exclusion rules need a process list: they are offered on macOS and Linux,
   not on Windows.
 - The end-break shortcut is ⌘X on macOS, Ctrl+X elsewhere.
