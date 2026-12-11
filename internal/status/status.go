@@ -34,6 +34,7 @@ type Messages interface {
 	PausedIdle() string
 	PausedLocked() string
 	PausedExclusion() string
+	PausedFullscreen() string
 	TooltipTitle() string
 	// PauseTitle names one reason, PauseRecovery says how it ends. minutes
 	// and at are already formatted for the timed and skip-period reasons.
@@ -131,7 +132,7 @@ func Format(st planner.State, now time.Time, extra Extra, m Messages) Lines {
 
 // reasonOrder is the display order of a pause reason set. Primary() uses the
 // same order, so the first title here is the one the status names.
-var reasonOrder = [...]planner.Reason{planner.Manual, planner.SkipPeriod, planner.DND, planner.Idle, planner.Exclusion, planner.Lock}
+var reasonOrder = [...]planner.Reason{planner.Manual, planner.SkipPeriod, planner.DND, planner.Fullscreen, planner.Idle, planner.Exclusion, planner.Lock}
 
 func pauseInfo(st planner.State, now time.Time, extra Extra, m Messages) Pause {
 	primary := st.Reasons.Primary()
@@ -171,6 +172,8 @@ func pausedText(st planner.State, now time.Time, m Messages) string {
 		return m.PausedLocked()
 	case planner.Exclusion:
 		return m.PausedExclusion()
+	case planner.Fullscreen:
+		return m.PausedFullscreen()
 	default:
 		return m.PausedForever()
 	}

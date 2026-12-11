@@ -34,6 +34,7 @@ func (messages) PausedDnd() string               { return locales.MenuPausedDnd(
 func (messages) PausedIdle() string              { return locales.MenuPausedIdle() }
 func (messages) PausedLocked() string            { return locales.MenuPausedLocked() }
 func (messages) PausedExclusion() string         { return locales.MenuPausedExclusion() }
+func (messages) PausedFullscreen() string        { return locales.MenuPausedFullscreen() }
 func (messages) TooltipTitle() string            { return locales.TrayTooltip() }
 func (messages) PauseTitle(r planner.Reason) string {
 	switch r {
@@ -49,6 +50,8 @@ func (messages) PauseTitle(r planner.Reason) string {
 		return locales.PauseReasonLocked()
 	case planner.Exclusion:
 		return locales.PauseReasonExclusion()
+	case planner.Fullscreen:
+		return locales.PauseReasonFullscreen()
 	default:
 		return locales.PauseReasonManual()
 	}
@@ -74,6 +77,8 @@ func (messages) PauseRecovery(r planner.Reason, minutes int, at string) string {
 		return locales.PauseRecoverLocked()
 	case planner.Exclusion:
 		return locales.PauseRecoverExclusion()
+	case planner.Fullscreen:
+		return locales.PauseRecoverFullscreen()
 	default:
 		return locales.PauseRecoverForever()
 	}
@@ -90,6 +95,7 @@ func trayLabels() tray.Labels {
 		Long:         locales.MenuLongBreak(),
 		Pause:        locales.MenuPause(),
 		Resume:       locales.MenuResume(),
+		TakeBreak:    locales.PopoverTakeBreak(),
 		Reset:        locales.MenuReset(),
 		Settings:     settingsLabel(),
 		Quit:         quitLabel(),

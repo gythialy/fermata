@@ -5,6 +5,16 @@ import "time"
 // schedule waits one gap after anchor for the n-th break of the sequence.
 // The notice comes lead before the break, or not at all when it would not fit.
 func (p *Planner) schedule(n int, anchor time.Time) {
+	gap := p.cfg.Gap()
+	if gap <= 0 {
+		gap = time.Minute
+	}
+	p.scheduleAt(n, anchor.Add(gap), anchor)
+}
+
+// scheduleAt waits until breakAt for the n-th break, from now. The notice is
+// capped to half the wait, so that a short wait does not notify at once.
+func (p *Planner) scheduleAt(n int, breakAt, now time.Time) {
 	cfg := p.cfg
 	n = max(n, 1)
 	kind := cfg.KindFor(n)
@@ -13,15 +23,11 @@ func (p *Planner) schedule(n int, anchor time.Time) {
 		// sequence would put next.
 		kind = *p.st.force
 	}
-	gap := cfg.Gap()
-	if gap <= 0 {
-		gap = time.Minute
-	}
-	breakAt := anchor.Add(gap)
 	var notifyAt time.Time
-	if lead := cfg.For(kind).LeadTime(); lead > 0 {
-		lead = min(lead, gap/2)
-		notifyAt = breakAt.Add(-lead)
+	if wait := breakAt.Sub(now); wait > 0 {
+		if lead := cfg.For(kind).LeadTime(); lead > 0 {
+			notifyAt = breakAt.Add(-min(lead, wait/2))
+		}
 	}
 	p.st.Phase = Waiting
 	p.st.Kind = kind
@@ -32,7 +38,7 @@ func (p *Planner) schedule(n int, anchor time.Time) {
 	p.st.Strict, p.st.ManualFinish = false, false
 	p.st.postpone = PostponeConfig{}
 	p.st.curTitle, p.st.curText = "", ""
-	p.st.anchor = anchor
+	p.st.anchor = now
 }
 
 // schedulePostponed waits the postponed break's delay after now. The break

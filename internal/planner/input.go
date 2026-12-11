@@ -38,7 +38,7 @@ type Skip struct{ Now time.Time }
 type Finish struct{ Now time.Time }
 
 // Show starts a break that is already due, although it is later than the
-// late-start limit: the app held it, for a fullscreen app or for typing.
+// late-start limit: the app held it for typing.
 type Show struct{ Now time.Time }
 
 // Restore resumes the schedule a previous run saved, before its first break.
@@ -52,6 +52,10 @@ type Restore struct {
 // Advance starts the next break now, before its time. It keeps its place in
 // the sequence.
 type Advance struct{ Now time.Time }
+
+// StartNow starts a break at once, even while a pause reason holds: the
+// reason stays, and takes over again after the break.
+type StartNow struct{ Now time.Time }
 
 // Defer pushes the next break back by By, keeping its kind and number.
 type Defer struct {
@@ -95,6 +99,7 @@ func (Finish) isInput()    {}
 func (Show) isInput()      {}
 func (Restore) isInput()   {}
 func (Advance) isInput()   {}
+func (StartNow) isInput()  {}
 func (Defer) isInput()     {}
 func (Reset) isInput()     {}
 func (SkipTo) isInput()    {}
@@ -123,6 +128,8 @@ func nowOf(in Input) time.Time {
 	case Restore:
 		return in.Now
 	case Advance:
+		return in.Now
+	case StartNow:
 		return in.Now
 	case Defer:
 		return in.Now

@@ -133,7 +133,7 @@ Core invariants:
 | `general.openAtLogin` | `false` | Start at login |
 | `general.language` | `"system"` | Follow the system, or `en` / `zh-Hans` |
 | `general.menuBarStyle` | `"mark"` | `mark` / `time` / `progress` (the `mark` value stays; its UI copy names the moon) |
-| `presence.fullscreen` | `true` | Hold a due break while an app is fullscreen |
+| `presence.fullscreen` | `true` | Pause the schedule while an app is fullscreen |
 | `presence.waitWhileTyping` | `false` | Hold a due break while typing (opt-in) |
 | `presence.appExclusions` | `[]` | Pause or allow breaks while an app runs |
 
@@ -171,7 +171,7 @@ Rules:
    - Break ends normally: `anchor = endAt`, `n = n + 1`, schedule again with the new `n`
    - Postpone: `anchor = postponeAt`, `n` unchanged, schedule again by the postpone rules
    - Skip: `anchor = skipAt`, `n = n + 1`, schedule again with the new `n`
-   - Pause: clear the schedule, `n = 0`; on resume `anchor = resumeAt`, `n = 1`
+   - Pause: clear the schedule, `n = 0`, keeping the remaining wait; on resume `anchor = resumeAt` and the kept wait continues (same `n` and remaining time; `n = 1` when nothing was kept)
    - Reset: close the current break, `n = 0`, clear the postpone count; if paused, stay paused; otherwise `anchor = now`, `n = 1` and schedule
 5. **Start**: on the first run, pressing Start in the welcome window sets `anchor = now`, `n = 1`; nothing is scheduled while the welcome window is open.
 
@@ -374,7 +374,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 - If a break is running when pausing: close the window, count it as a skip (health rules), and clear `n`.
 - If the app is in the notice stage when pausing: close the notice notification.
 - Resume:
-  - The user presses Resume / CLI `resume`: remove the `manual` reason; if other reasons remain, stay paused and send no notification; otherwise schedule at once with `n = 1`, `anchor = now`, and send the system notification "Fermata is resuming."
+  - The user presses Resume / CLI `resume`: remove the `manual` reason; if other reasons remain, stay paused and send no notification; otherwise continue the kept wait from `now` (same `n` and remaining time; a break already due notifies first and starts after its lead), and send the system notification "Fermata is resuming."
   - The timer runs out: remove the `manual` reason; if other reasons remain, stay paused; otherwise resume automatically and send a "resuming" notification.
   - If Focus is still on when the timer runs out: remove the `manual` reason, but stay paused because `dnd` remains; once Focus is turned off it resumes by its own rule.
 - A pause is not kept across an app restart (Stretchly does not keep it either).
@@ -390,7 +390,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
   - `ManualAwait`: do not interrupt; the user can still press Finish, and afterwards the reason decides whether to pause.
 - While Focus is off:
   - If other reasons remain: stay paused.
-  - Otherwise: schedule again from `now`, `n = 1`; no "resuming" notification is sent (to avoid interrupting).
+  - Otherwise: continue the kept wait from `now`; no "resuming" notification is sent (to avoid interrupting).
 - A Focus detection failure does not prevent the app from starting; the reason is logged once.
 
 ### 6.4 Skip periods
@@ -399,7 +399,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 - Matching: an entry describes a local window from `start` (inclusive) to `end` (exclusive) on its selected days. Each entry carries its own `enabled` flag; the Settings status counts enabled entries only. An end earlier than the start belongs to the following day, and the period belongs to its start day: `22:00–06:00` on Friday covers Friday 22:00 through Saturday 06:00. Boundaries are built from the local calendar with `time.Date` / `AddDate`, so week, month and year rollovers keep their weekday.
 - Master switch: off → no `skipPeriod` reason and no extra wake-up; saved entries stay in the file and are shown disabled in Settings. On → the saved periods take effect; turning the master switch off inside a period removes the reason.
 - Pause reasons: entering a period adds `skipPeriod`, like `dnd`, `idle` and `exclusion`. In `Waiting`/`Notified` the schedule is cleared, the notice withdrawn and `n = 0`; a running break is not interrupted, including a strict one. If the period is still active when that break ends, no next break is scheduled until it exits. Other reasons remain in the set until their own trigger clears.
-- Anchor reset: leaving a period removes the reason; with no reason left, break 1 is scheduled from the exit time (`anchor = exit`, `n = 1`). No resume notification is sent. The skip does not consume a sequence position.
+- Anchor reset: leaving a period removes the reason; with no reason left, the kept wait continues from the exit time (`anchor = exit`; `n = 1` only when nothing was kept). No resume notification is sent. The skip does not consume a sequence position.
 - Wake-up: the planner arms the earlier of a period boundary and the break deadline, so entry and exit take effect at the exact minute. No extra wake-up is armed when the master switch is off or an indefinite manual pause is in effect.
 - Tray: while paused by a period the status line reads `Breaks skipped`; the paused icon shape applies.
 
@@ -407,7 +407,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 
 - While `presence.pauseOnLock` is true (the default):
   - Lock/sleep: add the `lock` reason; if a break is running, close the window (counted as a skip) and clear `n`; if in the notice stage, withdraw the notice.
-  - Unlock/wake: remove the `lock` reason; if no other reason remains, schedule again from `now`, `n = 1`, and send no notification.
+  - Unlock/wake: remove the `lock` reason; if no other reason remains, continue the kept wait from `now`, and send no notification.
   - Sleep spanning the next `breakAt`: **the break is not shown late**; after waking the new schedule applies and `n` is not incremented again (it was already cleared when pausing).
 - While `pauseOnLock` is false:
   - Do not pause; after waking, check whether `breakAt` has passed:
@@ -423,7 +423,7 @@ As long as any reason remains the pause holds; it resumes when the last reason c
   - Idle ≥ 20 seconds: counts as "away".
   - Idle ≥ `resetAfterMs` (5 minutes by default): add the `idle` reason. In `Waiting`/`Notified`: clear the schedule, withdraw the notice, `n = 0`; in `Breaking`/`ManualAwait`: **do not interrupt** (the break continues), and if the reason is still there when it ends nothing is scheduled, `n = 0`.
 - The user comes back (idle < 20 seconds) after having been away longer than `resetAfterMs`:
-  - Remove the `idle` reason; if no other reason remains, schedule again from `now`, `n = 1`, and send no notification.
+  - Remove the `idle` reason; if no other reason remains, continue the kept wait from `now`, and send no notification.
 - Coming back before 5 minutes of idle: it does not count as a pause; if `breakAt` was crossed while away, §6.5's "not shown late" applies: `n++`, and schedule again from the moment of return.
 - During an idle pause the tray menu does not offer Resume (the user coming back resumes it); the status line shows the reason.
 - When app exclusions (P1) and idle hit at the same time, they are handled as one reason set.
@@ -438,24 +438,22 @@ As long as any reason remains the pause holds; it resumes when the last reason c
 - While a break is running and a `rule = pause` rule matches: close the current break (counted as a skip) and add the reason.
 - If process enumeration fails: treat it as not matching and log it once.
 
-### 6.8 Hold when due (P1)
+### 6.8 Fullscreen pause and typing hold (P1)
 
-- Trigger: the notice moment or the start moment of a break has arrived, and either
-  - `presence.fullscreen` is true and a fullscreen app is in front (both the notice and the start are held, so the notice does not interrupt), or
-  - `presence.waitWhileTyping` is true and the user was typing in the last 2 seconds when the start moment arrives, waiting for at most 30 seconds.
-- While held: no break window and no notice notification; the planner stays "waiting". A fullscreen hold says `Break held — fullscreen app` in the tray, a typing hold says `Break held — typing`. Menu commands work as usual.
-- Release: once the condition disappears the whole break starts at once with `Show` (a new break's full duration); it is not dropped as late and not shown as missed.
-- Upper bounds: at most 1 hour for fullscreen and at most 30 seconds for typing; once a bound is reached the break starts/appears as usual.
+- Fullscreen: while `presence.fullscreen` is true and another app is in front fullscreen, the `fullscreen` pause reason is added, and removed when it ends. The whole countdown stops: no notice notification, no break window and no sound. What was left of the wait is kept, so leaving fullscreen continues it instead of starting over; a break that was already due notifies first and starts after its lead.
+- Typing hold: `presence.waitWhileTyping` is true and the user was typing in the last 2 seconds when the start moment arrives; the break waits for at most 30 seconds. The tray says `Break held — typing`.
+- While held: no break window and no notice notification; the planner stays "waiting". Menu commands work as usual.
+- Release: once typing stops the whole break starts at once with `Show` (a new break's full duration); it is not dropped as late and not shown as missed.
 - A user pause/resume/reset/skip cancels the hold; a settings change does not cancel it and leaves the next round to decide.
-- The fullscreen check reads only window bounds, level and owning PID and **does not request screen-recording permission**; a failed read counts as no fullscreen and is logged once.
+- The fullscreen check reads only window bounds, level and owning PID (macOS), the foreground window against its monitor rectangle (Windows), or the X11 active window's EWMH state (Linux), and **does not request screen-recording permission**; a failed read counts as no fullscreen and is logged once.
 
 ### 6.9 Common rules during a pause
 
-- During a pause nothing is scheduled, no notice notification is sent and no start sound plays; `manual`/`lock` close a break window that is showing, `dnd`/`idle`/`exclusion`/`skipPeriod` do not (they take effect after the break ends).
+- During a pause nothing is scheduled, no notice notification is sent and no start sound plays; `manual`/`lock` close a break window that is showing, `dnd`/`idle`/`exclusion`/`skipPeriod`/`fullscreen` do not (they take effect after the break ends).
+- A pause keeps what was left of the wait, and resuming continues it from there (a break already due notifies first and starts after its lead).
 - During a pause the tray icon keeps the cool moon and adds two pause bars inside its opening.
-- When the pause reasons clear, a whole new interval starts from `now`; the remaining time is not restored.
 - A pause does not clear the health counter (P1).
-- During a strict break only `lock` can interrupt; `dnd`/`idle`/`exclusion`/`skipPeriod` do not.
+- During a strict break only `lock` can interrupt; `dnd`/`idle`/`exclusion`/`skipPeriod`/`fullscreen` do not.
 
 ### 6.10 Notification and status popover (P1)
 
@@ -706,7 +704,7 @@ Controls are MyGo widgets: `ui.Switch` takes 140 ms (the framework default), oth
 | `presence.idle.checkIntervalMs` | int | `2000` | fixed 2000 | file |
 | `presence.dnd.enabled` | bool | `true` | — | General (shown only when the system exposes it without extra permission) |
 | `presence.dnd.checkIntervalMs` | int | `2000` | fixed 2000 | file |
-| `presence.fullscreen` | bool | `true` | — | General (macOS only) |
+| `presence.fullscreen` | bool | `true` | — | General (hidden under Wayland without X11) |
 | `presence.waitWhileTyping` | bool | `false` | — | General |
 | `general.theme` | string | `"system"` | `system`/`light`/`dark` | Appearance |
 | `presence.pauseOnLock` | bool | `true` | — | General |
@@ -923,7 +921,7 @@ Time is 0 at the launch `T0`; default settings; the assertions cover the tray co
 | T10 | `Cmd+X` (when postpone is available) | Same as postpone |
 | T11 | `Cmd+X` (after 30%) | Same as skip |
 | T12 | `Cmd+X` (strict) | No action |
-| T13 | Pause 30 minutes | Pauses at once; resumes after 30 minutes; sends a "Resuming" notification; `n=1` |
+| T13 | Pause 30 minutes | Pauses at once; resumes after 30 minutes from the kept wait; sends a "Resuming" notification |
 | T14 | Pause until morning | Resumes at 06:00 the next day |
 | T15 | Focus on | Clears the schedule and withdraws the notice; status "Focus is on"; reschedules when it turns off |
 | T16 | Idle 5 minutes | Pauses; reschedules on return; no notification |
@@ -941,12 +939,12 @@ Time is 0 at the launch `T0`; default settings; the assertions cover the tray co
 | T28 | Mute | The start, end and notification sounds are all silent |
 | T29 | Language switch | The Settings window, tray and notifications switch immediately; kept across a restart |
 | T30 | Display change | After the primary display changes the next break lands on the right display; the tray menu works |
-| T31 | Fullscreen hold | A fullscreen app in front when due: no window, status "Break held — fullscreen app"; leaving fullscreen shows the whole break at once; after 1 hour it appears as usual |
+| T31 | Fullscreen pause | A fullscreen app: the countdown pauses with status "Paused — an app is fullscreen"; leaving fullscreen continues the kept wait (a due break notifies first) |
 | T32 | Typing hold | Typing when due: waits at most 30 seconds; appears as soon as typing stops; if it never stops, appears after 30 seconds |
 | T33 | Notification and popover | The notice is only a notification; clicking it opens the popover; `Start now` starts at once; `Push 5 minutes` moves it 5 minutes later |
 | T34 | Status popover | Left-click opens it, right-click shows the menu; while waiting "Take a break now" starts early; while paused it shows "Resume breaks"; a click outside it, `Esc` or another app closes it |
 | T35 | Restart continuity | Restart after 5 minutes: the countdown continues; restart during a break: not restored; restart after 12 minutes: schedules anew |
-| T36 | Notification and hold | The notification closes while a fullscreen hold is on; the break appears as soon as fullscreen ends |
+| T36 | Notification and fullscreen | A notice already sent closes when fullscreen starts; no notice or sound during it |
 | T37 | `fillScreen` on macOS | The field reaches every screen edge, the menu bar and the Dock covered; both come back when the break ends; the app is not activated and the exit still works |
 | T38 | Click after a settings change | A left click still opens the popover and a right click still shows the menu, on every display |
 
@@ -962,7 +960,7 @@ The items that were open have been decided in the v1 implementation; only platfo
 4. **Background directory**: `backgrounds/` in the user data directory.
 5. **Notification authorization**: never queried, never re-prompted; a refusal is only logged.
 6. **Focus mode**: no Full Disk Access is requested; when it cannot be read the setting is hidden and monitoring stops (see §6.3).
-7. **Fullscreen/typing hold**: the fullscreen hold is on by default; the typing hold is opt-in and waits up to 30 seconds (no "held" status shown). The fullscreen check reads CGWindowList only and requests no permission (see §6.8).
+7. **Fullscreen pause/typing hold**: the fullscreen pause is on by default and keeps the remaining wait; the typing hold is opt-in and waits up to 30 seconds. Fullscreen detection reads window bounds and state only and requests no permission (see §6.8).
 8. **Notice notification / status popover / restart continuity**: the notice is only a system notification and clicking it opens the popover; the popover opens on left-click; the continuity window is 10 minutes; see §6.10–§6.12.
 9. **Configuration hot reload**: v1 does not watch for external changes; a restart applies them.
 10. **Strict-mode emergency exit**: no in-app exit other than the end of the system session.
@@ -973,5 +971,5 @@ The items that were open have been decided in the v1 implementation; only platfo
 - Whether clicking a break-window button takes focus (currently Panel + `ShowInactive`).
 - The `defaults` key-name differences for Do Not Disturb on macOS 13–26; without permission it is already treated as unavailable.
 - The width of the `99m` menu bar title on a notched, narrow menu bar.
-- A real positive case for the fullscreen hold (an ordinary test window cannot cover the menu bar; a fullscreen video is needed).
+- A real positive case for the fullscreen watch on each platform (a fullscreen video is needed; macOS was smoke-tested, Windows and Linux only cross-compiled).
 - How the status popover behaves on Windows and Linux tray hosts (Linux reports no icon clicks: the menu is its only icon target, and the popover opens mid-screen from `Skip to` or a notice).

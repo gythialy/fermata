@@ -124,6 +124,11 @@ func (a *App) resume() {
 	a.step(planner.Resume{Now: time.Now(), Reason: planner.Manual})
 }
 
+// takeBreak starts a break now, even during an automatic pause.
+func (a *App) takeBreak() {
+	a.step(planner.StartNow{Now: time.Now()})
+}
+
 // reset restarts the rhythm, keeping a pause.
 func (a *App) reset() {
 	a.danger = 0

@@ -20,6 +20,7 @@ const (
 	idMorning     = "pauseMorning"
 	idForever     = "pauseForever"
 	idResume      = "resume"
+	idTakeBreak   = "takeBreak"
 	idReset       = "reset"
 	idSettings    = "settings"
 	idQuit        = "quit"
@@ -69,6 +70,8 @@ func (c *Controller) buildMenu() *mygo.Menu {
 
 	c.items[idResume] = &mygo.MenuItem{ID: idResume, Label: c.labels.Resume,
 		Click: func(*mygo.MenuItem, *mygo.Window) { c.actions.Resume() }}
+	c.items[idTakeBreak] = &mygo.MenuItem{ID: idTakeBreak, Label: c.labels.TakeBreak,
+		Click: func(*mygo.MenuItem, *mygo.Window) { c.actions.TakeBreak() }}
 	c.items[idReset] = &mygo.MenuItem{ID: idReset, Label: c.labels.Reset,
 		Click: func(*mygo.MenuItem, *mygo.Window) { c.actions.Reset() }}
 	c.items[idSettings] = &mygo.MenuItem{ID: idSettings, Label: c.labels.Settings,
@@ -84,6 +87,7 @@ func (c *Controller) buildMenu() *mygo.Menu {
 		c.items[idSkipTo],
 		c.items[idPause],
 		c.items[idResume],
+		c.items[idTakeBreak],
 		c.items[idReset],
 		mygo.Separator(),
 		c.items[idSettings],

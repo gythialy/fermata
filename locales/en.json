@@ -138,6 +138,10 @@
   "@menuPausedExclusion": {
     "description": "Tray status while a listed application runs."
   },
+  "menuPausedFullscreen": "Paused — an app is fullscreen",
+  "@menuPausedFullscreen": {
+    "description": "Tray status while another app is fullscreen."
+  },
   "menuPreparing": "Getting ready",
   "trayTooltip": "Fermata — A held note in the workday",
   "@trayTooltip": {
@@ -422,10 +426,9 @@
   "shortLong": "Long",
   "settingsWaitTyping": "Wait while typing",
   "settingsWaitTypingHelp": "Waits up to 30 seconds while you type.",
-  "settingsWaitFullscreen": "Wait for fullscreen apps",
-  "settingsWaitFullscreenHelp": "Waits up to 1 hour while an app is fullscreen.",
+  "settingsWaitFullscreen": "Pause when an app is fullscreen",
+  "settingsWaitFullscreenHelp": "Pauses the countdown while another app is fullscreen.",
   "menuHeldTyping": "Break held — typing",
-  "menuHeldFullscreen": "Break held — fullscreen app",
   "popoverTakeBreak": "Take a break now",
   "popoverPause": "Pause 30 minutes",
   "popoverSettings": "Settings…",
@@ -477,6 +480,8 @@
   "pauseRecoverIdle": "Resumes when you return",
   "pauseRecoverLocked": "Resumes when unlocked",
   "pauseRecoverExclusion": "Resumes when the rule clears",
+  "pauseReasonFullscreen": "An app is fullscreen",
+  "pauseRecoverFullscreen": "Resumes when fullscreen ends",
   "pauseReasonMore": "{n} more",
   "@pauseReasonMore": {
     "description": "Count of hidden pause reasons in the flyout.",

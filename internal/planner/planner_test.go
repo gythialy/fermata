@@ -363,7 +363,7 @@ func TestTimedPauseExpires(t *testing.T) {
 	if st.Phase != Waiting || st.N != 1 {
 		t.Fatalf("after expiry: %+v", st)
 	}
-	if want := t0.Add(31*time.Minute + 10*time.Minute); !st.BreakAt.Equal(want) {
+	if want := t0.Add(31*time.Minute + 9*time.Minute); !st.BreakAt.Equal(want) {
 		t.Errorf("next break at %v, want %v", st.BreakAt, want)
 	}
 }
@@ -408,8 +408,63 @@ func TestPauseWhileWaiting(t *testing.T) {
 	if st.Phase != Waiting || st.N != 1 {
 		t.Fatalf("after return: %+v", st)
 	}
-	if want := t0.Add(2*time.Minute + 10*time.Minute); !st.BreakAt.Equal(want) {
+	if want := t0.Add(2*time.Minute + 9*time.Minute); !st.BreakAt.Equal(want) {
 		t.Errorf("next break at %v, want %v", st.BreakAt, want)
+	}
+}
+
+func TestFullscreenKeepsTheWaitAcrossReasons(t *testing.T) {
+	p := started(t)
+	p.Step(Pause{Now: t0.Add(4 * time.Minute), Reason: Fullscreen})
+	if st := p.State(); st.Phase != Paused || !st.Reasons.Has(Fullscreen) || st.Reasons.Primary() != Fullscreen {
+		t.Fatalf("after fullscreen: %+v", st)
+	}
+	// A later reason neither overwrites the kept wait nor resumes it alone.
+	p.Step(Pause{Now: t0.Add(6 * time.Minute), Reason: DND})
+	p.Step(Resume{Now: t0.Add(8 * time.Minute), Reason: DND})
+	if st := p.State(); st.Phase != Paused {
+		t.Fatalf("the dnd resume ended the fullscreen pause: %+v", st)
+	}
+	p.Step(Resume{Now: t0.Add(10 * time.Minute), Reason: Fullscreen})
+	// 6 minutes were left at 4, so the break is at 16, not a gap after 10.
+	if st := p.State(); !st.BreakAt.Equal(t0.Add(16 * time.Minute)) {
+		t.Fatalf("the kept wait was lost: %+v", st)
+	}
+}
+
+func TestAnOverdueWaitNotifiesOnResume(t *testing.T) {
+	p := started(t)
+	// The break was due at 10 and the pause began after it.
+	p.Step(Pause{Now: t0.Add(11 * time.Minute), Reason: Fullscreen})
+	eff := p.Step(Resume{Now: t0.Add(15 * time.Minute), Reason: Fullscreen})
+	st := p.State()
+	if st.Phase != Notified || len(effects[Notify](eff)) != 1 {
+		t.Fatalf("the overdue break did not notify: %+v %v", st, eff)
+	}
+	if want := t0.Add(15*time.Minute + 10*time.Second); !st.BreakAt.Equal(want) {
+		t.Errorf("break at %v, want a notice lead after the resume", st.BreakAt)
+	}
+	p.Step(Tick{Now: st.BreakAt})
+	if st := p.State(); st.Phase != Breaking {
+		t.Fatalf("the break did not start: %+v", st)
+	}
+}
+
+func TestStartNowDuringAPause(t *testing.T) {
+	p := started(t)
+	p.Step(Pause{Now: t0.Add(time.Minute), Reason: Fullscreen})
+	eff := p.Step(StartNow{Now: t0.Add(2 * time.Minute)})
+	st := p.State()
+	if st.Phase != Breaking || !st.Reasons.Has(Fullscreen) {
+		t.Fatalf("start now: %+v", st)
+	}
+	if len(effects[StartBreak](eff)) != 1 || len(effects[PlaySound](eff)) != 1 {
+		t.Fatalf("start now effects: %v", eff)
+	}
+	// The reason stays, and takes over again after the break.
+	p.Step(Tick{Now: st.EndAt})
+	if st := p.State(); st.Phase != Paused || !st.Reasons.Has(Fullscreen) {
+		t.Fatalf("after the break: %+v", st)
 	}
 }
 
@@ -829,21 +884,20 @@ func TestSkipPeriodDoesNotInterruptABreak(t *testing.T) {
 	}
 }
 
-func TestSkipPeriodRestartsTheWaitOnExit(t *testing.T) {
+func TestSkipPeriodResumesTheFrozenWaitOnExit(t *testing.T) {
 	p := New(skipPeriodConfig(9*60+15, 9*60+20))
 	p.Step(Reset{Now: t0})
 	p.Step(Tick{Now: t0.Add(15 * time.Minute)})
 	exit := t0.Add(20 * time.Minute)
 	eff := p.Step(Tick{Now: exit})
+	// The break was due at t0+10m, before the period: a kept wait is overdue,
+	// so it notifies as soon as the period ends.
 	st := p.State()
-	if st.Phase != Waiting || st.N != 1 || st.Missed || st.Reasons.Has(SkipPeriod) {
+	if st.Phase != Notified || st.Reasons.Has(SkipPeriod) {
 		t.Fatalf("after exit: %+v", st)
 	}
-	if want := exit.Add(10 * time.Minute); !st.BreakAt.Equal(want) {
-		t.Errorf("break at %v, want %v", st.BreakAt, want)
-	}
-	if got := armAt(t, eff); !got.Equal(exit.Add(10*time.Minute - 10*time.Second)) {
-		t.Errorf("armed at %v, want the new notice", got)
+	if !st.NotifyAt.Equal(exit) || len(effects[Notify](eff)) != 1 {
+		t.Errorf("the overdue break did not notify at exit: %+v", st)
 	}
 }
 
@@ -897,10 +951,12 @@ func TestSkipPeriodConfigChangesWhileRunning(t *testing.T) {
 	}
 	now := t0.Add(7 * time.Minute)
 	eff = p.Step(SetConfig{Now: now, Config: cfg})
-	if st := p.State(); st.Phase != Waiting || !st.Reasons.Empty() || !st.BreakAt.Equal(now.Add(10*time.Minute)) {
+	// 4m59s were left when the period began at 5m1s; the wait continues from
+	// them instead of starting over.
+	if st := p.State(); st.Phase != Waiting || !st.Reasons.Empty() || !st.BreakAt.Equal(now.Add(4*time.Minute+59*time.Second)) {
 		t.Fatalf("after disabling: %+v", st)
 	}
-	if got := armAt(t, eff); !got.Equal(now.Add(10*time.Minute - 10*time.Second)) {
+	if got := armAt(t, eff); !got.Equal(now.Add(4*time.Minute + 49*time.Second)) {
 		t.Fatalf("armed at %v, want the notice", got)
 	}
 

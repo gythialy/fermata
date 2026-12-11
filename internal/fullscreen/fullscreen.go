@@ -1,7 +1,9 @@
 // Package fullscreen reports whether an application is fullscreen on screen.
 //
-// On macOS it reads window bounds, owner and layer only, which needs no
-// Screen Recording permission (windows' titles or images would).
+// macOS reads window bounds, owner and layer only, which needs no Screen
+// Recording permission (titles or images would); Windows compares the
+// foreground window with its monitor; Linux reads the X11 active window's
+// EWMH state, so native Wayland windows are invisible.
 package fullscreen
 
 import "math"
