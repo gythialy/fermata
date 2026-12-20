@@ -221,7 +221,7 @@ func run(cmd string, args []string, addr string, timeout time.Duration, logf fun
 			fmt.Printf("would %s %s\n", *action, target.Line())
 			return nil
 		}
-		if err := c.Act(*window, target.ID, target.Key, *action, *text); err != nil {
+		if err := c.Act(*window, target.ID, string(target.Key), *action, *text); err != nil {
 			return err
 		}
 		if err := c.Idle(*window, settle); err != nil {

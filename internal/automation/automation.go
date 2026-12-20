@@ -127,13 +127,36 @@ func (c *Client) Windows() ([]Window, error) {
 	return out.Windows, nil
 }
 
+// Key is what the app keyed an element with. The protocol carries whatever
+// the app gave the element, so a number or a bool reads as its text too.
+type Key string
+
+// UnmarshalJSON accepts a string, a number, a bool or null.
+func (k *Key) UnmarshalJSON(b []byte) error {
+	trimmed := strings.TrimSpace(string(b))
+	if trimmed == "null" {
+		*k = ""
+		return nil
+	}
+	if strings.HasPrefix(trimmed, "\"") {
+		var s string
+		if err := json.Unmarshal(b, &s); err != nil {
+			return err
+		}
+		*k = Key(s)
+		return nil
+	}
+	*k = Key(trimmed)
+	return nil
+}
+
 // Node is one element of a window's native UI, as assistive technology reads
 // it.
 type Node struct {
 	ID          string   `json:"id"`
 	Parent      string   `json:"parent"`
 	Role        string   `json:"role"`
-	Key         string   `json:"key"`
+	Key         Key      `json:"key"`
 	Label       string   `json:"label"`
 	Value       string   `json:"value"`
 	Placeholder string   `json:"placeholder"`
@@ -266,7 +289,7 @@ func Find(nodes []Node, key, label, action string) (Node, error) {
 	if key != "" {
 		var hits []Node
 		for _, n := range nodes {
-			if n.Key == key {
+			if string(n.Key) == key {
 				hits = append(hits, n)
 			}
 		}
