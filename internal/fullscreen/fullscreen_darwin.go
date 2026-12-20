@@ -45,9 +45,9 @@ var cg struct {
 	keyBounds uintptr
 }
 
-// Active reports whether the frontmost normal window covers a display. Self is
+// Active reports whether the frontmost application is fullscreen. Self is
 // the calling process, whose own windows never count.
-func Active(displays []Rect, selfPID int) (bool, error) {
+func Active(displays []Display, selfPID int) (bool, error) {
 	if err := load(); err != nil {
 		return false, err
 	}

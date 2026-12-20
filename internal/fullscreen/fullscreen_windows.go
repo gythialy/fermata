@@ -41,7 +41,7 @@ func rectOf(r winRect) Rect {
 
 // Active reports whether the foreground window covers its monitor. Self is
 // the calling process, whose own windows never count.
-func Active(_ []Rect, selfPID int) (bool, error) {
+func Active(_ []Display, selfPID int) (bool, error) {
 	hwnd, _, _ := procGetForegroundWindow.Call()
 	if hwnd == 0 {
 		return false, nil
@@ -73,5 +73,6 @@ func Active(_ []Rect, selfPID int) (bool, error) {
 		return false, nil
 	}
 	wins := []window{{layer: 0, pid: int(pid), rect: rectOf(wr), hasRect: true}}
-	return fullscreenIn(wins, []Rect{rectOf(mi.Monitor)}, selfPID), nil
+	monitor := rectOf(mi.Monitor)
+	return fullscreenIn(wins, []Display{{Bounds: monitor, Work: monitor}}, selfPID), nil
 }

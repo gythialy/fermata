@@ -159,13 +159,21 @@ func (a *App) checkFullscreen() {
 		a.setFullscreen(false)
 		return
 	}
-	var displays []fullscreen.Rect
+	var displays []fullscreen.Display
 	for _, d := range mygo.Screen.Displays() {
-		displays = append(displays, fullscreen.Rect{
-			X: float64(d.Bounds.X),
-			Y: float64(d.Bounds.Y),
-			W: float64(d.Bounds.Width),
-			H: float64(d.Bounds.Height),
+		displays = append(displays, fullscreen.Display{
+			Bounds: fullscreen.Rect{
+				X: float64(d.Bounds.X),
+				Y: float64(d.Bounds.Y),
+				W: float64(d.Bounds.Width),
+				H: float64(d.Bounds.Height),
+			},
+			Work: fullscreen.Rect{
+				X: float64(d.WorkArea.X),
+				Y: float64(d.WorkArea.Y),
+				W: float64(d.WorkArea.Width),
+				H: float64(d.WorkArea.Height),
+			},
 		})
 	}
 	active, err := fullscreen.Active(displays, os.Getpid())
@@ -195,6 +203,7 @@ func (a *App) setFullscreen(on bool) {
 			return
 		}
 		a.fullscreenActive = true
+		a.log.Info("fullscreen entered")
 		a.step(planner.Pause{Now: time.Now(), Reason: planner.Fullscreen})
 		return
 	}
@@ -202,6 +211,7 @@ func (a *App) setFullscreen(on bool) {
 		return
 	}
 	a.fullscreenActive = false
+	a.log.Info("fullscreen left")
 	now := time.Now()
 	a.step(planner.Resume{Now: now, Reason: planner.Fullscreen})
 	a.step(planner.Tick{Now: now})
