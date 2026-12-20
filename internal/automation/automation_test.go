@@ -182,3 +182,20 @@ func TestFindWindowIgnoresCase(t *testing.T) {
 		t.Error("a missing window should not be found")
 	}
 }
+
+// TestNodeKeyReadsANumber: an element keyed with a number still decodes, and
+// Find matches it by its text.
+func TestNodeKeyReadsANumber(t *testing.T) {
+	var nodes []Node
+	raw := `[{"id":"1","role":"button","key":7,"label":"OK"},{"id":"2","role":"button","key":"done","label":"Done"}]`
+	if err := json.Unmarshal([]byte(raw), &nodes); err != nil {
+		t.Fatal(err)
+	}
+	if nodes[0].Key != "7" || nodes[1].Key != "done" {
+		t.Fatalf("keys %q, %q", nodes[0].Key, nodes[1].Key)
+	}
+	got, err := Find(nodes, "7", "", "press")
+	if err != nil || got.ID != "1" {
+		t.Errorf("number key: got %v, %v", got.ID, err)
+	}
+}
