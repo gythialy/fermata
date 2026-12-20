@@ -58,7 +58,7 @@ var x struct {
 
 // Active reports whether the active window is fullscreen. Self is the calling
 // process, whose own windows never count.
-func Active(displays []Rect, selfPID int) (bool, error) {
+func Active(displays []Display, selfPID int) (bool, error) {
 	if os.Getenv("DISPLAY") == "" {
 		// No X server: a Wayland session, where X11 sees nothing.
 		return false, nil
@@ -82,7 +82,7 @@ func Active(displays []Rect, selfPID int) (bool, error) {
 	if hasAtom(dpy, win, "_NET_WM_STATE", "_NET_WM_STATE_FULLSCREEN") {
 		return true, nil
 	}
-	return coversDisplay(dpy, win, root, displays), nil
+	return rectCoversDisplay(dpy, win, root, displays), nil
 }
 
 // activeWindow reads the window manager's _NET_ACTIVE_WINDOW.
@@ -146,9 +146,9 @@ func property(dpy, win uintptr, name string) (unsafe.Pointer, uint64) {
 	return data, items
 }
 
-// coversDisplay is the fallback for a window without the EWMH state: it is
+// rectCoversDisplay is the fallback for a window without the EWMH state: it is
 // fullscreen when it is viewable and covers a display.
-func coversDisplay(dpy, win, root uintptr, displays []Rect) bool {
+func rectCoversDisplay(dpy, win, root uintptr, displays []Display) bool {
 	var attrs xWindowAttributes
 	if x.attributes(dpy, win, &attrs) == 0 || attrs.MapState != isViewable {
 		return false
@@ -159,7 +159,12 @@ func coversDisplay(dpy, win, root uintptr, displays []Rect) bool {
 		return false
 	}
 	r := Rect{X: float64(rx), Y: float64(ry), W: float64(attrs.Width), H: float64(attrs.Height)}
-	return matchesDisplay(r, displays)
+	for _, d := range displays {
+		if matchesRect(r, d.Bounds) {
+			return true
+		}
+	}
+	return false
 }
 
 // atom interns a name for this connection, 0 when Xlib fails.

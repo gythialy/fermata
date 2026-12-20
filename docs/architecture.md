@@ -619,12 +619,16 @@ changes something in settings), so the app does not spawn a `defaults` process e
 seconds against a permission that will not change.
 
 The fullscreen decision is pure and testable: windows are ordered front to back; the first
-normal-layer window (layer 0, not Fermata's own, at least 100 pt on a side) decides; it
-counts when its rectangle matches a display within 2 pt, which tolerates rounded corners and
-window managers that inset a point. A fullscreen window behind a normal window therefore
-does not count. macOS lists all windows through CoreGraphics; Windows asks for the
-foreground window and its monitor rectangle (a maximized window covers the work area, not
-the monitor, so it does not count); Linux reads the window manager's EWMH state for the
+normal-layer window (layer 0, not Fermata's own, at least 100 pt on a side) names the
+frontmost application, and that application's own windows then decide, because some apps
+keep helper windows in front of their content window. A window counts when it matches a
+display within 2 pt, or when it covers the band from the menu bar down to the display's
+bottom edge — the shape a non-native fullscreen window takes in any application. The band
+counts only when the work area stops above the bottom edge (a visible Dock), because a
+maximized window stops at the work area; with no such gap, only a full-display window
+counts. A fullscreen window behind another application therefore does not count. macOS lists all windows through CoreGraphics; Windows asks for
+the foreground window and its monitor rectangle (a maximized window covers the work area,
+not the monitor, so it does not count); Linux reads the window manager's EWMH state for the
 active window and falls back to its rectangle against the displays. Native Wayland windows
 are invisible to X11, so under Wayland only XWayland apps are seen.
 
