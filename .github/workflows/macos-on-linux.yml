@@ -1,0 +1,50 @@
+name: macOS on Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/macos-on-ubuntu]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - id: version
+        run: echo "version=$(python3 -c 'import json;print(json.load(open("mygo.json"))["version"])')" >> "$GITHUB_OUTPUT"
+
+      - uses: ShintoKosei/apple-cross-action/actions/setup@v1.7.1
+        with:
+          accept-apple-sdk-license: "true"
+
+      - name: Build the macOS app
+        run: go tool mygo build -platform darwin/universal -skip-dmg -sign -
+
+      - name: Package the disk image
+        uses: ShintoKosei/apple-cross-action/actions/package@v1.7.1
+        with:
+          app-name: Fermata
+          bundle-id: dev.gythialy.fermata
+          version: ${{ steps.version.outputs.version }}
+          app-bundle: build/darwin-universal/Fermata.app
+          codesign-identity: adhoc
+          output-dir: dist-macos
+
+      - name: List what was built
+        run: ls -la dist-macos && du -h dist-macos/*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-on-linux
+          path: dist-macos/*
+          if-no-files-found: error
