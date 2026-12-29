@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  # The platform the app ships from today: its tests, and the universal app.
+  # Runs on macOS for the darwin-only tests and a build with the real
+  # codesign; the shipped app is built on Linux (see nightly.yml).
   check:
     runs-on: macos-15
     steps:
