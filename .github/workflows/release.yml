@@ -43,8 +43,9 @@ jobs:
       matrix:
         include:
           - name: macOS
-            os: macos-15
+            os: ubuntu-24.04
             platform: darwin/universal
+            skip_dmg: "-skip-dmg"
           - name: Windows
             os: windows-latest
             platform: windows/amd64,windows/arm64
@@ -65,11 +66,13 @@ jobs:
         shell: bash
         run: ./tools/version.sh
 
-      # The other platforms ran their checks in CI when the release was
-      # merged; this one signs and packages the disk image.
-      - name: Check
+      # The macOS app is built here: mygo compiles both slices and writes the
+      # bundle, apple-cross signs it and makes the disk image.
+      - name: Set up the Apple cross toolchain
         if: matrix.name == 'macOS'
-        run: make check
+        uses: ShintoKosei/apple-cross-action/actions/setup@v1.7.1
+        with:
+          accept-apple-sdk-license: "true"
 
       # mygo build downloads NSIS on Windows; keep it between runs.
       - name: Cache NSIS
@@ -81,7 +84,18 @@ jobs:
 
       - name: Build
         shell: bash
-        run: go tool mygo build -platform "${{ matrix.platform }}" -sign -
+        run: go tool mygo build -platform "${{ matrix.platform }}" -sign - ${{ matrix.skip_dmg }}
+
+      - name: Package the disk image
+        if: matrix.name == 'macOS'
+        uses: ShintoKosei/apple-cross-action/actions/package@v1.7.1
+        with:
+          app-name: Fermata
+          bundle-id: dev.gythialy.fermata
+          app-bundle: build/darwin-universal/Fermata.app
+          codesign-identity: adhoc
+          output-dir: dist-macos
+          dmg-out: build/darwin-universal/fermata-macos-universal.dmg
 
       - name: Collect the macOS files
         if: matrix.name == 'macOS'

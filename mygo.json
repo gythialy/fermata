@@ -11,7 +11,8 @@
     "infoPlist": {
       "LSUIElement": true
     },
-    "icon": "icons/AppIcon.car"
+    "icon": "icons/AppIcon.car",
+    "signCommand": "codesign --force --deep --sign - %1"
   },
   "linux": {
     "webview": false,
