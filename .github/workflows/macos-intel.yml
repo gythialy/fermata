@@ -1,0 +1,34 @@
+name: macOS intel runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: What the runner is
+        run: uname -m && sw_vers
+
+      - name: Build the app and its disk image
+        run: go tool mygo build -platform darwin/universal -sign -
+
+      - name: Checksums and sizes
+        run: ls -la build/darwin-universal && shasum -a 256 build/darwin-universal/*.dmg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-intel
+          path: build/darwin-universal/*.dmg
+          if-no-files-found: error

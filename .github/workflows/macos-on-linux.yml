@@ -2,8 +2,6 @@ name: macOS on Linux
 
 on:
   workflow_dispatch:
-  push:
-    branches: [experiment/macos-on-ubuntu]
 
 permissions:
   contents: read
