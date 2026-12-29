@@ -1,0 +1,76 @@
+name: tmp macOS verify
+
+# Temporary: runs the macOS job of nightly.yml on this branch without
+# touching the rolling nightly release. Delete before merging.
+
+on:
+  push:
+    branches: [ci/macos-build-on-linux]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: ubuntu-24.04
+            platform: darwin/universal
+            skip_dmg: "-skip-dmg"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Version the build
+        shell: bash
+        env:
+          VERSION: 1.2.8-verify
+        run: ./tools/version.sh
+
+      - name: Set up the Apple cross toolchain
+        uses: ShintoKosei/apple-cross-action/actions/setup@v1.7.1
+        with:
+          accept-apple-sdk-license: "true"
+
+      - name: Build
+        shell: bash
+        run: go tool mygo build -platform "${{ matrix.platform }}" -sign - ${{ matrix.skip_dmg }}
+
+      - name: Package the disk image
+        uses: ShintoKosei/apple-cross-action/actions/package@v1.7.1
+        with:
+          app-name: Fermata
+          bundle-id: dev.gythialy.fermata
+          version: 1.2.8-verify
+          app-bundle: build/darwin-universal/Fermata.app
+          codesign-identity: adhoc
+          output-dir: dist-macos
+          dmg-out: build/darwin-universal/fermata-macos-universal.dmg
+
+      - name: Collect the macOS files
+        shell: bash
+        run: |
+          set -eu
+          dmg="$(find build -type f -name '*.dmg' | head -n 1)"
+          test -n "$dmg"
+          mkdir -p dist
+          cp "$dmg" dist/fermata-nightly-macos-universal.dmg
+          (cd dist && shasum -a 256 ./* > SHA256SUMS-macOS)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/*
+          if-no-files-found: error
