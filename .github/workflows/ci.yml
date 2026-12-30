@@ -10,10 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  # Runs on macOS for the darwin-only tests and a build with the real
-  # codesign; the shipped app is built on Linux (see nightly.yml).
+  # The macOS app is cross-built on Linux, as the shipped one is (see
+  # nightly.yml); the darwin-only checks run on a Mac.
   check:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
@@ -22,8 +22,21 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # The tray and menu tests need GTK, and with no session on the runner a
+      # display and a software GL of their own.
+      - name: Install the desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth x11-utils libgl1-mesa-dri libayatana-appindicator3-1
+          sudo apt-get install -y libgtk-3-0t64 || sudo apt-get install -y libgtk-3-0
+
       - name: Format, vet and test
-        run: make check
+        run: xvfb-run -a make check
+
+      - name: Set up the Apple cross toolchain
+        uses: ShintoKosei/apple-cross-action/actions/setup@v2.0.1
+        with:
+          accept-apple-sdk-license: "true"
 
       - name: Build the universal app
         run: make build
