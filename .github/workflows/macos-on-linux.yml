@@ -21,7 +21,7 @@ jobs:
       - id: version
         run: echo "version=$(python3 -c 'import json;print(json.load(open("mygo.json"))["version"])')" >> "$GITHUB_OUTPUT"
 
-      - uses: ShintoKosei/apple-cross-action/actions/setup@v1.7.1
+      - uses: ShintoKosei/apple-cross-action/actions/setup@v2.0.1
         with:
           accept-apple-sdk-license: "true"
 
@@ -29,7 +29,7 @@ jobs:
         run: go tool mygo build -platform darwin/universal -skip-dmg -sign -
 
       - name: Package the disk image
-        uses: ShintoKosei/apple-cross-action/actions/package@v1.7.1
+        uses: ShintoKosei/apple-cross-action/actions/package@v2.0.1
         with:
           app-name: Fermata
           bundle-id: dev.gythialy.fermata
